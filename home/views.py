@@ -1,14 +1,17 @@
-# -*- encoding: utf-8 -*-
-"""
-Copyright (c) 2019 - present AppSeed.us
-"""
-
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import HttpResponse
+from .forms import *
+from django.contrib.auth import authenticate, login, logout
+from admin_material.forms import LoginForm, RegistrationForm, UserPasswordResetForm, UserSetPasswordForm, UserPasswordChangeForm
+from django.contrib.auth import views as auth_views
 
 # Create your views here.
 
-def index(request):
+class UserLoginView(auth_views.LoginView):
+  template_name = 'pages/sign-in.html'
+  form_class = LoginForm
+  success_url = '/'
 
-    # Page from the theme 
-    return render(request, 'pages/index.html')
+def index(request):
+  
+  return render(request, 'pages/index.html')
