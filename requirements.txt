@@ -1,5 +1,10 @@
-django==4.2.8
+django==5.1.6
 gunicorn==21.2.0
 whitenoise==6.6.0
 python-dotenv==1.0.1
-django-admin-material-dashboard
+django-admin-material-dashboard==1.0.21
+django-active-link==0.2.2
+django-google-fonts==0.0.3
+fontawesome-free==5.15.4
+psycopg2==2.9.10
+django-bootstrap-modal-forms==3.0.5

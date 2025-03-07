@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordChangeForm, SetPasswordForm, PasswordResetForm, UsernameField
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
+from bootstrap_modal_forms.forms import BSModalModelForm
+from .models import *
 
 class RegistrationForm(UserCreationForm):
   password1 = forms.CharField(
@@ -27,13 +29,20 @@ class RegistrationForm(UserCreationForm):
     }
 
 class LoginForm(AuthenticationForm):
-    username = UsernameField(widget=forms.TextInput(attrs={
-        'class': 'form-control'
-    }))
-    password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
-        'class': 'form-control'
-    }))
-
+  username = UsernameField(widget=forms.TextInput(attrs={
+      'class': 'form-control',
+  }))
+  password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
+      'class': 'form-control'
+  }))
+    
+  def clean_username(self):
+    username = self.cleaned_data['username']
+    return username
+  
+  def clean_password(self):
+    password = self.cleaned_data['password']
+    return password
 
 class UserPasswordResetForm(PasswordResetForm):
   email = forms.EmailField(widget=forms.EmailInput(attrs={
@@ -50,7 +59,6 @@ class UserSetPasswordForm(SetPasswordForm):
         'class': 'form-control',
         'placeholder': 'Confirm New Password'
     }), label="Confirm New Password")
-    
 
 class UserPasswordChangeForm(PasswordChangeForm):
     old_password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
@@ -65,3 +73,19 @@ class UserPasswordChangeForm(PasswordChangeForm):
         'class': 'form-control',
         'placeholder': 'Confirm New Password'
     }), label="Confirm New Password")
+
+class RankModelForm(BSModalModelForm):
+  TYPE_CHOICES = (
+    ('', '-- S E L E C T --'),
+    ('Officer', 'Officer'),
+    ('EP', 'EP'),
+    ('CHR', 'CHR'),
+  )
+  rank = forms.CharField(label='Rank', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  rank_full = forms.CharField(label='Rank Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  grade = forms.IntegerField(label='Grade', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  type = forms.ChoiceField(choices = TYPE_CHOICES, label="Type", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  
+  class Meta:
+    model = Rank
+    fields = ['rank', 'rank_full', 'grade', 'type']

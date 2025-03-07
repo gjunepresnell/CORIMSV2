@@ -7,25 +7,128 @@ from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
+import uuid
 
-# Create your models here.
+class CommonInfo(models.Model):
+  created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
+  updated_at = models.DateTimeField('Updated At', null=False, blank=False, auto_now=True, )
+  
+  class Meta:
+    abstract = True
 
-class UserProfile(models.Model):
+class Rank(CommonInfo):
+  TYPE_CHOICES = (
+    ('Officer', 'Officer'),
+    ('EP', 'EP'),
+    ('CHR', 'CHR'),
+  )
+  rank = models.CharField('Rank', max_length=100, null=False, blank=False, )
+  rank_full = models.CharField('Rank Name', max_length=255, null=True, blank=True, )  
+  grade = models.IntegerField('Grade', null=False, blank=False, )
+  type = models.CharField('Type', max_length=255, null=False, blank=False, choices=TYPE_CHOICES, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_rank', )
+  
+  def __str__(self):
+    return self.rank
+  
+  class Meta:
+    verbose_name = "Rank"
+    verbose_name_plural = "Ranks"
+    ordering = ('created_at', )
+    unique_together = ('rank', 'type', )
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+class BOS(CommonInfo):
+  MS_CHOICES = (
+    ('PA', 'PA'),
+    ('PN', 'PN'),
+    ('PAF', 'PAF'),
+    ('TAS', 'TAS'),
+    ('CHR', 'CHR'),
+  )
+  bos = models.CharField('Branch of Service', max_length=100, null=False, blank=False, )
+  ms = models.CharField('Major Service', max_length=100, choices=MS_CHOICES, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_bos', )
+  
+  def __str__(self):
+    return self.bos
+  
+  class Meta:
+    verbose_name = "BOS"
+    verbose_name_plural = "BOS"
+    ordering = ('created_at', )
+    unique_together = ('bos', 'ms', )
 
-    #__PROFILE_FIELDS__
-    middle_name = models.CharField(max_length=255, null=True, blank=True)
+class Office(CommonInfo):
+  office = models.CharField('Office', unique=True, max_length=255, null=False, blank=False, )
+  office_name = models.CharField('Office Name', max_length=500, null=True, blank=True, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_office', )
+  
+  def __str__(self):
+    return self.office
+  
+  class Meta:
+    verbose_name = "Office"
+    verbose_name_plural = "Offices"
+    ordering = ('created_at', )
 
-    #__PROFILE_FIELDS__END
+class Role(CommonInfo):
+  role = models.CharField('Role', unique=True, max_length=255, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_role', )
+  
+  def __str__(self):
+    return self.role
+  
+  class Meta:
+    verbose_name = "Role"
+    verbose_name_plural = "Roles"
+    ordering = ('created_at', )
 
-    def __str__(self):
-        return self.user.username
-    
-    class Meta:
-        verbose_name        = _("UserProfile")
-        verbose_name_plural = _("UserProfile")
+class Profile(CommonInfo):
+  user = models.OneToOneField(User, on_delete=models.CASCADE)  
+  uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
+  middle_name = models.CharField('Middle Name', max_length=100, default=None, null=True, blank=True, )
+  ext_name = models.CharField('Extension Name', max_length=100, default=None, null=True, blank=True, )
+  afpsn = models.CharField('AFPSN', max_length=20, default=None, null=True, blank=True, )
+  rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='profile_rank', on_delete=models.RESTRICT, )
+  bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='profile_bos', on_delete=models.RESTRICT, )
+  office = models.ForeignKey(Office, verbose_name='Office', default=None, null=True, blank=True, related_name='profile_office', on_delete=models.RESTRICT, )
+  role = models.ForeignKey(Role, verbose_name='Role', default=None, null=True, blank=True, related_name='profile_role', on_delete=models.RESTRICT, )
+  picture = models.ImageField('Picture', default='default-profile-user.png', upload_to='pictures', null=True, blank=True, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_profile', )
 
-#__MODELS__
+  def __str__(self):
+    str = ""
+    if self.rank:
+      str += self.rank.rank + " "
+    if self.user.first_name:
+      str += self.user.first_name + " "
+    if self.user.last_name:
+      str += self.user.last_name + " "
+    if self.bos:
+      str += self.bos.bos + " "
+    if self.rank and self.rank.type == "Officer":
+      str = str.upper()
+    return f"{str.strip()}"
+  
+  class Meta:
+    verbose_name        = "Profile"
+    verbose_name_plural = "Profiles"
+    ordering = ('created_at', )
 
-#__MODELS__END
+class Option(CommonInfo):
+  app_name = models.CharField('Application Name', max_length=255, default='App Name', null=False, blank=False, )
+  app_brand = models.CharField('Application Brand', max_length=100, default='App Brand', null=False, blank=False, )
+  app_description = models.TextField('Application Description', default=None, null=True, blank=True, )
+  app_logo = models.ImageField('Application Logo', default='logo/default-logo.png', upload_to='logo', null=True, blank=True, )
+  theme = models.CharField('Theme', max_length=100, default='dark', null=False, blank=False, )
+  theme_color = models.CharField('Theme Color', max_length=100, default='navy', null=False, blank=False, )
+  upload_max_size = models.IntegerField('Upload Max Size', default=0, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_option', )
+  
+  def __str__(self):
+    return self.app_brand
+  
+  class Meta:
+    verbose_name = "Option"
+    verbose_name_plural = "Options"
+    ordering = ('created_at', )

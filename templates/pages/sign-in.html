@@ -1,12 +1,12 @@
 {% extends "layouts/base-auth.html" %}
 {% load static %}
 
-{% block body %} bg-gray-200 {% endblock body %}  
+{% block body %}bg-gray-200{% endblock body %}  
 
 {% block content %}
 
   <main class="main-content  mt-0">
-    <div class="page-header align-items-start min-vh-100" style="background-image: url('https://images.unsplash.com/photo-1497294815431-9365093b7331?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1950&q=80');">
+    <div class="page-header align-items-start min-vh-100" style="background-image: url('{% static 'assets/images/background.jpg' %}?auto=format&fit=crop&w=1950&q=80');">
       <span class="mask bg-gradient-dark opacity-6"></span>
       <div class="container my-auto">
         <div class="row">
@@ -56,10 +56,12 @@
                   <div class="text-center">
                     <button type="submit" class="btn bg-gradient-dark w-100 my-4 mb-2">Sign in</button>
                   </div>
+                  {% comment %}
                   <p class="mt-4 text-sm text-center">
                     Don't have an account?
-                    {% comment %}<a href="{% url "register" %}" class="text-primary text-gradient font-weight-bold">Sign up</a>{% endcomment %}
+                    <a href="{% url "register" %}" class="text-primary text-gradient font-weight-bold">Sign up</a>
                   </p>
+                  {% endcomment %}
                 </form>
               </div>
             </div>
@@ -70,22 +72,9 @@
         <div class="container">
           <div class="row align-items-center justify-content-lg-between">
             <div class="col-12 col-md-6 my-auto">
-              <div class="copyright text-center text-sm text-white text-lg-start">
-                &copy; Creative-Tim coded by <a href="https://app-generator.dev" class="font-weight-bold">App Generator</a>.
+              <div class="copyright text-center text-sm text-muted text-lg-start">
+                <strong>Copyright &copy;2025.</strong> Powered by <a href="#" class="font-weight-bold text-light">CEISSAFP</a>
               </div>
-            </div>
-            <div class="col-12 col-md-6">
-              <ul class="nav nav-footer justify-content-center justify-content-lg-end">
-                <li class="nav-item">
-                  <a href="https://app-generator.dev/product/material-dashboard/django/" class="nav-link text-white">Download</a>
-                </li>
-                <li class="nav-item">
-                  <a href="https://app-generator.dev/docs/products/django/material-dashboard/index.html" class="nav-link text-white">Documentation</a>
-                </li>
-                <li class="nav-item">
-                  <a href="https://app-generator.dev/product/material-dashboard-pro/django/" class="nav-link text-white">PRO Version</a>
-                </li>                
-              </ul>
             </div>
           </div>
         </div>

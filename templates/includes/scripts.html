@@ -1,13 +1,20 @@
 {% load static %}
-
-
-
+  <!-- jQuery -->
+  <script src="{% static 'assets/js/jquery-3.7.1.min.js' %}"></script>
+  <!-- jQuery UI 1.11.4 -->
+  <script src="{% static 'assets/js/plugins/jquery-ui-1.14.1/jquery-ui.min.js' %}"></script>
   <!--   Core JS Files   -->
   <script src="{% static 'assets/js/core/popper.min.js' %}"></script>
-  <script src="{% static 'assets/js/core/bootstrap.min.js' %}"></script>
+  <script src="{% static 'assets/js/core/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'assets/js/plugins/perfect-scrollbar.min.js' %}"></script>
   <script src="{% static 'assets/js/plugins/smooth-scrollbar.min.js' %}"></script>
-
+  <script src="{% static 'fontawesome_free/js/all.min.js' %}"></script>
+  <!-- Bootstrap 5 Modal -->
+  <script src="{% static 'js/jquery.bootstrap.modal.forms.min.js' %}"></script>
+  <!-- Ajax Datatables -->
+  <script src="{% static 'assets/js/plugins/ajax_datatable/js/utils.js' %}"></script>
+  <!-- DataTables -->
+  <script src="{% static 'assets/js/plugins/dataTables/datatables.min.js' %}"></script>
 
   <script>
     var win = navigator.platform.indexOf('Win') > -1;
@@ -19,6 +26,11 @@
     }
   </script>
   <!-- Github buttons -->
-  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <script async defer src="{% static 'assets/js/buttons.js' %}"></script>
   <!-- Control Center for Material Dashboard: parallax effects, scripts for the example pages etc -->
   <script src="{% static 'assets/js/material-dashboard.min.js' %}?v=3.2.0"></script>
+  {% comment %}
+  {% if uri %}
+  <script src="{% static 'assets/js/'|add:uri|add:'.js'|lower %}"></script>
+  {% endif %}
+  {% endcomment %}
