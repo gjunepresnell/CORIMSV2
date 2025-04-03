@@ -34,7 +34,7 @@
           <i class="material-symbols-rounded opacity-5">admin_panel_settings</i>
           <span class="nav-link-text text-dark ms-1">Administration</span>
         </a>
-        <div class="collapse {% active_link 'users || ranks || offices || bos' 'show' %}"
+        <div class="collapse {% active_link 'users || ranks || offices || bos || roles' 'show' %}"
           id="nav-administration">
           <ul class="nav">
             <li class="nav-item">
@@ -63,6 +63,13 @@
                 href="{% url 'bos' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">diversity_3</i></span>
                 <span class="sidenav-normal ms-1">Branch of Service</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-dark ms-3 {% active_link 'roles' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'roles' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">badge</i></span>
+                <span class="sidenav-normal ms-1">User Roles</span>
               </a>
             </li>
           </ul>
