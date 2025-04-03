@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Built with [Django App Generator](https://app-generator.dev/tools/django-generator/)
 
 Starter generated with [Django Generator](https://app-generator.dev/tools/django-generator/) (an open-source service) using **Material Design**, best practices and up-to-date Dependencies.
@@ -101,3 +102,6 @@ At this point, the app runs at `http://127.0.0.1:8000/`.
 
 ---
 Starter built with [Django App Generator](https://app-generator.dev/tools/django-generator/) - Open-source service for developers and companies.
+=======
+# ebsogimsv2
+>>>>>>> 17e4adc1f016b0cfd73af8a65e8be2785ffc89de
