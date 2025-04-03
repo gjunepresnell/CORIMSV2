@@ -191,7 +191,7 @@ class Command(BaseCommand):
         
         for row in rows:
             obj, created = Role.objects.update_or_create(
-                app_brand=row['role'], defaults=row
+                role=row['role'], defaults=row
             )
 
 
