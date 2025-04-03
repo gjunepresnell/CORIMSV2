@@ -26,7 +26,7 @@ class UserLoginView(LoginView):
     return reverse_lazy('index')
   
   def form_invalid(self, form):
-    messages.error(self.request,'Invalid username or password')
+    # messages.error(self.request,'Invalid username or password')
     return self.render_to_response(self.get_context_data(form=form))
   
   def get_context_data(self, **kwargs):
@@ -41,7 +41,7 @@ def user_logout_view(request):
 
 # User Management
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+# @allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
 def index(request):
   template = 'pages/index.html'
   context = {
@@ -52,7 +52,7 @@ def index(request):
 
 # User Management
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+# @allowed_users(allowed_roles=['Super Administrator'])
 def users_view(request):
   template = 'pages/users/users.html'
   user = User.objects.all()
@@ -92,7 +92,7 @@ class UserAjaxDatatableView(AjaxDatatableView):
 
 # Rank Management
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+# @allowed_users(allowed_roles=['Super Administrator'])
 def ranks_view(request):
   template = 'layouts/table.html'
   context = {
@@ -154,7 +154,7 @@ class RankUpdateView(BSModalUpdateView):
   
 class RankDeleteView(BSModalDeleteView):
   model = Rank
-  template_name = 'layouts/form-data.html'
+  template_name = 'layouts/form-data-delete.html'
   success_message = 'Rank was successfully deleted.'
   success_url = reverse_lazy('ranks')
   
@@ -163,4 +163,222 @@ class RankDeleteView(BSModalDeleteView):
     ctx['segment'] = 'Rank'
     ctx['mode'] = 'Delete'
     ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.rank 
+    return ctx
+  
+# Office Management
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def offices_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Offices',
+    'uri' : 'offices',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class OfficeAjaxDatatableView(AjaxDatatableView):
+  model = Office
+  title = 'Offices'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'office', 'visible': True, },
+    {'name': 'office_name', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class OfficeCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = OfficeModelForm
+  success_message = 'Office was successfully created.'
+  success_url = reverse_lazy('offices')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(OfficeCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Office'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class OfficeUpdateView(BSModalUpdateView):
+  model = Office
+  template_name = 'layouts/form-data.html'
+  form_class = OfficeModelForm
+  success_message = 'Office was successfully updated.'
+  success_url = reverse_lazy('offices')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(OfficeUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Office'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class OfficeDeleteView(BSModalDeleteView):
+  model = Office
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Office was successfully deleted.'
+  success_url = reverse_lazy('offices')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(OfficeDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Office'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.office 
+    return ctx
+  
+
+  # Office Management
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def bos_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'BOS',
+    'uri' : 'bos',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class BOSAjaxDatatableView(AjaxDatatableView):
+  model = BOS
+  title = 'BOS'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'bos', 'visible': True, },
+    {'name': 'ms', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class BOSCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = BOSModelForm
+  success_message = 'BOS was successfully created.'
+  success_url = reverse_lazy('bos')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(BOSCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'BOS'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class BOSUpdateView(BSModalUpdateView):
+  model = BOS
+  template_name = 'layouts/form-data.html'
+  form_class = BOSModelForm
+  success_message = 'BOS was successfully updated.'
+  success_url = reverse_lazy('bos')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(BOSUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'BOS'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class BOSDeleteView(BSModalDeleteView):
+  model = BOS
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'BOS was successfully deleted.'
+  success_url = reverse_lazy('bos')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(BOSDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'BOS'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.bos 
+    return ctx
+  
+
+    # Office Management
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def roles_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Role',
+    'uri' : 'roles',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class RoleAjaxDatatableView(AjaxDatatableView):
+  model = Role
+  title = 'Roles'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'role', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class RoleCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = RoleModelForm
+  success_message = 'Role was successfully created.'
+  success_url = reverse_lazy('roles')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(RoleCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Role'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class RoleUpdateView(BSModalUpdateView):
+  model = Role
+  template_name = 'layouts/form-data.html'
+  form_class = RoleModelForm
+  success_message = 'Role was successfully updated.'
+  success_url = reverse_lazy('roles')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(RoleUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Role'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class RoleDeleteView(BSModalDeleteView):
+  model = Role
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Role was successfully deleted.'
+  success_url = reverse_lazy('roles')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(RoleDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Roles'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.role 
     return ctx

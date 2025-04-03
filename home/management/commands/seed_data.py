@@ -1,42 +1,98 @@
 from django.core.management.base import BaseCommand
 from home.models import *
-from c4istar.models import *
 class Command(BaseCommand):
     help = 'Seed the database with dummy data'
 
     def handle(self, *args, **kwargs):
-        rows = [
-            {'office': 'Commander', 'office_name': None, },
-            {'office': 'Deputy Commander', 'office_name': None, },
-            {'office': 'CS', 'office_name': None, },
-            {'office': 'OCSAFP', 'office_name': None, },
-            {'office': 'OVCSAFP', 'office_name': None, },
-            {'office': 'OTDCSAFP', 'office_name': None, },
-            {'office': 'OJ1', 'office_name': None, },
-            {'office': 'OJ2', 'office_name': None, },
-            {'office': 'OJ3', 'office_name': None, },
-            {'office': 'OJ4', 'office_name': None, },
-            {'office': 'OJ5', 'office_name': None, },
-            {'office': 'OJ6', 'office_name': None, },
-            {'office': 'OJ7', 'office_name': None, },
-            {'office': 'OJ8', 'office_name': None, },
-            {'office': 'OJ9', 'office_name': None, },
-            {'office': 'OJ10', 'office_name': None, },
-            {'office': 'AFPSM', 'office_name': None, },
-            {'office': 'OESPA', 'office_name': None, },
-            {'office': 'OLA', 'office_name': None, },
-            {'office': 'OSJS', 'office_name': None, },
-            {'office': 'OSSSM', 'office_name': None, },
-            {'office': 'OTIA', 'office_name': None, },
-            {'office': 'OTIG', 'office_name': None, },
-            {'office': 'PAO, AFP', 'office_name': None, },
-            {'office': 'AFPCC', 'office_name': None, },
+
+
+        categories = ['Command', 'Personal Staff', 'Special Staff', 'Coordinating Staff', 'AFPWSSUs', 'UCs', 'MS','Corps']
+        category_instances = {}
+        for category in categories:
+            category_instances[category], _ = OfficeCategory.objects.get_or_create(category=category)
+
+
+        offices_data = [
+            {'office': 'PA', 'office_name': None, 'office_category': 'MS', 'program': '1'},
+            {'office': 'PAF', 'office_name': None, 'office_category': 'MS', 'program': '2'},
+            {'office': 'PN', 'office_name': None, 'office_category': 'MS', 'program': '3'},
+            {'office': 'OCSAFP', 'office_name': None, 'office_category': 'Command', 'program': '4'},
+            {'office': 'OVCSAFP', 'office_name': None, 'office_category': 'Command', 'program': '4'},
+            {'office': 'OTDCSAFP', 'office_name': None, 'office_category': 'Command', 'program': '4'},
+            {'office': 'OJ1', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ2', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ3', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ4', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ5', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ6', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ7', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ8', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ9', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'OJ10', 'office_name': None, 'office_category': 'Coordinating Staff', 'program': '4'},
+            {'office': 'AFPSM', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OESPA', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OLA', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OSJS', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OSSSM', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OTIA', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'OTIG', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'PAO, AFP', 'office_name': None, 'office_category': 'Personal Staff', 'program': '4'},
+            {'office': 'AFPCC', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPCLOAC', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPEBSO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPIMAC', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPPDO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPREO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPSEMO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'AFPSJPSCC', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'GHQPFO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'GHQSAO', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'ODPROF', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OSPS', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTAG', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTCCHS', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTCDS', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTCE', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTCN', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTJAG', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTPMG', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTQMG', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'OTSG', 'office_name': None, 'office_category': 'Special Staff', 'program': '4'},
+            {'office': 'NOLCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'SOLCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'WESCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'VISCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'EASTMINCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'WESMINCOM', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'JTF-NCR', 'office_name': None, 'office_category': 'UCs', 'program': '4'},
+            {'office': 'AFPAC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPCES', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPCyG', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPETDC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPFC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPHSC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPLSC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPPGMC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPPKOC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPPS', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'AFPRESCOM', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'CEISSAFP', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'CRSAFP', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'GHQ & HSC', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'ISAFP', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
+            {'office': 'PMA', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
         ]
 
         # Create Offices
-        for row in rows:
-            obj, created = Office.objects.update_or_create(
-                office=row['office'], defaults=row
+        for office_data in offices_data:
+            office_category_instance = category_instances[office_data['office_category']]
+            Office.objects.update_or_create(
+                office=office_data['office'],
+                defaults={
+                    'office_name': office_data['office_name'],
+                    'office_category': category_instances[office_data['office_category']],
+                    'program': office_data['program']
+                }
             )
 
         # Define Ranks Data
@@ -123,19 +179,24 @@ class Command(BaseCommand):
             
         # Create Roles
         rows = [
-            {'role':'System Administrator', },
-            {'role':'Admin', },
-            {'role':'User', },
-            {'role':'Viewer', },
+                {'role': 'Applicant'},
+                {'role': 'Grantee'},
+                {'role': 'Admin'},
+                {'role': 'EBSO'},
+                {'role': 'CSS'},
+                {'role': 'EPA'},
+                {'role': 'Finance'},
+                {'role': 'Super Administrator'},
         ]
         
         for row in rows:
             obj, created = Role.objects.update_or_create(
-                role=row['role'], defaults=row
+                app_brand=row['role'], defaults=row
             )
 
+
         rows = [
-            {'app_name':'AFPC4ISTAR H1&H2 Compendium Information System', 'app_brand':'AFPC4ISTAR IS', 'app_description':'', 'app_logo':'logo/default-logo.png', 'theme':'dark', 'theme_color':'navy', 'upload_max_size':'5120'},
+            {'app_name':'AFPEBSO Grantee Information Management System', 'app_brand':'AFPEBSO GIMS', 'app_description':'', 'app_logo':'logo/default-logo.png', 'theme':'dark', 'theme_color':'navy', 'upload_max_size':'5120'},
         ]
 
         # Create Options
@@ -144,39 +205,6 @@ class Command(BaseCommand):
                 app_brand=row['app_brand'], defaults=row
             )
 
-        # Create Component
-        rows = [
-            'Civil Works',
-            'ICT',
-        ]
-        for row in rows:
-            obj, created = Component.objects.update_or_create( component=row )
-
-        # Create ModeProcurement
-        rows = [
-            'Public Bidding',
-            'Direct Contracting',
-            'Shopping',
-            'Negotiated Procurement',
-            'Request for Quotation',
-            'Emergency Procurement',
-            'Repeat Order',            
-        ]
-        for row in rows:
-            obj, created = ModeProcurement.objects.update_or_create( mode=row )
-
-        # Create Contractor
-        rows = [
-            'Multi-Fold Links, Inc.',
-        ]
-        for row in rows:
-            obj, created = Contractor.objects.update_or_create( name=row )
-
-        # Create Status
-        rows = [
-            'COMPLETED',
-        ]
-        for row in rows:
-            obj, created = Status.objects.update_or_create( status=row )
+        
             
         self.stdout.write(self.style.SUCCESS('Successfully seeded the database with data'))

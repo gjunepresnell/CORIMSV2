@@ -89,3 +89,41 @@ class RankModelForm(BSModalModelForm):
   class Meta:
     model = Rank
     fields = ['rank', 'rank_full', 'grade', 'type']
+
+class OfficeModelForm(BSModalModelForm):
+  PROGRAM_CHOICES = (
+    ('', '-- S E L E C T --'),
+    (1,1),
+    (2,2),
+    (3,3),
+    (4,4),
+  )
+  office = forms.CharField(label='Office', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=True)
+  office_name = forms.CharField(label='Office Name', max_length=500, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  office_category = forms.ModelChoiceField(queryset=OfficeCategory.objects.all(), label="Office Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  program = forms.ChoiceField(choices = PROGRAM_CHOICES, label="Program", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  class Meta:
+    model = Office
+    fields = ['office', 'office_name', 'office_category', 'program']
+
+class BOSModelForm(BSModalModelForm):
+  MS_CHOICES = (
+    ('', '-- S E L E C T --'),
+    ('PA', 'PA'),
+    ('PN', 'PN'),
+    ('PAF', 'PAF'),
+    ('TAS', 'TAS'),
+    ('CHR', 'CHR'),
+  )
+  bos = forms.CharField(label='Branch of Service', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  ms = forms.ChoiceField(choices = MS_CHOICES, label="Major Service", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  class Meta:
+    model = BOS
+    fields = ['bos', 'ms']
+
+class RoleModelForm(BSModalModelForm):
+  role = forms.CharField(label='User Role', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+
+  class Meta:
+    model = Role
+    fields = ['role']

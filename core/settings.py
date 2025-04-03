@@ -57,8 +57,8 @@ INSTALLED_APPS = [
     "django_google_fonts",
     "fontawesome_free",
     "home",
-    "c4istar",
     "ajax_datatable",
+    'active_link',
     "bootstrap_modal_forms",
 ]
 

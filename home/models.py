@@ -58,9 +58,38 @@ class BOS(CommonInfo):
     ordering = ('created_at', )
     unique_together = ('bos', 'ms', )
 
+class OfficeCategory(CommonInfo):
+  CATEGORY_CHOICES = (
+    ('Command', 'Command'),
+    ('Personal Staff', 'Personal Staff'),
+    ('Special Staff', 'Special Staff'),
+    ('Coordinating Staff', 'Coordinating Staff'),
+    ('AFPWSSUs', 'AFPWSSUs'),
+    ('UCs', 'UCs'),
+    ('MS', 'MS'),
+  )
+  category = models.CharField('Office Category', max_length=255, null=False, blank=False, choices=CATEGORY_CHOICES, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_officecategory', )
+  
+  def __str__(self):
+    return self.category
+  
+  class Meta:
+    verbose_name = "Office Category"
+    verbose_name_plural = "Office Categories"
+    ordering = ('created_at', )
+
 class Office(CommonInfo):
-  office = models.CharField('Office', unique=True, max_length=255, null=False, blank=False, )
-  office_name = models.CharField('Office Name', max_length=500, null=True, blank=True, )
+  PROGRAM_CHOICES = (
+    (1,1),
+    (2,2),
+    (3,3),
+    (4,4),
+  )
+  office = models.CharField(verbose_name='Office', max_length=255, null=False, blank=False, )
+  office_name = models.CharField(verbose_name='Office Name', max_length=500, null=True, blank=True, )
+  office_category = models.ForeignKey(OfficeCategory, verbose_name='Office Category', null=False, blank=False, related_name='office_category', on_delete=models.RESTRICT, default=1)
+  program = models.IntegerField(verbose_name='Program', null=False, blank=False, choices=PROGRAM_CHOICES, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_office', )
   
   def __str__(self):
@@ -83,6 +112,9 @@ class Role(CommonInfo):
     verbose_name_plural = "Roles"
     ordering = ('created_at', )
 
+def get_default_role():
+    return Role.objects.filter(role="Applicant").values_list("id", flat=True).first()
+
 class Profile(CommonInfo):
   user = models.OneToOneField(User, on_delete=models.CASCADE)  
   uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
@@ -92,8 +124,8 @@ class Profile(CommonInfo):
   rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='profile_rank', on_delete=models.RESTRICT, )
   bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='profile_bos', on_delete=models.RESTRICT, )
   office = models.ForeignKey(Office, verbose_name='Office', default=None, null=True, blank=True, related_name='profile_office', on_delete=models.RESTRICT, )
-  role = models.ForeignKey(Role, verbose_name='Role', default=None, null=True, blank=True, related_name='profile_role', on_delete=models.RESTRICT, )
-  picture = models.ImageField('Picture', default='default-profile-user.png', upload_to='pictures', null=True, blank=True, )
+  role = models.ForeignKey(Role, verbose_name='Role', default=get_default_role, null=True, blank=True, related_name='profile_role', on_delete=models.RESTRICT, )
+  picture = models.ImageField('Picture', default='default-profile-user.png', upload_to='profile_pics', null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_profile', )
 
   def __str__(self):
@@ -109,6 +141,8 @@ class Profile(CommonInfo):
     if self.rank and self.rank.type == "Officer":
       str = str.upper()
     return f"{str.strip()}"
+  def __str__(self):
+        return f'{self.user.username} Profile'
   
   class Meta:
     verbose_name        = "Profile"

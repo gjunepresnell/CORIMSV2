@@ -21,3 +21,12 @@
     <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
     <button type="submit" class="btn btn-primary" form="form-data">{{ mode|title }}</button>
   </div>
+    <script>
+       $(document).ready(function () {
+          $('.select2').select2({
+            placeholder: "Choose from the list",
+            allowClear: true,
+            dropdownParent: $('#modal'), 
+          });
+        });
+    </script>

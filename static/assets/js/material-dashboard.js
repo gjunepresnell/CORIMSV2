@@ -600,18 +600,25 @@ if (iconSidenav) {
 }
 
 function toggleSidenav() {
+  console.log('toggleSidenav called');
   if (body.classList.contains(className)) {
+    console.log('Removing class:', className);
     body.classList.remove(className);
     setTimeout(function() {
       sidenav.classList.remove('bg-white');
+      console.log('Removed class: bg-white');
     }, 100);
     sidenav.classList.remove('bg-transparent');
-
+    console.log('Removed class: bg-transparent');
   } else {
+    console.log('Adding class:', className);
     body.classList.add(className);
     sidenav.classList.add('bg-white');
+    console.log('Added class: bg-white');
     sidenav.classList.remove('bg-transparent');
+    console.log('Removed class: bg-transparent');
     iconSidenav.classList.remove('d-none');
+    console.log('Removed class: d-none from iconSidenav');
   }
 }
 
