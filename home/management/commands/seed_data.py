@@ -205,6 +205,120 @@ class Command(BaseCommand):
                 app_brand=row['app_brand'], defaults=row
             )
 
-        
+
+        rows = [
+            {"program_name": "PD 577", "program_description": "Presidential Decree 577 Program"},
+            {"program_name": "RA 6963", "program_description": "Republic Act 6963 Program"},
+            {"program_name": "RA 9049 (MOV)", "program_description": "Republic Act 9049 - Medal of Valor"},
+            {"program_name": "RA 9049 (RETIRED)", "program_description": "Republic Act 9049 - Retired Personnel"},
+            {"program_name": "RA 9049 (ACTIVE)", "program_description": "Republic Act 9049 - Active Personnel"},
+            {"program_name": "CAFGUAA", "program_description": "Citizen Armed Force Geographical Unit Active Auxiliary"},
+            {"program_name": "DCP", "program_description": "Direct Commission Program"},
+            {"program_name": "MOA", "program_description": "Memorandum of Agreement Program"},
+            {"program_name": "AFPMBAI-GRADE", "program_description": "AFP MBAI Grade Level Program"},
+            {"program_name": "SMSFI", "program_description": "Social Medical Support Fund Initiative"},
+            {"program_name": "SMC", "program_description": "San Miguel Corporation Partnership"},
+            {"program_name": "PVAO", "program_description": "Philippine Veterans Affairs Office Program"},
+            {"program_name": "LBFI", "program_description": "LBFI Scholarship Program"},
+            {"program_name": "SGTI", "program_description": "SGTI Support Initiative"},
+            {"program_name": "DFC", "program_description": "Defense Finance Corporation"},
+            {"program_name": "REACH", "program_description": "Reach Out Program"},
+            {"program_name": "TLDC", "program_description": "Technical Learning and Development Center"},
+            {"program_name": "MDFI", "program_description": "Military Development and Financial Initiative"},
+            {"program_name": "DIMALUPIG", "program_description": "Dimalupig Program Initiative"},
+            {"program_name": "DES", "program_description": "Defense Education Scholarship"},
+            {"program_name": "MBAI SGTI (REG)", "program_description": "MBAI Regular SGTI Program"},
+            {"program_name": "UNTV", "program_description": "UNTV Public Service Program"},
+            {"program_name": "HERO", "program_description": "Hero Assistance Program"},
+            {"program_name": "MBAI (MOA)", "program_description": "MBAI Program under Memorandum of Agreement"},
+        ]
+
+        for row in rows:
+            obj, created = Program.objects.update_or_create(
+                program_name=row['program_name'], defaults=row
+            )
+
+        rows = [
+                {'mil_status': 'Kia/CDD-B'},
+                {'mil_status': 'LOD'},
+                {'mil_status': 'CDD-NB'},
+                {'mil_status': 'Active Dependent'},
+                {'mil_status': 'Military Personnel'},
+                {'mil_status': 'Medal of Valor'},
+                {'mil_status': 'AFP Civilian HR'},
+                {'mil_status': 'AFP Retired'},
+        ]
+
+        for row in rows:
+            obj, created = MilStatus.objects.update_or_create(
+                mil_status=row['mil_status'], defaults=row
+            )
+
+        # Create AFPCAA Classification
+        rows = [
+                {'afpcaa_classification': 'Officer'},
+                {'afpcaa_classification': 'Enlisted Personnel'},
+                {'afpcaa_classification': 'CAFGUAA'},
+        ]
+
+        for row in rows:
+            obj, created = AFPCAAClassification.objects.update_or_create(
+                afpcaa_classification=row['afpcaa_classification'], defaults=row
+            )
+
+               # Create Educ Level
+        rows = [
+                {'educ_level': 'Elementary'},
+                {'educ_level': 'High School'},
+                {'educ_level': 'College'},
+                {'educ_level': 'Graduate School'},
+                {'educ_level': 'Tech-Voc'},
+        ]
+        for row in rows:
+            obj, created = EducLevel.objects.update_or_create(
+                educ_level=row['educ_level'], defaults=row
+            )
+
+                # Create App Status
+        rows = [
+                {'app_status': 'Pending'},
+                {'app_status': 'Complete Requirements'},
+                {'app_status': 'Incomplete Requirements'},
+                {'app_status': 'Cancelled'},
+                {'app_status': 'Disqualified'},
+        ]
+
+        for row in rows:
+            obj, created = AppStatus.objects.update_or_create(
+                app_status=row['app_status'], defaults=row
+            )
+
+        # Create Grantee Status
+        rows = [
+                {'grantee_status': 'New Grantee'},
+                {'grantee_status': 'Continuing Grantee'},
+                {'grantee_status': 'Inactive'},
+                {'grantee_status': 'Graduated'},
+                {'grantee_status': 'Disconnected/Terminated'},
+        ]
+
+        for row in rows:
+            obj, created = GranteeStatus.objects.update_or_create(
+                grantee_status=row['grantee_status'], defaults=row
+            )
+
+        # Create Tuition/Stipend Status
+        rows = [
+                {'ts_status': 'Pending'},
+                {'ts_status': 'On Process'},
+                {'ts_status': 'Paid'},
+
+        ]
+
+        for row in rows:
+            obj, created = TSStatus.objects.update_or_create(
+                ts_status=row['ts_status'], defaults=row
+            )
+
             
         self.stdout.write(self.style.SUCCESS('Successfully seeded the database with data'))

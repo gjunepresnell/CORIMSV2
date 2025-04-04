@@ -166,3 +166,96 @@ class Option(CommonInfo):
     verbose_name = "Option"
     verbose_name_plural = "Options"
     ordering = ('created_at', )
+
+class Program(CommonInfo):
+
+  program_name = models.CharField(verbose_name='Program', max_length=100, null=False, blank=False, )
+  program_description = models.CharField(verbose_name='Description', max_length=255, null=False, blank=False, )  
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_program', )
+  
+  def __str__(self):
+    return self.program_name
+  
+  class Meta:
+    verbose_name = "Program"
+    verbose_name_plural = "Programs"
+    ordering = ('created_at', )
+
+
+class MilStatus(CommonInfo):
+
+  mil_status = models.CharField(verbose_name='Military Status', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_mil_status', )
+  
+  def __str__(self):
+    return self.mil_status
+  
+  class Meta:
+    verbose_name = "MilStatus"
+    verbose_name_plural = "MilStatus"
+    ordering = ('created_at', )
+
+class AFPCAAClassification(CommonInfo):
+
+  afpcaa_classification = models.CharField(verbose_name='AFPCAA Classification', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_afpcaa_classification', )
+  
+  def __str__(self):
+    return self.afpcaa_classification
+  
+  class Meta:
+    verbose_name = "AFPCAA Classification"
+    verbose_name_plural = "AFPCAA Classifications"
+    ordering = ('created_at', )
+
+class EducLevel(CommonInfo):
+
+  educ_level = models.CharField(verbose_name='Educational Level', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_educ_level', )
+  
+  def __str__(self):
+    return self.afpcaa_classification
+  
+  class Meta:
+    verbose_name = "Educational Level"
+    verbose_name_plural = "Educational Levels"
+    ordering = ('created_at', )
+
+class AppStatus(CommonInfo):
+
+  app_status = models.CharField(verbose_name='Application Status', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_app_status', )
+  
+  def __str__(self):
+    return self.app_status
+  
+  class Meta:
+    verbose_name = "Application Status"
+    verbose_name_plural = "Application Status"
+    ordering = ('created_at', )
+
+class GranteeStatus(CommonInfo):
+
+  grantee_status = models.CharField(verbose_name='Grantee Status', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_grantee_status', )
+  
+  def __str__(self):
+    return self.grantee_status
+  
+  class Meta:
+    verbose_name = "Grantee Status"
+    verbose_name_plural = "Grantee Status"
+    ordering = ('created_at', )
+
+class TSStatus(CommonInfo):
+
+  ts_status = models.CharField(verbose_name='Grantee Status', max_length=100, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_ts_status', )
+  
+  def __str__(self):
+    return self.ts_status
+  
+  class Meta:
+    verbose_name = "Tuition/Stipend Status"
+    verbose_name_plural = "Tuition/Stipend Status"
+    ordering = ('created_at', )
