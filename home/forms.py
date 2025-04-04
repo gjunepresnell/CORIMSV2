@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 
 class RegistrationForm(UserCreationForm):
   password1 = forms.CharField(
@@ -128,6 +129,7 @@ class RoleModelForm(BSModalModelForm):
     model = Role
     fields = ['role']
 
+
 class ProgramModelForm(BSModalModelForm):
   
   program_name = forms.CharField(label='Program', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -171,3 +173,58 @@ class TSStatusModelForm(BSModalModelForm):
   class Meta:
     model = TSStatus
     fields = ['ts_status']
+
+class CreateProfileForm(forms.ModelForm):
+  middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  afpsn = forms.CharField(label='AFPSN', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  rank = forms.ModelChoiceField(queryset=Rank.objects.filter(type='Officer'), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="BOS", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  
+  class Meta:
+    model = Profile
+    fields = ['middle_name', 'ext_name', 'rank', 'bos', 'office', ]
+
+class UpdateMyProfileForm(forms.ModelForm):
+  required_css_class = 'required'
+  rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="BOS", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  picture = forms.ImageField(label='Picture', allow_empty_file=True, widget=forms.FileInput(attrs={}), required=False)
+  office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=False)
+  
+  
+  class Meta:
+    model = Profile
+    fields = ['rank', 'bos', 'middle_name', 'ext_name', 'picture', 'office']
+  
+class UpdateMyUserForm(UserChangeForm):
+  required_css_class = 'required'
+  username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm', 'readonly': True,}), required=False)
+  email = forms.EmailField(label='Email', max_length=254, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm', 'readonly': True,}), required=False)
+  first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  
+  class Meta:
+    model = User
+    fields = ['username', 'email', 'first_name', 'last_name']
+
+
+class ProfileUserChangePassForm(BSModalModelForm, UserCreationForm):
+    # is_staff = forms.BooleanField(required=False, initial=False, label="Staff Status")
+    # is_superuser = forms.BooleanField(required=False, initial=False, label="Superuser Status")
+    # is_active = forms.BooleanField(required=False, initial=True, label="Active Status")
+    # groups = forms.ModelMultipleChoiceField(
+    #     queryset=Group.objects.all(),
+    #     required=False,
+    #     widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
+    #     # required=False,
+    #     label="Groups"
+    # )
+
+    class Meta:
+        model = User
+        fields = ['password1', 'password2']
+

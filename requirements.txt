@@ -10,3 +10,4 @@ psycopg2==2.9.10
 django-bootstrap-modal-forms==3.0.5
 django-ajax-datatable==4.5.0
 pillow==11.1.0
+

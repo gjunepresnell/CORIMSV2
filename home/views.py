@@ -383,6 +383,7 @@ class RoleDeleteView(BSModalDeleteView):
     ctx['object_name'] = self.object.role 
     return ctx
   
+
     # Program Management
 @login_required(login_url='login')
 # @allowed_users(allowed_roles=['Super Administrator'])
@@ -887,3 +888,60 @@ class TSStatusDeleteView(BSModalDeleteView):
     ctx['options'] = get_settings()
     ctx['object_name'] = self.object.ts_status 
     return ctx
+
+@login_required(login_url='login')
+def profile(request):
+  uid = request.user.id
+  user = User.objects.get(id=int(uid))
+
+  form = UpdateMyUserForm(instance=user)
+  template = 'pages\profile.html'
+  
+  if request.method == 'POST':
+    form = UpdateMyUserForm(request.POST, instance=user)
+    profile = Profile.objects.get(user=int(uid))
+    if profile:
+      profileForm = UpdateMyProfileForm(request.POST, request.FILES, instance=profile)
+    else:
+      profileForm = UpdateMyProfileForm(request.POST, request.FILES)
+    if form.is_valid() and profileForm.is_valid():
+      form.save()
+      profileForm.save()
+  
+      messages.success(request, 'Profile updated successfully!')
+      return redirect('profile')
+    else:
+      context = {
+        'title' : 'Profile',
+        'uri' : 'profile',
+        'options': get_settings(),
+        'form' : form,
+        'profileForm' : profileForm,
+  
+      }
+      messages.error(request, 'Please correct the error below.')
+  else:
+    profile = Profile.objects.get(user=int(uid))
+    if profile:
+      profileForm = UpdateMyProfileForm(instance=profile)
+    else:
+      profileForm = UpdateMyProfileForm()
+    context = {
+      'title' : 'Profile',
+      'uri' : 'profile',
+      'options': get_settings(),
+      'form' : form,
+      'profileForm' : profileForm,
+      
+    }
+  
+  return render(request, template, context)
+
+
+class ProfileUpdateView(BSModalUpdateView):
+  model = User
+  template_name = 'user/update_user.html'
+  form_class = ProfileUserChangePassForm
+  success_message = 'Change Pass was successfully updated.'
+  success_url = reverse_lazy('login')
+

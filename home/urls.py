@@ -28,6 +28,7 @@ urlpatterns = [
   path('roles/create/', views.RoleCreateView.as_view(), name="create-role"),
   path('roles/update/<int:pk>/', views.RoleUpdateView.as_view(), name="update-role"),
   path('roles/delete/<int:pk>/', views.RoleDeleteView.as_view(), name="delete-role"),
+
   path('programs/', views.programs_view, name="programs"),
   path('programs/all/', views.ProgramAjaxDatatableView.as_view(), name="view-programs"),  
   path('programs/create/', views.ProgramCreateView.as_view(), name="create-program"),
@@ -63,5 +64,7 @@ urlpatterns = [
   path('ts_status/create/', views.TSStatusCreateView.as_view(), name="create-ts_status"),
   path('ts_status/update/<int:pk>/', views.TSStatusUpdateView.as_view(), name="update-ts_status"),
   path('ts_status/delete/<int:pk>/', views.TSStatusDeleteView.as_view(), name="delete-ts_status"),
+  path('profile/', views.profile, name="profile"),
+  path('profile/update/<int:pk>/', views.ProfileUpdateView.as_view(), name="update-profile"),
 
 ]
