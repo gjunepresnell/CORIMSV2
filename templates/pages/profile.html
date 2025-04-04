@@ -94,19 +94,17 @@
               {% for error in profileForm.ext_name.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.subcommittee.errors %} invalid{% endif %}">
-              <label>{{ profileForm.subcommittee.label }}</label>
-              {{ profileForm.subcommittee }}
-              {% for error in profileForm.subcommittee.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
-            </div>
+        
             <div class="form-group">
               <label>User Role</label>
               <div class="form-control form-control-sm" style="height: auto;">
-                {% for group in user.groups.all %}
-                  <span class="badge badge-primary">{{ group.name }}</span>
-                {% empty %}
-                  <span class="text-muted">No role assigned</span>
-                {% endfor %}
+                <div>
+                  {% for role in profile.roles.all %}
+                      <span>{{ role.name }}</span>
+                  {% empty %}
+                      <span>No roles found</span>
+                  {% endfor %}
+                </div>
               </div>
             </div>
 
@@ -132,11 +130,7 @@
               {% for error in profileForm.office.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.subunit.errors %} invalid{% endif %}">
-              <label>{{ profileForm.subunit.label }}</label>
-              {{ profileForm.subunit }}
-              {% for error in profileForm.subunit.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
-            </div>
+            
 
             <div class="form-group{% if form.username.errors %} invalid{% endif %}">
               <label>{{ form.username.label }}</label>
