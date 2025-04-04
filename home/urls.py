@@ -28,4 +28,6 @@ urlpatterns = [
   path('roles/create/', views.RoleCreateView.as_view(), name="create-role"),
   path('roles/update/<int:pk>/', views.RoleUpdateView.as_view(), name="update-role"),
   path('roles/delete/<int:pk>/', views.RoleDeleteView.as_view(), name="delete-role"),
+  path('profile/', views.profile, name="profile"),
+  path('profile/update/<int:pk>/', views.ProfileUpdateView.as_view(), name="update-profile"),
 ]
