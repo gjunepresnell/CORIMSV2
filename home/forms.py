@@ -127,3 +127,47 @@ class RoleModelForm(BSModalModelForm):
   class Meta:
     model = Role
     fields = ['role']
+
+class ProgramModelForm(BSModalModelForm):
+  
+  program_name = forms.CharField(label='Program', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  program_description = forms.CharField(label='Description', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = Program
+    fields = ['program_name', 'program_description']
+
+class MilStatusModelForm(BSModalModelForm):
+  mil_status = forms.CharField(label='Military Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = MilStatus
+    fields = ['mil_status']
+
+class AFPCAAClassificationModelForm(BSModalModelForm):
+  afpcaa_classification = forms.CharField(label='AFPCAA Classification', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = AFPCAAClassification
+    fields = ['afpcaa_classification']
+
+class EducLevelModelForm(BSModalModelForm):
+  educ_level = forms.CharField(label='Educational Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = EducLevel
+    fields = ['educ_level']
+
+class AppStatusModelForm(BSModalModelForm):
+  app_status = forms.CharField(label='Application Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = AppStatus
+    fields = ['app_status']
+
+class GranteeStatusModelForm(BSModalModelForm):
+  grantee_status = forms.CharField(label='Grantee Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = GranteeStatus
+    fields = ['grantee_status']
+
+class TSStatusModelForm(BSModalModelForm):
+  ts_status = forms.CharField(label='Tuition/Stipend Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  class Meta:
+    model = TSStatus
+    fields = ['ts_status']
