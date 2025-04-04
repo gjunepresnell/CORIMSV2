@@ -40,16 +40,6 @@
 
   {% block extra_js %}  
   <script>
-    $(document).ready(function () {
-      $('.select2').select2({
-        placeholder: "Choose from the list",
-        allowClear: true,
-        tags: true,
-        dropdownParent: $('.modal'),
-      });
-    });
-  </script>
-  <script>
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
