@@ -14,6 +14,7 @@
       </span>
     </a>
   </div>
+  
   <hr class="horizontal dark mt-0 mb-2">
   <div class="collapse navbar-collapse w-auto" id="sidenav-collapse-main">
     <ul class="navbar-nav">
@@ -22,6 +23,86 @@
           href="{% url 'index' %}">
           <i class="material-symbols-rounded opacity-5">dashboard</i>
           <span class="nav-link-text ms-1">Dashboard</span>
+        </a>
+      </li>
+      <!-- Grantee Profile  -->
+      <li class="nav-item">
+        <a data-bs-toggle="collapse" data-bs-target="#nav-grantees" href="#"
+          class="nav-link text-dark {% active_link '#' %}"
+          aria-controls="nav-administration" role="button"
+          aria-expanded="false">
+          <i class="material-symbols-rounded opacity-5">account_box</i>
+          <span class="nav-link-text text-dark ms-1">Grantee Information</span>
+        </a>
+        <div class="collapse {% active_link '#' 'show' %}"
+          id="nav-grantees">
+          <ul class="nav">
+            <li class="nav-item">
+              <a class="nav-link text-dark ms-3 {% active_link 'users' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="#">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
+                <span class="sidenav-normal ms-1">Grantee Management</span>
+              </a>
+            </li>
+            
+            <li class="nav-item">
+              <a class="nav-link text-dark ms-3 {% active_link 'ranks' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="#">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_add</i></span>
+                <span class="sidenav-normal ms-1">AFPCAA Management</span>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-dark ms-3 {% active_link 'offices' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="#">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">guardian</i></span>
+                <span class="sidenav-normal ms-1">Guardian Management</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' %}" href="#">
+          <i class="material-symbols-rounded opacity-5">forms_add_on</i>
+          <span class="nav-link-text ms-1">Application Forms</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+          <i class="material-symbols-rounded opacity-5">payments</i>
+          <span class="nav-link-text ms-1">Tuition Fee Management</span>
+        </a>
+      </li>
+      
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+          <i class="material-symbols-rounded opacity-5">credit_card</i>
+          <span class="nav-link-text ms-1">Stipend Management</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+          <i class="material-symbols-rounded opacity-5">calculate</i>
+          <span class="nav-link-text ms-1">Finance</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+          <i class="material-symbols-rounded opacity-5">manufacturing</i>
+          <span class="nav-link-text ms-1">Data Management</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+          <i class="material-symbols-rounded opacity-5">picture_as_pdf</i>
+          <span class="nav-link-text ms-1">Reports</span>
         </a>
       </li>
 
@@ -81,7 +162,7 @@
   <div class="sidenav-footer position-absolute w-100 bottom-0">
     <div class="mx-3">
       {% if request.user.is_authenticated %}
-      <a class="btn bg-gradient-secondary text-white w-100 mt-4" href="{% url 'index' %}" type="button">
+      <a class="btn bg-gradient-secondary text-white w-100 mt-4" href="{% url 'profile' %}" type="button">
         <i class="material-symbols-rounded opacity-5">person</i> Profile
       </a>
       <a class="btn btn-outline-info w-100" href="{% url 'logout' %}" type="button">
