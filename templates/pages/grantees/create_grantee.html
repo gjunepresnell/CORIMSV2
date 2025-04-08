@@ -1,0 +1,120 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h1 class="m-0"> List of Grantees <small>Administration</small></h1>
+    </div>
+    <div class="col-sm-6">
+      <ol class="breadcrumb float-sm-right">
+        <li class="breadcrumb-item"><a href="{% url 'index' %}">Home</a></li>
+        <li class="breadcrumb-item active">Grantees</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+
+<div class="content">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">
+      
+      <form id="create_grantee_form" method="post" action="">
+        {% csrf_token %}
+
+        <div class="row">
+          {% for field in form %}
+            <div class="col-md-6">
+              <div class="form-group{% if field.errors %} invalid{% endif %}">
+                <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                  <p class="help-block">{{ error }}</p>
+                {% endfor %}
+                
+              </div>
+            </div>
+
+            {% if forloop.counter|divisibleby:2 and not forloop.last %}
+              </div>
+              <div class="row">
+            {% endif %}
+          {% endfor %}
+        </div>
+        
+        
+       
+      </form>
+           
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+{% comment %} <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> {% endcomment %}
+<script src="{% static 'js/jquery.js' %}"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function () {
+    $("#id_region").change(function () {
+        var regionId = $(this).val();
+        $.ajax({
+            url: "{% url 'ajax_load_provinces' %}",
+            data: { region_id: regionId },
+            success: function (data) {
+                $("#id_province").empty();
+                $("#id_province").append('<option value="">Select Province</option>');
+                $.each(data, function (key, value) {
+                    $("#id_province").append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+
+    $("#id_province").change(function () {
+        var provinceId = $(this).val();
+        $.ajax({
+            url: "{% url 'ajax_load_municipalities' %}",
+            data: { province_id: provinceId },
+            success: function (data) {
+                $("#id_municipality").empty();
+                $("#id_municipality").append('<option value="">Select Municipality</option>');
+                $.each(data, function (key, value) {
+                    $("#id_municipality").append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+
+    $("#id_municipality").change(function () {
+        var municipalityId = $(this).val();
+        $.ajax({
+            url: "{% url 'ajax_load_barangays' %}",
+            data: { municipality_id: municipalityId },
+            success: function (data) {
+                $("#id_barangay").empty();
+                $("#id_barangay").append('<option value="">Select Barangay</option>');
+                $.each(data, function (key, value) {
+                    $("#id_barangay").append('<option value="' + value.id + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

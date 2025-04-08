@@ -19,8 +19,7 @@
   <div class="collapse navbar-collapse w-auto" id="sidenav-collapse-main">
     <ul class="navbar-nav">
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link 'index' 'bg-gradient-dark text-white' 'text-dark' %} "
-          href="{% url 'index' %}">
+        <a class="nav-link {% active_link 'index' 'bg-gradient-dark text-white' 'text-dark' %}" href="{% url 'index' %}">
           <i class="material-symbols-rounded opacity-5">dashboard</i>
           <span class="nav-link-text ms-1">Dashboard</span>
         </a>
@@ -28,34 +27,31 @@
       <!-- Grantee Profile  -->
       <li class="nav-item">
         <a data-bs-toggle="collapse" data-bs-target="#nav-grantees" href="#"
-          class="nav-link text-dark {% active_link '#' %}"
+          class="nav-link text-dark {% active_link 'grantee' %}"
           aria-controls="nav-administration" role="button"
           aria-expanded="false">
           <i class="material-symbols-rounded opacity-5">account_box</i>
           <span class="nav-link-text text-dark ms-1">Grantee Information</span>
         </a>
-        <div class="collapse {% active_link '#' 'show' %}"
+        <div class="collapse {% active_link 'grantee || afpcaa || guardian ' 'show' %}"
           id="nav-grantees">
           <ul class="nav">
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'users' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
-                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
-                <span class="sidenav-normal ms-1">Grantee Management</span>
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'grantee' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'grantee' %}">
+                  <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
+                  <span class="sidenav-normal ms-1">Grantee Management</span>
               </a>
             </li>
             
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'ranks' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'afpcaa' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'afpcaa' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_add</i></span>
                 <span class="sidenav-normal ms-1">AFPCAA Management</span>
               </a>
             </li>
 
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'offices' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'guardian' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'guardian' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">guardian</i></span>
                 <span class="sidenav-normal ms-1">Guardian Management</span>
               </a>
@@ -65,42 +61,82 @@
       </li>
 
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' %}" href="#">
+        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' %}" href="#">
           <i class="material-symbols-rounded opacity-5">forms_add_on</i>
           <span class="nav-link-text ms-1">Application Forms</span>
         </a>
       </li>
 
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
           <i class="material-symbols-rounded opacity-5">payments</i>
           <span class="nav-link-text ms-1">Tuition Fee Management</span>
         </a>
       </li>
       
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
           <i class="material-symbols-rounded opacity-5">credit_card</i>
           <span class="nav-link-text ms-1">Stipend Management</span>
         </a>
       </li>
 
+
+      <!-- Finance Dropdown -->
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+        <a data-bs-toggle="collapse" data-bs-target="#nav-finance" href="#"
+          class="nav-link text-dark {% active_link 'users' 'ranks' %}"
+          aria-controls="nav-administration" role="button"
+          aria-expanded="false">
           <i class="material-symbols-rounded opacity-5">calculate</i>
-          <span class="nav-link-text ms-1">Finance</span>
+          <span class="nav-link-text text-dark ms-1">Finance</span>
         </a>
+        <div class="collapse {% active_link 'users || ranks || offices || bos || roles' 'show' %}"
+          id="nav-finance">
+          <ul class="nav">
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'users' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'users' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">group</i></span>
+                <span class="sidenav-normal ms-1">Tuition Source</span>
+              </a>
+            </li>
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'ranks' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'ranks' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">military_tech</i></span>
+                <span class="sidenav-normal ms-1">Batch File </span>
+              </a>
+            </li>
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'offices' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'offices' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">home</i></span>
+                <span class="sidenav-normal ms-1">Modes of Payment</span>
+              </a>
+            </li>
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'bos' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'bos' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">group</i></span>
+                <span class="sidenav-normal ms-1">EBSO Accounts</span>
+              </a>
+            </li>
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'roles' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'roles' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">credit_card</i></span>
+                <span class="sidenav-normal ms-1">Cards</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </li>
 
-      <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
-          <i class="material-symbols-rounded opacity-5">manufacturing</i>
-          <span class="nav-link-text ms-1">Data Management</span>
-        </a>
-      </li>
+
 
       <li class="nav-item">
-        <a class="nav-link text-dark {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
           <i class="material-symbols-rounded opacity-5">picture_as_pdf</i>
           <span class="nav-link-text ms-1">Reports</span>
         </a>
@@ -118,36 +154,36 @@
         <div class="collapse {% active_link 'users || ranks || offices || bos || roles' 'show' %}"
           id="nav-administration">
           <ul class="nav">
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'users' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'users' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
                 href="{% url 'users' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">group</i></span>
                 <span class="sidenav-normal ms-1">Users</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'ranks' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+            <li class="nav-item ps-4">
+              <a class="nav-link {% active_link 'ranks' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
                 href="{% url 'ranks' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">military_tech</i></span>
                 <span class="sidenav-normal ms-1">Ranks</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'offices' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'offices' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
                 href="{% url 'offices' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">home</i></span>
                 <span class="sidenav-normal ms-1">Offices</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'bos' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'bos' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
                 href="{% url 'bos' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">diversity_3</i></span>
                 <span class="sidenav-normal ms-1">Branch of Service</span>
               </a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'roles' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+            <li class="nav-item ps-4">
+              <a class="nav-link  {% active_link 'roles' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
                 href="{% url 'roles' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">badge</i></span>
                 <span class="sidenav-normal ms-1">User Roles</span>

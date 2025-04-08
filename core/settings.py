@@ -60,6 +60,9 @@ INSTALLED_APPS = [
     "ajax_datatable",
     'active_link',
     "bootstrap_modal_forms",
+    "phil_loc",
+    "grantees",
+
 ]
 
 

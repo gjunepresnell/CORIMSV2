@@ -17,6 +17,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # path("", include("admin_material.urls")),
     path('', include('home.urls')),
+    path('', include('grantees.urls')),
 ]
 
 
