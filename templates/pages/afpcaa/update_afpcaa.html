@@ -61,11 +61,8 @@
             
             <div class="col-md-6">
               <div class="form-group{% if field.errors %} invalid{% endif %}">
-                <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
-                <div class="custom-control custom-switch">                      
+                <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>                 
                   {{ field }}
-                  <label class="custom-control-label" for="{{ field.id_for_label }}">&nbsp;</label>
-                </div>
                 {% for error in field.errors %}
                   <p class="help-block">{{ error }}</p>
                 {% endfor %}

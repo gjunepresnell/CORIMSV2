@@ -5,32 +5,11 @@ import uuid
 from phil_loc.models import PhAddress
 
 class CommonInfo(models.Model):
-  unique_id = models.UUIDField(default=uuid.uuid4, unique=True)
+  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
   updated_at = models.DateTimeField('Updated At', null=False, blank=False, auto_now=True, )
 
 
-class MilStatus(CommonInfo):
-  STATUS = (
-    ('KIA', 'KIA'),
-    ('CDD-C', 'CDD-C'),
-    ('CDD-NC', 'CDD-NC'),
-    ('LOD', 'LOD'),
-    ('Active', 'Active'),
-    ('Ret', 'Ret'),
-    ('CHR', 'CHR'),
-  )
-  status = models.CharField('Status', max_length=20, null=False, blank=False, )
-  is_active = models.BooleanField(verbose_name='Is Active?', default=True )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_milstatus', )
-  
-  def __str__(self):
-    return f"{self.status}"
-  
-  class Meta:
-    verbose_name = "Military Status"
-    verbose_name_plural = "Military Status"
-    ordering = ('created_at', )
 
 
 class GranteeProfile(CommonInfo):
@@ -73,7 +52,18 @@ class GranteeProfile(CommonInfo):
   provincial_address = models.CharField(verbose_name='Provincial Address', max_length=100, default=None, null=True, blank=True, )
   phone_number = models.CharField(verbose_name='Phone Number', max_length=20, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='granteeprofile_updatedby', )
-  
+  STATUS = (
+    ('APPLICANT', 'APPLICANT'),
+    ('NEW GRANTEE', 'NEW GRANTEE'),
+    ('CONTINUING GRANTEE', 'CONTINUING GRANTEE'),
+    ('TRANSFEREE', 'TRANSFEREE'),
+    ('REINSTATED', 'REINSTATED'),
+    ('GRADUATE', 'GRADUATE'),
+    ('INACTIVE GRANTEE', 'INACTIVE GRANTEE'),
+    ('TERMINATED OR DISCONTINUANCE', 'TERMINATED OR DISCONTINUANCE'),
+  )
+  grantee_status = models.CharField('Grantee Status', max_length=100, null=True, blank=False, choices=STATUS )
+
   def __str__(self):
     full_name = ""  # Renamed variable to avoid conflicts with the built-in `str`
     
@@ -136,7 +126,7 @@ class AFPCAA(CommonInfo):
   afpcaa_rank = models.ForeignKey('home.Rank', verbose_name='Rank', default=None, null=True, blank=True, related_name='afpcaa_rank', on_delete=models.SET_NULL, )
   afpcaa_bos = models.ForeignKey('home.BOS', verbose_name='BOS', default=None, null=True, blank=True, related_name='afpcaa_bos', on_delete=models.SET_NULL, )
   afpsn = models.CharField(verbose_name='AFPSN', max_length=20, default=None, null=True, blank=True, )
-  afpcaa_mil_status = models.ForeignKey(MilStatus, verbose_name='Military Status', default=None, null=True, blank=True, related_name='afpcaa_mil_status', on_delete=models.SET_NULL, )
+  afpcaa_mil_status = models.ForeignKey('home.MilStatus', verbose_name='Military Status', default=None, null=True, blank=True, related_name='afpcaa_mil_status', on_delete=models.SET_NULL, )
   afpcaa_classification = models.ForeignKey(AFPCAAClassification, verbose_name='Classification', default=None, null=True, blank=True, related_name='afpcaa_classification_class', on_delete=models.CASCADE, )
   afpcaa_phone_number = models.CharField(verbose_name='Phone Number', max_length=20, default=None, null=True, blank=True, )
   afpcaa_cp_number = models.CharField(verbose_name='Cellphone Number', max_length=20, default=None, null=True, blank=True, )
@@ -180,8 +170,8 @@ class AFPCAA(CommonInfo):
     return f"{str.strip()}"
   
   class Meta:
-    verbose_name = "AFP/CAA Member"
-    verbose_name_plural = "AFP/CAA Members"
+    verbose_name = "AFPCAA Member"
+    verbose_name_plural = "AFPCAA Members"
     ordering = ('created_at', )
 
 class Dependent(CommonInfo):
@@ -243,38 +233,6 @@ class School(CommonInfo):
     verbose_name_plural = "Schools"
     ordering = ('created_at', )
 
-class Application(CommonInfo):
-  profile = models.ForeignKey('home.Profile', verbose_name='Profile', null=False, blank=False, related_name='application_profile', on_delete=models.RESTRICT, )
-  app_school = models.ForeignKey(School, verbose_name='School', default=None, null=True, blank=True, related_name='application_school', on_delete=models.RESTRICT, )
-  date_applied = models.DateField(verbose_name='Date Applied', default=None, null=True, blank=True, )
-  date_approved = models.DateField(verbose_name='Date Approved', default=None, null=True, blank=True, )
-  schoolyr_applied = models.CharField('School Year Applied', max_length=20, default=None, null=True, blank=True, )
-  schoolyr_approved = models.CharField('School Year Approved', max_length=20, default=None, null=True, blank=True, )
-  educ_level = models.CharField('Educational Level', max_length=100, default=None, null=True, blank=True, )
-  educyr_level = models.CharField('Educational Year Level', max_length=100, default=None, null=True, blank=True, )
-  course = models.CharField('Course', max_length=100, default=None, null=True, blank=True, )
-  gwa = models.CharField('GWA', max_length=100, default=None, null=True, blank=True, )
-  y_e_t_graduate_col = models.CharField('y_e_t_graduate_col', max_length=100, default=None, null=True, blank=True, )
-  STATUS = (
-    ('APPLICANT', 'APPLICANT'),
-    ('NEW GRANTEE', 'NEW GRANTEE'),
-    ('CONTINUING GRANTEE', 'CONTINUING GRANTEE'),
-    ('TRANSFEREE', 'TRANSFEREE'),
-    ('REINSTATED', 'REINSTATED'),
-    ('GRADUATE', 'GRADUATE'),
-    ('INACTIVE GRANTEE', 'INACTIVE GRANTEE'),
-    ('TERMINATED OR DISCONTINUANCE', 'TERMINATED OR DISCONTINUANCE'),
-  )
-  status = models.CharField('Application Status', max_length=100, null=False, blank=False, choices=STATUS )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_application', )
-  
-  def __str__(self):
-    return f"{self.name}"
-  
-  class Meta:
-    verbose_name = "School"
-    verbose_name_plural = "Schools"
-    ordering = ('created_at', )
 
 
 #================================Addresses=================================

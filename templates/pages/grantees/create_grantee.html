@@ -52,22 +52,24 @@
           {% endfor %}
         </div>
         
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Create</button>
+        </div>
         
        
       </form>
            
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">Create</button>
-      </div>
+      
       
     </div>
   </div>
 </div>
 
-{% comment %} <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> {% endcomment %}
+
 <script src="{% static 'js/jquery.js' %}"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{% static 'jquery-3.6.0.min.js' %}"></script>
+
 <script>
 $(document).ready(function () {
     $("#id_region").change(function () {
@@ -114,6 +116,7 @@ $(document).ready(function () {
             }
         });
     });
+
 });
 </script>
 

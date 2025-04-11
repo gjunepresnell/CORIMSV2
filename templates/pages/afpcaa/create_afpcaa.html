@@ -29,39 +29,41 @@
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">
       
-        <form id="create_afpcaa_form" method="post" action="{% url 'create-afpcaa' %}">
-            {% csrf_token %}
+      <form id="create_afpcaa_form" method="post" action="{% url 'create-afpcaa' %}">
+          {% csrf_token %}
+          
+          <div class="row">
+          {% for field in form %}
+              <div class="col-md-6">
+              <div class="form-group{% if field.errors %} invalid{% endif %}">
+                  <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}
+                  <p class="help-block">{{ error }}</p>
+                  {% endfor %}
+                  
+              </div>
+              </div>
 
-            <div class="row">
-            {% for field in form %}
-                <div class="col-md-6">
-                <div class="form-group{% if field.errors %} invalid{% endif %}">
-                    <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
-                    {{ field }}
-                    {% for error in field.errors %}
-                    <p class="help-block">{{ error }}</p>
-                    {% endfor %}
-                    
-                </div>
-                </div>
-
-                {% if forloop.counter|divisibleby:2 and not forloop.last %}
-                </div>
-                <div class="row">
-                {% endif %}
-            {% endfor %}
-            </div>
-            
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="submit" class="btn btn-primary">Create</button>
-            </div>
-        </form>
+              {% if forloop.counter|divisibleby:2 and not forloop.last %}
+              </div>
+              <div class="row">
+              {% endif %}
+          {% endfor %}
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Create</button>
+          </div>
+      </form>
     </div>
   </div>
 </div>
 
 {% comment %} <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> {% endcomment %}
 <script src="{% static 'js/jquery.js' %}"></script>
-   
+<script src="{% static 'jquery-3.6.0.min.js' %}"></script>
+
 {% endblock %}
+

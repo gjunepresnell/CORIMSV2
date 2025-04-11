@@ -33,7 +33,9 @@ from django.views.generic.edit import (
   CreateView, UpdateView
 )
 from phil_loc.models import PhAddress
-from .models import Province
+from .models import *
+from django.urls import reverse
+
 
 #Grantees view==========================================================
 @login_required(login_url='login')
@@ -72,6 +74,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'civil_status', 'visible': True, 'width': '250px' },
     {'name': 'region', 'visible': True, 'width': '250px' },
     {'name': 'province', 'visible': True, 'width': '250px' },
+    {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
   ]
@@ -235,17 +238,16 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
   
 
   def customize_row(self, row, obj):
-    
-  
+    edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
+    delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})
+
     row['tools'] = (
-    '<a href="update/%s/" class="btn btn-xs btn-primary" type="button" name="button">'
-    '<i class="fas fa-pencil-alt"></i> Edit</a>&nbsp;'
-    '<button type="button" class="delete-data bs-modal btn btn-xs btn-danger" data-form-url="delete-afpcaa/%s/"><i class="fas fa-trash"></i> Delete</button>&nbsp;'
-    '<a href="view-participants/%s/" class="btn btn-xs btn-success" type="button" name="button">'
-    '<i class="far fa-eye"></i> View</a>&nbsp;'
-    ) % (obj.unique_id, obj.unique_id, obj.unique_id)
-    
-    return
+        f'<a href="{edit_url}" class="btn btn-xs btn-primary">'
+        f'<i class="fas fa-pencil-alt"></i> Edit</a>&nbsp;'
+        f'<button type="button" class="delete-data bs-modal btn btn-xs btn-danger" data-form-url="{delete_url}">'
+        f'<i class="fas fa-trash"></i> Delete</button>&nbsp;'
+    )
+    return row
 
 #========================= Create AFPCAA ======================================
 class AFPCAACreateView(BSModalCreateView):
@@ -264,19 +266,23 @@ class AFPCAACreateView(BSModalCreateView):
 
     def form_valid(self, form):   
       self.object = form.save()
-
+      
       messages.success(self.request, "AFPCAA has been successfully created.")
       return super().form_valid(form)
 
       
     def get_success_url(self):
-      return reverse_lazy('view-grantee')  # Redirect after saving
+      return reverse_lazy('view-afpcaa')  # Redirect after saving
 
 #========================= Update AFPCAA ======================================
 class AFPCAAUpdateView(UpdateView):
+  model = AFPCAA
+  form_class = UpdateAFPCAAForm
+  template_name = 'pages/afpcaa/update_afpcaa.html'
+  success_url = reverse_lazy('afpcaa')
 
   def get_context_data(self, **kwargs):
-    ctx = super(GranteeUpdateView, self).get_context_data(**kwargs)
+    ctx = super(AFPCAAUpdateView, self).get_context_data(**kwargs)
     ctx['uri'] = 'update-afpcaa'
     ctx['options'] = get_settings()
     ctx['title'] = 'Update AFPCAA'
@@ -284,15 +290,15 @@ class AFPCAAUpdateView(UpdateView):
     return ctx
 
   def get_object(self, queryset=None):
-    return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
+    return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
       
 
   def form_valid(self, form):
       messages.success(self.request, "Activity has been successfully updated.")
-      return super(GranteeUpdateView, self).form_valid(form)
+      return super(AFPCAAUpdateView, self).form_valid(form)
 
   def get_success_url(self):
-      return reverse_lazy('view-grantee')  # Redirect after saving
+      return reverse_lazy('afpcaa')  # Redirect after saving
 
 
 
@@ -301,7 +307,7 @@ class AFPCAAUpdateView(UpdateView):
 class AFPCAADeleteView(BSModalDeleteView):
   model = AFPCAA
   template_name = 'pages/afpcaa/delete_afpcaa.html'
-  success_message = 'Delete was successfully deleted.'
+  success_message = 'AFPCAA was successfully deleted.'
   success_url = reverse_lazy('afpcaa')
   
   def get_object(self, queryset=None):

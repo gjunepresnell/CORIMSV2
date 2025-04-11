@@ -69,6 +69,24 @@
         $(this).after(footer)
       });
 
+      $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".update-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+    
+        $(".delete-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+    
+      $.each($('[name="message[]"]'), function () {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      });
+
+
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
         "all/",

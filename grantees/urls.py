@@ -13,7 +13,8 @@ urlpatterns = [
     path('afpcaa/all/', views.AFPCAAAjaxDatatableView.as_view(), name="view-afpcaa"),
     path('afpcaa/create/', views.AFPCAACreateView.as_view(), name="create-afpcaa"),
     path('afpcaa/update/<uuid:unique_id>/', views.AFPCAAUpdateView.as_view(), name="update-afpcaa"),
-    path('afpcaa/delete/<uuid:unique_id>/', views.AFPCAADeleteView.as_view(), name="delete-afpcaa"),
+    path('afpcaa/delete/<str:unique_id>/', views.AFPCAADeleteView.as_view(), name='delete-afpcaa'),
+    #path('afpcaa/delete/<uuid:unique_id>/', views.AFPCAADeleteView.as_view(), name="delete-afpcaa"),
 
     path('guardian/', views.guardian, name="guardian"),
     path('guardian/all/', views.GuardianAjaxDatatableView.as_view(), name="view-guardian"),
@@ -21,7 +22,7 @@ urlpatterns = [
     path('guardian/update/<uuid:unique_id>/', views.GuardianUpdateView.as_view(), name="update-guardian"),
     path('guardian/delete/<uuid:unique_id>/', views.GuardianDeleteView.as_view(), name="delete-guardian"),
 
-    path('ajax/load-provinces/', ajax_load_provinces, name='ajax_load_provinces'),
-    path('ajax/load-municipalities/', ajax_load_municipalities, name='ajax_load_municipalities'),
-    path('ajax/load-barangays/', ajax_load_barangays, name='ajax_load_barangays'),
+    path('ajax/load-provinces/', views.ajax_load_provinces, name='ajax_load_provinces'),
+    path('ajax/load-municipalities/', views.ajax_load_municipalities, name='ajax_load_municipalities'),
+    path('ajax/load-barangays/', views.ajax_load_barangays, name='ajax_load_barangays'),
 ]
