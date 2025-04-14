@@ -64,6 +64,11 @@ urlpatterns = [
   path('ts_status/create/', views.TSStatusCreateView.as_view(), name="create-ts_status"),
   path('ts_status/update/<int:pk>/', views.TSStatusUpdateView.as_view(), name="update-ts_status"),
   path('ts_status/delete/<int:pk>/', views.TSStatusDeleteView.as_view(), name="delete-ts_status"),
+  path('school_list/', views.school_list_view, name="school_list"),
+  path('school_list/all/', views.SchoolListAjaxDatatableView.as_view(), name="view-school_list"),
+  path('school_list/create/', views.SchoolListCreateView.as_view(), name="create-school_list"),
+  path('school_list/update/<int:pk>/', views.SchoolListUpdateView.as_view(), name="update-school_list"),
+  path('school_list/delete/<int:pk>/', views.SchoolListDeleteView.as_view(), name="delete-school_list"),
   path('profile/', views.profile, name="profile"),
   path('profile/update/<int:pk>/', views.ProfileUpdateView.as_view(), name="update-profile"),
 
