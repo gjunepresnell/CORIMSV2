@@ -956,7 +956,7 @@ class SchoolListDeleteView(BSModalDeleteView):
   model = SchoolList
   template_name = 'layouts/form-data-delete.html'
   success_message = 'List of School was successfully deleted.'
-  success_url = reverse_lazy('ts_status')
+  success_url = reverse_lazy('school_list')
   
   def get_context_data(self, **kwargs):
     ctx = super(SchoolListDeleteView, self).get_context_data(**kwargs)
