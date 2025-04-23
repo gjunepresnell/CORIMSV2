@@ -1,15 +1,14 @@
 from django.db import models
 from home.models import *
+from grantees.models import *
 from django.contrib.auth.models import User
 import uuid
-from phil_loc.models import PhAddress
+from phil_loc.models import *
 
 class CommonInfo(models.Model):
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
   updated_at = models.DateTimeField('Updated At', null=False, blank=False, auto_now=True, )
-
-
 
 
 class GranteeProfile(CommonInfo):
@@ -37,14 +36,14 @@ class GranteeProfile(CommonInfo):
   )
   civil_status = models.CharField(verbose_name='Civil Status', max_length=100, choices=CIVIL_STATUS_CHOICES, default=None, null=True, blank=True, )
   SEX_CHOICES = (
-    ('M', 'M'),
-    ('F', 'F'),
+    ('Male', 'Male'),
+    ('Female', 'Female'),
   )
-  sex = models.CharField(verbose_name='Sex', max_length=2, choices=SEX_CHOICES, default=None, null=True, blank=True, )  
-  region = models.CharField(verbose_name='Region', max_length=100, default=None, null=True, blank=True, )
-  province = models.CharField(verbose_name='Province', max_length=100, default=None, null=True, blank=True, )
-  municipality = models.CharField(verbose_name='Municipality', max_length=100, default=None, null=True, blank=True, )
-  barangay = models.CharField(verbose_name='Barangay', max_length=100, default=None, null=True, blank=True, )
+  sex = models.CharField(verbose_name='Sex', max_length=10, choices=SEX_CHOICES, default=None, null=True, blank=True, )  
+  region = models.ForeignKey('phil_loc.Region' , default=None, null=True, blank=True, on_delete=models.CASCADE)
+  province = models.ForeignKey('phil_loc.Province' , default=None, null=True, blank=True, on_delete=models.CASCADE)
+  municipality = models.ForeignKey('phil_loc.Municipality' ,default=None, null=True, blank=True, on_delete=models.CASCADE)
+  barangay = models.ForeignKey('phil_loc.Barangay' , default=None, null=True, blank=True, on_delete=models.CASCADE)
   street = models.CharField(verbose_name='Street', max_length=100, default=None, null=True, blank=True, )
   house_number = models.CharField(verbose_name='House Number', max_length=20, default=None, null=True, blank=True, )
   zip_code = models.CharField(verbose_name='ZIP Code', max_length=20, default=None, null=True, blank=True, )
@@ -65,7 +64,7 @@ class GranteeProfile(CommonInfo):
   grantee_status = models.CharField('Grantee Status', max_length=100, null=True, blank=False, choices=STATUS )
 
   def __str__(self):
-    full_name = ""  # Renamed variable to avoid conflicts with the built-in `str`
+    str = ""  # Renamed variable to avoid conflicts with the built-in `str`
     
     if self.rank:
         full_name += self.rank.rank + " "
@@ -83,7 +82,7 @@ class GranteeProfile(CommonInfo):
     if self.rank and self.rank.type == "Officer":
         full_name = full_name.upper()
     
-    return full_name.strip()  # Removed unnecessary f-string
+    return str.strip()  # Removed unnecessary f-string
   
   def user_level(self):
     if self.user.is_superuser:
@@ -95,7 +94,7 @@ class GranteeProfile(CommonInfo):
     verbose_name = "GranteeProfile"
     verbose_name_plural = "GranteeProfiles"
     ordering = ('created_at', )
-
+    unique_together = ('firstname', 'lastname', 'middle_name', )
 
 class Classification(CommonInfo):
   CLASSIFICATIONS = (
@@ -142,10 +141,10 @@ class AFPCAA(CommonInfo):
   )
   afpcaa_civil_status = models.CharField(verbose_name='Civil Status', max_length=100, choices=CIVIL_STATUS_CHOICES, default=None, null=True, blank=True, )
   SEX_CHOICES = (
-    ('M', 'M'),
-    ('F', 'F'),
+    ('Male', 'Male'),
+    ('Female', 'Female'),
   )
-  afpcaa_sex = models.CharField(verbose_name='Sex', max_length=2, choices=SEX_CHOICES, default=None, null=True, blank=True, )
+  afpcaa_sex = models.CharField(verbose_name='Sex', max_length=20, choices=SEX_CHOICES, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='afpcaa_updatedby', )
   
   def __str__(self):
@@ -219,64 +218,3 @@ class Guardian(CommonInfo):
     verbose_name = "Guardian"
     verbose_name_plural = "Guardians"
     ordering = ('created_at', )
-
-class School(CommonInfo):
-  name = models.CharField('School Name', max_length=150, null=False, blank=False, )
-  address = models.CharField(verbose_name='School Address', max_length=1000, default=None, null=True, blank=True, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_school', )
-  
-  def __str__(self):
-    return f"{self.name}"
-  
-  class Meta:
-    verbose_name = "School"
-    verbose_name_plural = "Schools"
-    ordering = ('created_at', )
-
-
-
-#================================Addresses=================================
-
-class Region(models.Model):
-  name = models.CharField(max_length=255)
-  psgc_code = models.CharField(max_length=20, unique=True)
-  reg_code = models.CharField(max_length=20, unique=True)
-  country = models.CharField(max_length=50, default="Philippines")
-    
-  def __str__(self):
-      return self.region
-
-  class Meta:
-    verbose_name = "Region"
-    verbose_name_plural = "Regions"
-
-
-
-class Province(models.Model):
-    name = models.CharField(max_length=255)
-    psgc_code = models.CharField(max_length=20, unique=True)
-    prov_code = models.CharField(max_length=20, unique=True)
-    reg_code = models.ForeignKey(Region, on_delete=models.CASCADE, related_name='provinces')
-    
-    def __str__(self):
-        return self.name
-
-class Municipality(models.Model):
-    name = models.CharField(max_length=255)
-    psgc_code = models.CharField(max_length=20, unique=True)
-    city_mun_code = models.CharField(max_length=20, unique=True)
-    prov_code = models.ForeignKey(Province, on_delete=models.CASCADE, related_name='municipalities')
-    reg_code = models.ForeignKey(Region, on_delete=models.CASCADE, related_name='municipalities')
-    
-    def __str__(self):
-        return self.name
-
-class Barangay(models.Model):
-    name = models.CharField(max_length=255)
-    brgy_code = models.CharField(max_length=20, unique=True)
-    city_mun_code = models.ForeignKey(Municipality, on_delete=models.CASCADE, related_name='barangays')
-    prov_code = models.ForeignKey(Province, on_delete=models.CASCADE, related_name='barangays')
-    reg_code = models.ForeignKey(Region, on_delete=models.CASCADE, related_name='barangays')
-    
-    def __str__(self):
-        return self.name
