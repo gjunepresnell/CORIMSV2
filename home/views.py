@@ -534,7 +534,7 @@ class MilStatusDeleteView(BSModalDeleteView):
 def afpcaa_class_view(request):
   template = 'layouts/table.html'
   context = {
-    'segment' : 'AFPCAAClassification',
+    'segment' : 'AFPCAA Classification',
     'uri' : 'afpcaa_class',
     'options': get_settings(),
   }
@@ -888,6 +888,88 @@ class TSStatusDeleteView(BSModalDeleteView):
     ctx['options'] = get_settings()
     ctx['object_name'] = self.object.ts_status 
     return ctx
+  
+
+
+
+  
+# School List Management
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def school_list_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'School List',
+    'uri' : 'school_list',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class SchoolListAjaxDatatableView(AjaxDatatableView):
+  model = SchoolList
+  title = 'School List'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'school_list', 'visible': True, },
+    {'name': 'school_address', 'visible': True, },
+    {'name': 'school_category', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class SchoolListCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = SchoolListModelForm
+  success_message = 'List of School was successfully created.'
+  success_url = reverse_lazy('school_list')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SchoolListCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'School List'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class SchoolListUpdateView(BSModalUpdateView):
+  model = SchoolList
+  template_name = 'layouts/form-data.html'
+  form_class = SchoolListModelForm
+  success_message = 'List of School was successfully updated.'
+  success_url = reverse_lazy('school_list')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SchoolListUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'List of School'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class SchoolListDeleteView(BSModalDeleteView):
+  model = SchoolList
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'List of School was successfully deleted.'
+  success_url = reverse_lazy('school_list')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(SchoolListDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'List of School Status'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.school_list 
+    return ctx
+  
+
+
+
+
 
 @login_required(login_url='login')
 def profile(request):

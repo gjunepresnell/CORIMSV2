@@ -259,3 +259,22 @@ class TSStatus(CommonInfo):
     verbose_name = "Tuition/Stipend Status"
     verbose_name_plural = "Tuition/Stipend Status"
     ordering = ('created_at', )
+
+
+class SchoolList(CommonInfo):
+  SCHOOL_CATERGORY = (
+      ('Public', 'Public'),
+      ('Private', 'Private'),
+    )
+  school_list = models.CharField(verbose_name='School List', max_length=100, null=False, blank=False, )
+  school_address = models.CharField(verbose_name='School Address', max_length=100, null=False, blank=False, )
+  school_category = models.CharField('School Category', max_length=255, null=False, blank=False, choices=SCHOOL_CATERGORY, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_school_list', )
+
+  def __str__(self):
+    return self.school_list
+
+  class Meta:
+    verbose_name = "School List"
+    verbose_name_plural = "School List"
+    ordering = ('created_at', )

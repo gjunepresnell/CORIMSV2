@@ -174,6 +174,22 @@ class TSStatusModelForm(BSModalModelForm):
     model = TSStatus
     fields = ['ts_status']
 
+
+
+
+class SchoolListModelForm(BSModalModelForm):
+  SCHOOL_CATEGORY = (
+    ('', '-- S E L E C T --'),
+    ('Public', 'Public'),
+    ('Private', 'Private'),
+  )
+  school_list = forms.CharField(label='School Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  school_address = forms.CharField(label='School Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  school_category = forms.ChoiceField(choices = SCHOOL_CATEGORY, label="School Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  class Meta:
+    model = SchoolList
+    fields = ['school_list', 'school_address', 'school_category']
+
 class CreateProfileForm(forms.ModelForm):
   middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
@@ -227,4 +243,5 @@ class ProfileUserChangePassForm(BSModalModelForm, UserCreationForm):
     class Meta:
         model = User
         fields = ['password1', 'password2']
+
 
