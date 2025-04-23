@@ -141,9 +141,7 @@ class Profile(CommonInfo):
     if self.rank and self.rank.type == "Officer":
       str = str.upper()
     return f"{str.strip()}"
-  def __str__(self):
-        return f'{self.user.username} Profile'
-  
+
   class Meta:
     verbose_name        = "Profile"
     verbose_name_plural = "Profiles"
