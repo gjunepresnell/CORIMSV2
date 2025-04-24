@@ -76,10 +76,10 @@
                 <label for="id_province">Province</label>
                 <select id="id_province" name="province" class="form-control">
                   <option value="">Select Province</option>
-                  {% for province in form.province.field.queryset %}
-                      <option value="{{ province.prov_code }}" {% if province.prov_code == form.instance.province.prov_code %}selected{% endif %}>
-                          {{ province.name }}
-                      </option>
+                  {% for province in form.fields.province.queryset %}
+                    <option value="{{ province.pk }}" {% if form.instance.province.pk == province.pk %}selected{% endif %}>
+                      {{ province.name }}
+                    </option>
                   {% endfor %}
                 </select>
               </div>

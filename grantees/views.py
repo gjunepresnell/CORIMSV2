@@ -71,9 +71,6 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'dob', 'visible': True, 'width': '250px' },
     {'name': 'complete_address', 'visible': True, 'width': '250px' },
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
-    {'name': 'civil_status', 'visible': True, 'width': '250px' },
-    {'name': 'region', 'visible': True, 'width': '250px' },
-    {'name': 'province', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
