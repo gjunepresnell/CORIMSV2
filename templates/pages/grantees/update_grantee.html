@@ -70,6 +70,50 @@
             {% endfor %}
           </div>
 
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="id_province">Province</label>
+                <select id="id_province" name="province" class="form-control">
+                  <option value="">Select Province</option>
+                  {% for province in form.province.field.queryset %}
+                      <option value="{{ province.prov_code }}" {% if province.prov_code == form.instance.province.prov_code %}selected{% endif %}>
+                          {{ province.name }}
+                      </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="id_municipality">Municipality</label>
+                <select id="id_municipality" name="municipality" class="form-control">
+                  <option value="">Select Municipality</option>
+                  {% for municipality in form.municipality.field.queryset %}
+                      <option value="{{ municipality.city_mun_code }}" {% if municipality.city_mun_code == form.instance.municipality.city_mun_code %}selected{% endif %}>
+                          {{ municipality.name }}
+                      </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="id_barangay">Barangay</label>
+                <select id="id_barangay" name="barangay" class="form-control">
+                  <option value="">Select Barangay</option>
+                  {% for barangay in form.barangay.field.queryset %}
+                      <option value="{{ barangay.brgy_code }}" {% if barangay.brgy_code == form.instance.barangay.brgy_code %}selected{% endif %}>
+                          {{ barangay.name }}
+                      </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
 
           {% for error in field.errors %}
             <p class="help-block">{{ error }}</p>
@@ -87,62 +131,53 @@
 
 {% block extra_js %}
 
-
-
-
 <script>
-  $(document).ready(function () {
-      $("#id_region").change(function () {
-          var regionId = $(this).val();
-          $.ajax({
-              url: "{% url 'ajax_load_provinces' %}",
-              data: { region_id: regionId },
-              success: function (data) {
-                  $("#id_province").empty();
-                  $("#id_province").append('<option value="">Select Province</option>');
-                  $.each(data, function (key, value) {
-                      $("#id_province").append('<option value="' + value.prov_code + '">' + value.name + '</option>');
-                  });
-              }
-          });
-      });
-  
-  
-      $("#id_province").change(function () {
-          var provinceId = $(this).val();
-          $.ajax({
-              url: "{% url 'ajax_load_municipalities' %}",
-              data: { province_id: provinceId },
-              success: function (data) {
-                  $("#id_municipality").empty();
-                  $("#id_municipality").append('<option value="">Select Municipality</option>');
-                  $.each(data, function (key, value) {
-                      $("#id_municipality").append('<option value="' + value.city_mun_code + '">' + value.name + '</option>');
-                  });
-              }
-          });
-      });
-  
-      $("#id_municipality").change(function () {
-          var municipalityId = $(this).val();
-          $.ajax({
-              url: "{% url 'ajax_load_barangays' %}",
-              data: { municipality_id: municipalityId },
-              success: function (data) {
-                  $("#id_barangay").empty();
-                  $("#id_barangay").append('<option value="">Select Barangay</option>');
-                  $.each(data, function (key, value) {
-                      $("#id_barangay").append('<option value="' + value.id + '">' + value.name + '</option>');
-                  });
-              }
-          });
-      });
-  
-  });
-  </script>
+$(document).ready(function () {
+    $("#id_region").change(function () {
+        var regCode = $(this).val();  // Get the reg_code value
+        $.ajax({
+            url: "{% url 'ajax_load_provinces' %}",
+            data: { reg_code: regCode },  // Pass reg_code instead of region_id
+            success: function (data) {
+                $("#id_province").empty();
+                $("#id_province").append('<option value="">Select Province</option>');
+                $.each(data, function (key, value) {
+                    $("#id_province").append('<option value="' + value.prov_code + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+
+    $("#id_province").change(function () {
+        var provCode = $(this).val();  // Get the prov_code value
+        $.ajax({
+            url: "{% url 'ajax_load_municipalities' %}",
+            data: { prov_code: provCode },  // Pass prov_code instead of province_id
+            success: function (data) {
+                $("#id_municipality").empty();
+                $("#id_municipality").append('<option value="">Select Municipality</option>');
+                $.each(data, function (key, value) {
+                    $("#id_municipality").append('<option value="' + value.city_mun_code + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+
+    $("#id_municipality").change(function () {
+        var municipalityId = $(this).val();
+        $.ajax({
+            url: "{% url 'ajax_load_barangays' %}",
+            data: { municipality_id: municipalityId },
+            success: function (data) {
+                $("#id_barangay").empty();
+                $("#id_barangay").append('<option value="">Select Barangay</option>');
+                $.each(data, function (key, value) {
+                    $("#id_barangay").append('<option value="' + value.brgy_code + '">' + value.name + '</option>');
+                });
+            }
+        });
+    });
+});
+</script>
 
 {% endblock %}
-
-
-
-

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "bootstrap_modal_forms",
     "phil_loc",
     "grantees",
+    
 
 ]
 

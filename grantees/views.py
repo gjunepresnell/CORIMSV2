@@ -42,7 +42,7 @@ from django.urls import reverse
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def grantee(request):
   form_class = GranteeProfile
-  template = 'pages/grantee.html'
+  template = 'pages/grantees/grantee.html'
   context = {
     'form': form_class,
     'segment' : 'Grantee',
@@ -119,11 +119,19 @@ class GranteeCreateView(BSModalCreateView):
       ctx['options'] = get_settings()
       return ctx
 
-  
-    def form_valid(self, form):   
-      self.object = form.save()
-      
-      messages.success(self.request, "Grantee has been successfully created.")
+    
+
+    def form_valid(self, form):
+      region_id = self.request.POST.get("region")
+      province_id = self.request.POST.get("province")
+      municipality_id = self.request.POST.get("municipality")
+      barangay_id = self.request.POST.get("barangay")
+
+      form.instance.region = Region.objects.get(pk=region_id)
+      form.instance.province = Province.objects.get(prov_code=province_id)
+      form.instance.municipality = Municipality.objects.get(city_mun_code=municipality_id)
+      form.instance.barangay = Barangay.objects.get(pk=barangay_id)
+
       return super().form_valid(form)
 
       
@@ -132,36 +140,45 @@ class GranteeCreateView(BSModalCreateView):
 
 
 class GranteeUpdateView(BSModalUpdateView):
-  model = GranteeProfile
-  form_class = UpdateGranteeProfileForm
-  template_name = 'pages/grantees/update_grantee.html'
-  success_url = reverse_lazy('grantee')
+    model = GranteeProfile
+    form_class = GranteeProfileForm
+    template_name = 'pages/grantees/update_grantee.html'
+    success_url = reverse_lazy('grantee')
 
-  def get_context_data(self, **kwargs):
-    ctx = super(GranteeUpdateView, self).get_context_data(**kwargs)
-    # ctx['uri'] = 'update-grantee'
-    ctx['segment'] = 'grantee'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    # ctx['title'] = 'Update Grantee'
-    
-    return ctx
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Populate province queryset based on the selected region
+        if self.object.region:
+            form.fields['province'].queryset = Province.objects.filter(reg_code=self.object.region.reg_code)
+        # Populate municipality queryset based on the selected province
+        if self.object.province:
+            form.fields['municipality'].queryset = Municipality.objects.filter(prov_code=self.object.province.prov_code)
+        # Populate barangay queryset based on the selected municipality
+        if self.object.municipality:
+            form.fields['barangay'].queryset = Barangay.objects.filter(city_mun_code=self.object.municipality.city_mun_code)
+        return form
 
-  def get_object(self, queryset=None):
-    return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
-      
+    def get_context_data(self, **kwargs):
+        ctx = super(GranteeUpdateView, self).get_context_data(**kwargs)
+        ctx['segment'] = 'grantee'
+        ctx['mode'] = 'Update'
+        ctx['options'] = get_settings()
+        return ctx
 
-  def form_valid(self, form):
-      messages.success(self.request, "Grantee has been successfully updated.")
-      return super(GranteeUpdateView, self).form_valid(form)
+    def get_object(self, queryset=None):
+        return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
 
-  def get_success_url(self):
-      return reverse_lazy('grantee')  # Redirect after saving
+    def form_valid(self, form):
+        messages.success(self.request, "Grantee has been successfully updated.")
+        return super(GranteeUpdateView, self).form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('grantee')  # Redirect after saving
 
 
 class GranteeDeleteView(BSModalDeleteView):
   model = GranteeProfile
-  template_name = 'pages/grantee_forms/delete.html'  
+  template_name = 'layouts/form-data-delete.html'   
   success_message = 'Grantee was successfully deleted.'
   success_url = reverse_lazy('grantee')
 
@@ -179,15 +196,16 @@ class GranteeDeleteView(BSModalDeleteView):
   
 #==============================================================================
 def ajax_load_provinces(request):
-    region_code = request.GET.get('region_id')
-    provinces = Province.objects.filter(reg_code=region_code).values('id', 'name', 'prov_code')
+    reg_code = request.GET.get('reg_code')  # Get reg_code from the request
+    provinces = Province.objects.filter(reg_code=reg_code).values('prov_code', 'name')  # Filter by reg_code
     return JsonResponse(list(provinces), safe=False)
   
 
 def ajax_load_municipalities(request):
-    province_code = request.GET.get('province_id')
-    municipalities = Municipality.objects.filter(prov_code=province_code).values('id', 'name', 'city_mun_code')
+    prov_code = request.GET.get('prov_code')  # Get prov_code from the request
+    municipalities = Municipality.objects.filter(prov_code=prov_code).values('city_mun_code', 'name')  # Filter by prov_code
     return JsonResponse(list(municipalities), safe=False)
+
 
 def ajax_load_barangays(request):
     municipality_code = request.GET.get('municipality_id')
@@ -201,7 +219,7 @@ def ajax_load_barangays(request):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def afpcaa(request):
   form_class = AFPCAAListForm
-  template = 'pages/grantee_forms/listview.html'
+  template = 'layouts/table.html'
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
@@ -250,7 +268,7 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
 
 #========================= Create AFPCAA ======================================
 class AFPCAACreateView(BSModalCreateView):
-  template_name = 'pages/grantee_forms/add_update.html'
+  template_name = 'layouts/form-data.html'
   form_class = CreateAFPCAAForm
   success_message = 'AFPCAA was successfully created.'
   success_url = reverse_lazy('afpcaa')
@@ -266,8 +284,8 @@ class AFPCAACreateView(BSModalCreateView):
 class AFPCAAUpdateView(UpdateView):
 
   model = AFPCAA
-  form_class = UpdateAFPCAAForm
-  template_name = 'pages/grantee_forms/add_update.html'
+  form_class = CreateAFPCAAForm
+  template_name = 'layouts/form-data.html'
   success_message = 'AFPCAA has been successfully updated.'
   success_url = reverse_lazy('afpcaa')
 
@@ -286,7 +304,7 @@ class AFPCAAUpdateView(UpdateView):
 
 class AFPCAADeleteView(BSModalDeleteView):
     model = AFPCAA
-    template_name = 'pages/grantee_forms/delete.html'  
+    template_name = 'layouts/form-data-delete.html'  
     success_message = 'AFPCAA was successfully deleted.'
     success_url = reverse_lazy('afpcaa')
 
@@ -309,7 +327,7 @@ class AFPCAADeleteView(BSModalDeleteView):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def guardian(request):
   form_class = GuardianListForm
-  template = 'pages/grantee_forms/listview.html'
+  template = 'layouts/table.html'
   context = {
     'form': form_class,
     'segment' : 'Guardian',
@@ -361,7 +379,7 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
 
     
 class GuardianCreateView(BSModalCreateView):
-  template_name = 'pages/grantee_forms/add_update.html'
+  template_name = 'layouts/form-data.html'
   form_class = CreateGuardianForm
   success_message = 'Guardian was successfully created.'
   success_url = reverse_lazy('guardian')
@@ -382,7 +400,7 @@ class GuardianCreateView(BSModalCreateView):
 class GuardianUpdateView(BSModalUpdateView):
     model = Guardian
     form_class = CreateGuardianForm
-    template_name = 'pages/grantee_forms/add_update.html'
+    template_name = 'layouts/form-data.html'
     success_message = 'Guardian has been successfully updated.'
     success_url = reverse_lazy('guardian')
 
@@ -402,7 +420,7 @@ class GuardianUpdateView(BSModalUpdateView):
 
 class GuardianDeleteView(BSModalDeleteView):
     model = Guardian
-    template_name = 'pages/grantee_forms/delete.html'  
+    template_name = 'layouts/form-data-delete.html' 
     success_message = 'Guardian was successfully deleted.'
     success_url = reverse_lazy('guardian')
 
