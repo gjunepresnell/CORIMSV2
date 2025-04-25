@@ -69,53 +69,44 @@
 
 
 <script>
-$(document).ready(function () {
-    $("#id_region").change(function () {
-        var regCode = $(this).val();  // Get the reg_code value
-        $.ajax({
-            url: "{% url 'ajax_load_provinces' %}",
-            data: { reg_code: regCode },  // Pass reg_code instead of region_id
-            success: function (data) {
-                $("#id_province").empty();
-                $("#id_province").append('<option value="">Select Province</option>');
-                $.each(data, function (key, value) {
-                    $("#id_province").append('<option value="' + value.prov_code + '">' + value.name + '</option>');
-                });
-            }
-        });
+  $(document).ready(function(){
+    $('#id_region').change(function(){
+      let regionId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-provinces/',
+        data: {'region_id': regionId},
+        success: function(data){
+          $("#id_province").html(data);
+          $('#id_municipality').html('<option value="">Select municipality</option>');
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
     });
-
-    $("#id_province").change(function () {
-        var provCode = $(this).val();  // Get the prov_code value
-        $.ajax({
-            url: "{% url 'ajax_load_municipalities' %}",
-            data: { prov_code: provCode },  // Pass prov_code instead of province_id
-            success: function (data) {
-                $("#id_municipality").empty();
-                $("#id_municipality").append('<option value="">Select Municipality</option>');
-                $.each(data, function (key, value) {
-                    $("#id_municipality").append('<option value="' + value.city_mun_code + '">' + value.name + '</option>');
-                });
-            }
-        });
+  
+    $('#id_province').change(function(){
+      let provinceId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-municipalities/',
+        data: {'province_id': provinceId},
+        success: function(data){
+          $("#id_municipality").html(data);
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
     });
-
-    $("#id_municipality").change(function () {
-        var municipalityId = $(this).val();
-        $.ajax({
-            url: "{% url 'ajax_load_barangays' %}",
-            data: { municipality_id: municipalityId },
-            success: function (data) {
-                $("#id_barangay").empty();
-                $("#id_barangay").append('<option value="">Select Barangay</option>');
-                $.each(data, function (key, value) {
-                    $("#id_barangay").append('<option value="' + value.id + '">' + value.name + '</option>');
-                });
-            }
-        });
+  
+    $('#id_municipality').change(function(){
+      let municipalityId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-barangays/',
+        data: {'municipality_id': municipalityId},
+        success: function(data){
+          $("#id_barangay").html(data);
+        }
+      });
     });
+  });
+  </script>
 
-});
-</script>
-
+  
 {% endblock %}

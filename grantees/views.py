@@ -32,7 +32,9 @@ from django.views.generic import ListView
 from django.views.generic.edit import (
   CreateView, UpdateView
 )
-from phil_loc.models import Municipality, Province, Barangay, Region
+
+from ph_geography.models import PhilippineGeography
+from ph_geography.models import Municipality, Province, Barangay, Region
 from .models import *
 from django.urls import reverse
 
@@ -125,8 +127,8 @@ class GranteeCreateView(BSModalCreateView):
       barangay_id = self.request.POST.get("barangay")
 
       form.instance.region = Region.objects.get(pk=region_id)
-      form.instance.province = Province.objects.get(prov_code=province_id)
-      form.instance.municipality = Municipality.objects.get(city_mun_code=municipality_id)
+      form.instance.province = Province.objects.get(pk=province_id)
+      form.instance.municipality = Municipality.objects.get(pk=municipality_id)
       form.instance.barangay = Barangay.objects.get(pk=barangay_id)
 
       return super().form_valid(form)
@@ -142,32 +144,17 @@ class GranteeUpdateView(BSModalUpdateView):
     template_name = 'pages/grantees/update_grantee.html'
     success_url = reverse_lazy('grantee')
 
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        # Populate province queryset based on the selected region
-        if self.object.region:
-            form.fields['province'].queryset = Province.objects.filter(reg_code=self.object.region.reg_code)
-        # Populate municipality queryset based on the selected province
-        if self.object.province:
-            form.fields['municipality'].queryset = Municipality.objects.filter(prov_code=self.object.province.prov_code)
-        # Populate barangay queryset based on the selected municipality
-        if self.object.municipality:
-            form.fields['barangay'].queryset = Barangay.objects.filter(city_mun_code=self.object.municipality.city_mun_code)
-        return form
+
+    def get_object(self, queryset=None):
+      return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
 
     def get_context_data(self, **kwargs):
-        ctx = super(GranteeUpdateView, self).get_context_data(**kwargs)
+        ctx = super().get_context_data(**kwargs)
         ctx['segment'] = 'grantee'
         ctx['mode'] = 'Update'
         ctx['options'] = get_settings()
         return ctx
 
-    def get_object(self, queryset=None):
-        return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
-
-    def form_valid(self, form):
-        messages.success(self.request, "Grantee has been successfully updated.")
-        return super(GranteeUpdateView, self).form_valid(form)
 
     def get_success_url(self):
         return reverse_lazy('grantee')  # Redirect after saving
@@ -192,22 +179,25 @@ class GranteeDeleteView(BSModalDeleteView):
   
   
 #==============================================================================
-def ajax_load_provinces(request):
-    reg_code = request.GET.get('reg_code')  # Get reg_code from the request
-    provinces = Province.objects.filter(reg_code=reg_code).values('prov_code', 'name')  # Filter by reg_code
-    return JsonResponse(list(provinces), safe=False)
-  
-
-def ajax_load_municipalities(request):
-    prov_code = request.GET.get('prov_code')  # Get prov_code from the request
-    municipalities = Municipality.objects.filter(prov_code=prov_code).values('city_mun_code', 'name')  # Filter by prov_code
-    return JsonResponse(list(municipalities), safe=False)
 
 
-def ajax_load_barangays(request):
-    municipality_code = request.GET.get('municipality_id')
-    barangays = Barangay.objects.filter(city_mun_code=municipality_code).values('id', 'name')
-    return JsonResponse(list(barangays), safe=False)
+def load_provinces(request):
+    region_id = request.GET.get('region_id')
+    provinces = Province.objects.filter(region_id=region_id).order_by('name')
+    return HttpResponse('<option value="">Select province</option>' + ''.join(
+        f'<option value="{prov.pk}">{prov.name}</option>' for prov in provinces))
+
+def load_municipalities(request):
+    province_id = request.GET.get('province_id')
+    municipalities = Municipality.objects.filter(province_id=province_id).order_by('name')
+    return HttpResponse('<option value="">Select municipality</option>' + ''.join(
+        f'<option value="{mun.pk}">{mun.name}</option>' for mun in municipalities))
+
+def load_barangays(request):
+    municipality_id = request.GET.get('municipality_id')
+    barangays = Barangay.objects.filter(municipality_id=municipality_id).order_by('name')
+    return HttpResponse('<option value="">Select barangay</option>' + ''.join(
+        f'<option value="{bgy.pk}">{bgy.name}</option>' for bgy in barangays))
 
 
 #AFPCAA view==========================================================

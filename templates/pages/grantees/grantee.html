@@ -112,7 +112,7 @@
         $("#id_region").change(function () {
             var regionId = $(this).val();
             $.ajax({
-                url: "{% url 'ajax_load_provinces' %}",
+                url: "{% url 'load_provinces' %}",
                 data: { region_id: regionId },
                 success: function (data) {
                     $("#id_province").empty();
@@ -128,7 +128,7 @@
         $("#id_province").change(function () {
             var provinceId = $(this).val();
             $.ajax({
-                url: "{% url 'ajax_load_municipalities' %}",
+                url: "{% url 'load_municipalities' %}",
                 data: { province_id: provinceId },
                 success: function (data) {
                     $("#id_municipality").empty();
@@ -143,7 +143,7 @@
         $("#id_municipality").change(function () {
             var municipalityId = $(this).val();
             $.ajax({
-                url: "{% url 'ajax_load_barangays' %}",
+                url: "{% url 'load_barangays' %}",
                 data: { municipality_id: municipalityId },
                 success: function (data) {
                     $("#id_barangay").empty();

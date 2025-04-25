@@ -3,7 +3,7 @@ from home.models import *
 from grantees.models import *
 from django.contrib.auth.models import User
 import uuid
-from phil_loc.models import *
+from ph_geography.models import *
 
 class CommonInfo(models.Model):
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
@@ -40,10 +40,10 @@ class GranteeProfile(CommonInfo):
     ('Female', 'Female'),
   )
   sex = models.CharField(verbose_name='Sex', max_length=10, choices=SEX_CHOICES, default=None, null=True, blank=True, )  
-  region = models.ForeignKey('phil_loc.Region' , default=None, null=True, blank=True, on_delete=models.CASCADE)
-  province = models.ForeignKey('phil_loc.Province' , default=None, null=True, blank=True, on_delete=models.CASCADE)
-  municipality = models.ForeignKey('phil_loc.Municipality' ,default=None, null=True, blank=True, on_delete=models.CASCADE)
-  barangay = models.ForeignKey('phil_loc.Barangay' , default=None, null=True, blank=True, on_delete=models.CASCADE)
+  region = models.ForeignKey(Region, null=False, default=1, on_delete=models.CASCADE)
+  province = models.ForeignKey(Province, null=False, default=1, on_delete=models.CASCADE)
+  municipality = models.ForeignKey(Municipality, null=False, default=1, on_delete=models.CASCADE)
+  barangay = models.ForeignKey(Barangay, null=False, default=1, on_delete=models.CASCADE)
   street = models.CharField(verbose_name='Street', max_length=100, default=None, null=True, blank=True, )
   house_number = models.CharField(verbose_name='House Number', max_length=20, default=None, null=True, blank=True, )
   zip_code = models.CharField(verbose_name='ZIP Code', max_length=20, default=None, null=True, blank=True, )

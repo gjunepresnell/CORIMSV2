@@ -6,8 +6,8 @@ from .models import *
 from django.core.validators import RegexValidator
 
 from home.models import *
-from phil_loc.models import *
-# from phil_loc.models import PhAddress
+from ph_geography.models import *
+
 
 class CreateAFPCAAForm(forms.ModelForm):
   #required_css_class = 'required'
@@ -119,8 +119,8 @@ class GranteeProfileForm(forms.ModelForm):
  
   
   region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  province = forms.ModelChoiceField(queryset=Province.objects.none(), to_field_name='prov_code', label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), to_field_name='city_mun_code', label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
+  province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
+  municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
   barangay = forms.ModelChoiceField(queryset=Barangay.objects.none(), label="Barangay", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
   street = forms.CharField(label='Street', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   house_number = forms.CharField(label='House Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
@@ -133,50 +133,48 @@ class GranteeProfileForm(forms.ModelForm):
   
 
   def __init__(self, *args, **kwargs):
-    self.request = kwargs.pop('request', None)  # Remove 'request' from kwargs
+    self.request = kwargs.pop('request', None)
     super().__init__(*args, **kwargs)
 
-    # Set empty querysets by default
+    # Always default to empty
     self.fields['province'].queryset = Province.objects.none()
     self.fields['municipality'].queryset = Municipality.objects.none()
     self.fields['barangay'].queryset = Barangay.objects.none()
 
-    # Populate querysets when editing an instance
-    if self.instance and self.instance.pk:
-        if self.instance.region:
-            self.fields['province'].queryset = Province.objects.filter(reg_code=self.instance.region.id)
-        if self.instance.province:
-            self.fields['municipality'].queryset = Municipality.objects.filter(prov_code=self.instance.province.prov_code)
-        if self.instance.municipality:
-            self.fields['barangay'].queryset = Barangay.objects.filter(city_mun_code=self.instance.municipality.city_mun_code)
-
-    # Populate querysets when handling POST data
-    if 'region' in self.data:
+    if self.data:
+        # Populate from POST data
         try:
             region_id = int(self.data.get('region'))
-            self.fields['province'].queryset = Province.objects.filter(reg_code=region_id)
+            self.fields['province'].queryset = Province.objects.filter(region_id=region_id)
         except (ValueError, TypeError):
             pass
 
-    if 'province' in self.data:
         try:
             province_id = int(self.data.get('province'))
-            self.fields['municipality'].queryset = Municipality.objects.filter(prov_code=province_id)
+            self.fields['municipality'].queryset = Municipality.objects.filter(province_id=province_id)
         except (ValueError, TypeError):
             pass
-    if 'municipality' in self.data:
+
         try:
-            municipality_id = self.data.get('municipality')  # Get municipality_id from POST data
-            self.fields['barangay'].queryset = Barangay.objects.filter(city_mun_code=municipality_id)
+            municipality_id = int(self.data.get('municipality'))
+            self.fields['barangay'].queryset = Barangay.objects.filter(municipality_id=municipality_id)
         except (ValueError, TypeError):
             pass
+
+    elif self.instance and self.instance.pk:
+        # Populate from instance (for edit forms)
+        if self.instance.region:
+            self.fields['province'].queryset = Province.objects.filter(region_id=self.instance.region.id)
+        if self.instance.province:
+            self.fields['municipality'].queryset = Municipality.objects.filter(province_id=self.instance.province.id)
+        if self.instance.municipality:
+            self.fields['barangay'].queryset = Barangay.objects.filter(municipality_id=self.instance.municipality.id)
 
 
 
   class Meta:
     model = GranteeProfile
     fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'complete_address', 'cp_number', 'dob', 'pob', 'religion', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'street', 'house_number', 'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office', 'grantee_status' ]
-
 
 
 class GranteeListForm(forms.Form):

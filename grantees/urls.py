@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import ajax_load_provinces, ajax_load_municipalities, ajax_load_barangays
+from .views import load_provinces, load_municipalities, load_barangays
 
 urlpatterns = [
     path('grantee/', views.grantee, name="grantee"),
@@ -22,7 +22,7 @@ urlpatterns = [
     path('guardian/update/<uuid:unique_id>/', views.GuardianUpdateView.as_view(), name="update-guardian"),
     path('guardian/delete/<uuid:unique_id>/', views.GuardianDeleteView.as_view(), name="delete-guardian"),
 
-    path('ajax/load-provinces/', views.ajax_load_provinces, name='ajax_load_provinces'),
-    path('ajax/load-municipalities/', views.ajax_load_municipalities, name='ajax_load_municipalities'),
-    path('ajax/load-barangays/', views.ajax_load_barangays, name='ajax_load_barangays'),
+    path('ajax/load-provinces/', views.load_provinces, name='load_provinces'),
+    path('ajax/load-municipalities/', views.load_municipalities, name='load_municipalities'),
+    path('ajax/load-barangays/', views.load_barangays, name='load_barangays'),
 ]
