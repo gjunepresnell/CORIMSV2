@@ -142,6 +142,7 @@ class GranteeUpdateView(BSModalUpdateView):
     model = GranteeProfile
     form_class = GranteeProfileForm
     template_name = 'pages/grantees/update_grantee.html'
+    success_message = 'AFPCAA has been successfully updated.'
     success_url = reverse_lazy('grantee')
 
 
