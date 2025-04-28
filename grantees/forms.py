@@ -128,7 +128,7 @@ class GranteeProfileForm(forms.ModelForm):
   mailing_address = forms.CharField(label='Mailing Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   provincial_address = forms.CharField(label='Provincial Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  
+  picture = forms.ImageField(label='Picture', allow_empty_file=True, widget=forms.FileInput(attrs={}), required=False)
   
   
 
@@ -174,7 +174,7 @@ class GranteeProfileForm(forms.ModelForm):
 
   class Meta:
     model = GranteeProfile
-    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'complete_address', 'cp_number', 'dob', 'pob', 'religion', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'street', 'house_number', 'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office', 'grantee_status' ]
+    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'complete_address', 'cp_number', 'dob', 'pob', 'religion', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'street', 'house_number', 'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office', 'grantee_status', 'picture']
 
 
 class GranteeListForm(forms.Form):

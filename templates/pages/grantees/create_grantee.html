@@ -26,22 +26,61 @@
       <form id="create_grantee_form" method="post" action="{% url 'create-grantee' %}">
           {% csrf_token %}
           
+          <div id="profile-title">Grantee Profile</div>
+          <div id="profile-divider"></div>
+          <div id="profile-box">
+            <div id="profile-container">
+              <!-- Centered Image and Names -->
+              <div id="profile-info">
+                <div id="profile-image-wrapper">
+                  <img id="avatar-preview" 
+                       src="{{ granteeprofile.picture.url }}" 
+                       alt="User profile picture">
+                </div>
+  
+              
+              </div>
+          
+              <!-- Upload Section -->
+              <div id="upload-section">
+                <input type="file" 
+                       id="file-input" 
+                       name="picture" 
+                       accept="image/*" 
+                       onchange="handleImageSelect(this)"
+                       style="display: none;">
+              
+                <label id="upload-btn" class="btn btn-sm theme-border-btn" for="file-input">
+                  <i class="fas fa-upload"></i> Choose Image
+                </label>
+              
+                <button id="delete-image-btn" class="btn btn-sm theme-border-btn" style="display: none;">
+                  <i class="fas fa-trash"></i> Remove
+                </button>
+              </div>
+            </div>          
+          </div>
+
+
+          <div id="profile-section-divider"></div>
           <div class="row">
           {% for field in form %}
-              <div class="col-md-6">
-              <div class="form-group{% if field.errors %} invalid{% endif %}">
-                  <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
-                  {{ field }}
-                  {% for error in field.errors %}
-                  <p class="help-block">{{ error }}</p>
-                  {% endfor %}
-                  
-              </div>
-              </div>
+            {% if field.name != 'picture' %}
+                <div class="col-md-6">
+                <div class="form-group{% if field.errors %} invalid{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                    
+                </div>
+                </div>
 
-              {% if forloop.counter|divisibleby:2 and not forloop.last %}
-              </div>
-              <div class="row">
+                {% if forloop.counter|divisibleby:2 and not forloop.last %}
+                </div>
+                <div class="row">
+                {% endif %}
               {% endif %}
           {% endfor %}
           </div>
@@ -66,6 +105,70 @@
 
 {% block extra_js %}
 
+<script>
+  // profile.js
+  (function($) {
+    "use strict";
+  
+    /* Image Preview Handler */
+    function handleImageSelect(input) {
+      const originalSrc = $('#avatar-preview').attr('src');
+      
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          input.value = '';
+          return;
+        }
+  
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          $('#avatar-preview').attr('src', e.target.result);
+          $('#delete-image-btn').show();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  
+    /* Document Ready Handler */
+    $(function() {
+      // Image handling initialization
+      const $avatarPreview = $('#avatar-preview');
+      const originalImage = $avatarPreview.attr('src');
+      
+      // File input change handler
+      $('#file-input').on('change', function() {
+        handleImageSelect(this);
+      });
+  
+      // Delete image handler
+      $('#delete-image-btn').on('click', function(e) {
+        e.preventDefault();
+        $avatarPreview.attr('src', originalImage);
+        $('#file-input').val('');
+        $(this).hide();
+      });
+  
+      // Toast notifications initialization
+      $('[name="message[]"]').each(function() {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+  
+      // Modal form initialization
+      $('.update-data').each(function() {
+        $(this).modalForm({
+          formURL: $(this).data('form-url')
+        });
+      });
+    });
+  
+  })(jQuery);
+</script>
 
 
 <script>
