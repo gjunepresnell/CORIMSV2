@@ -1,0 +1,259 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h3 class="m-0"> Update Grantee <small>Administration</small></h3>
+    </div>
+    
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+
+  {% if formset_errors %}
+  <div class="alert alert-danger">
+      <p><strong>There are errors in the formsets:</strong></p>
+      <ul>
+          {% for formset_name, errors in formset_errors.items %}
+              <li>
+                  <strong>{{ formset_name }}</strong>
+                  <ul>
+                      {% for form_errors in errors %}
+                          {% for field, field_errors in form_errors.items %}
+                              <li>{{ field|capfirst }}: {{ field_errors|join:", " }}</li>
+                          {% endfor %}
+                      {% endfor %}
+                  </ul>
+              </li>
+          {% endfor %}
+      </ul>
+  </div>
+  {% endif %}
+
+  <!-- ==============Main Card================= -->
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">      
+      <form method="post" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+          <!-- ==============Grantee Row================= -->
+
+          <div id="profile-title">Grantee Profile</div>
+          <div id="profile-divider"></div>
+          <div id="profile-box">
+            <div id="profile-container">
+              <!-- Centered Image and Names -->
+              <div id="profile-info">
+                <div id="profile-image-wrapper">
+                  <img id="avatar-preview" 
+                       src="{{ granteeprofile.picture.url }}" 
+                       alt="Grantee profile picture">
+                </div>
+  
+              </div>
+          
+              <!-- Upload Section -->
+              <div id="upload-section">
+                <input type="file" 
+                       id="file-input" 
+                       name="picture" 
+                       accept="image/*" 
+                       onchange="handleImageSelect(this)"
+                       style="display: none;">
+              
+                <label id="upload-btn" class="btn btn-sm theme-border-btn" for="file-input">
+                  <i class="fas fa-upload"></i> Choose Image
+                </label>
+              
+                <button id="delete-image-btn" class="btn btn-sm theme-border-btn" style="display: none;">
+                  <i class="fas fa-trash"></i> Remove
+                </button>
+              </div>
+            </div>          
+          </div>
+
+          <div id="profile-section-divider"></div>
+          <div class="row">
+            {% for field in form %}
+            {% if forloop.counter0|divisibleby:2 %}
+          </div>
+
+          
+          <div class="row">
+            {% endif %}
+            {% if field.name != 'picture' %}
+              <div class="col-md-6">
+                <div class="form-group{% if field.errors %} invalid{% endif %}">
+                  <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>                                   
+                    {{ field }}
+                  {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                  {% endfor %}
+                </div>
+
+              </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+
+        
+
+          {% for error in field.errors %}
+            <p class="help-block">{{ error }}</p>
+          {% endfor %}
+          
+
+      <button type="submit" class="btn btn-primary">Update Grantees</button>
+          
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+<script>
+  // Preview uploaded image
+  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
+    const [file] = e.target.files;
+    if (file) {
+      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+  });
+  </script>
+  
+  <script>
+    $(document).ready(function () {
+      $.each($('[name="message[]"]'), function(){
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+    });
+  
+  </script>
+  
+  <script>
+  // profile.js
+  (function($) {
+    "use strict";
+  
+    /* Image Preview Handler */
+    function handleImageSelect(input) {
+      const originalSrc = $('#avatar-preview').attr('src');
+      
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          input.value = '';
+          return;
+        }
+  
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          $('#avatar-preview').attr('src', e.target.result);
+          $('#delete-image-btn').show();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  
+    /* Document Ready Handler */
+    $(function() {
+      // Image handling initialization
+      const $avatarPreview = $('#avatar-preview');
+      const originalImage = $avatarPreview.attr('src');
+      
+      // File input change handler
+      $('#file-input').on('change', function() {
+        handleImageSelect(this);
+      });
+  
+      // Delete image handler
+      $('#delete-image-btn').on('click', function(e) {
+        e.preventDefault();
+        $avatarPreview.attr('src', originalImage);
+        $('#file-input').val('');
+        $(this).hide();
+      });
+  
+      // Toast notifications initialization
+      $('[name="message[]"]').each(function() {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+  
+      // Modal form initialization
+      $('.update-data').each(function() {
+        $(this).modalForm({
+          formURL: $(this).data('form-url')
+        });
+      });
+    });
+  
+  })(jQuery);
+</script>
+
+<script>
+  $(document).ready(function(){
+    $('#id_region').change(function(){
+      let regionId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-provinces/',
+        data: {'region_id': regionId},
+        success: function(data){
+          $("#id_province").html(data);
+          $('#id_municipality').html('<option value="">Select municipality</option>');
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
+    });
+  
+    $('#id_province').change(function(){
+      let provinceId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-municipalities/',
+        data: {'province_id': provinceId},
+        success: function(data){
+          $("#id_municipality").html(data);
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
+    });
+  
+    $('#id_municipality').change(function(){
+      let municipalityId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-barangays/',
+        data: {'municipality_id': municipalityId},
+        success: function(data){
+          $("#id_barangay").html(data);
+        }
+      });
+    });
+  });
+  </script>
+
+{% endblock %}

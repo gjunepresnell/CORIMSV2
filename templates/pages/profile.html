@@ -1,150 +1,137 @@
 {% extends 'layouts/base.html' %}
-{% load static%}
+
+{% load static %}
 
 {% block content %}
-<div class="content-header">
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<div id="content-header">
   <!-- Header content remains unchanged -->
 </div>
-<div class="content">
-  <form action="" method="post" autocomplete="off" enctype="multipart/form-data">
+<div id="content">
+  <form id="profile-form" action="" method="post" autocomplete="off" enctype="multipart/form-data">
     {% csrf_token %}
 
     <!-- Form Card -->
-    <div class="card card-primary">
-      <div class="card-body profile-main">
+    <div id="profile-card">
+      <div id="profile-card-body">
         {% if form.errors or profileForm.errors %}
-        <div class="alert alert-danger">
+        <div id="form-errors" class="alert alert-danger">
           {{ form.errors }}
           {{ profileForm.errors }}
         </div>
         {% endif %}
-        <div style="width: 151.89px; text-align: center; color: #384D6C; font-size: 14px; font-weight: 700; line-height: 20px; word-wrap: break-word">User Profile</div>
-        <div style="width: 149.80px; height: 0px; border: 1px #D0D0D0 solid"></div>
-        <div class="card-body box-profile">
-          <div class="profile-container d-flex justify-content-between align-items-center">
+        <div id="profile-title">User Profile</div>
+        <div id="profile-divider"></div>
+        <div id="profile-box">
+          <div id="profile-container">
             <!-- Centered Image and Names -->
-            <div class="profile-info-group d-flex align-items-center">
-              <div class="profile-image-wrapper">
-                <img class="profile-user-img img-fluid img-circle" 
+            <div id="profile-info">
+              <div id="profile-image-wrapper">
+                <img id="avatar-preview" 
                      src="{{ user.profile.picture.url }}" 
-                     alt="User profile picture" 
-                     id="avatar-preview">
+                     alt="User profile picture">
               </div>
 
-              <div class="profile-content text-center">
-                <h4 class="profile-fullname">
+              <div id="profile-content">
+                <h4 id="profile-fullname">
                   {{ form.first_name.value }}
                   {% if profileForm.middle_name.value %}{{ profileForm.middle_name.value }}{% endif %}
                   {{ form.last_name.value }}
                   {% if profileForm.ext_name.value %}{{ profileForm.ext_name.value }}{% endif %}
                 </h4>
                 
-                <h5 class="profile-username">{{ user.users_profile }}</h5>
+                <h5 id="profile-username">{{ user.users_profile }}</h5>
               </div>
             </div>
         
-            <!-- Upload Section on the Right -->
-            <div class="upload-section d-flex">
+            <!-- Upload Section -->
+            <div id="upload-section">
               <input type="file" 
-                     id="fileInput" 
+                     id="file-input" 
                      name="picture" 
                      accept="image/*" 
                      onchange="handleImageSelect(this)"
                      style="display: none;">
             
-              <label class="btn btn-sm theme-border-btn" 
-                     for="fileInput"
-                     style="--theme-color: {% if options.theme_color == 'teal' %}#20c997{% else %}{{ options.theme_color }}{% endif %};">
+              <label id="upload-btn" class="btn btn-sm theme-border-btn" for="file-input">
                 <i class="fas fa-upload"></i> Choose Image
               </label>
             
-              <button class="btn btn-sm theme-border-btn ml-2" 
-                      id="deleteImage" 
-                      style="display: none; --theme-color: {% if options.theme_color == 'teal' %}#20c997{% else %}{{ options.theme_color }}{% endif %};">
+              <button id="delete-image-btn" class="btn btn-sm theme-border-btn" style="display: none;">
                 <i class="fas fa-trash"></i> Remove
               </button>
             </div>
           </div>          
         </div>
-        <div class="profile-section-divider"></div>
-        <div class="row">
+        <div id="profile-section-divider"></div>
+        <div id="profile-form-row">
           <!-- Left Column -->
-          <div class="col-lg-6">
-            <div class="form-group{% if form.first_name.errors %} invalid{% endif %}">
+          <div id="profile-left-column">
+            <div id="first-name-group" class="form-group{% if form.first_name.errors %} invalid{% endif %}">
               <label>{{ form.first_name.label }}</label>
               {{ form.first_name }}
               {% for error in form.first_name.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if form.last_name.errors %} invalid{% endif %}">
+            <div id="last-name-group" class="form-group{% if form.last_name.errors %} invalid{% endif %}">
               <label>{{ form.last_name.label }}</label>
               {{ form.last_name }}
               {% for error in form.last_name.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.middle_name.errors %} invalid{% endif %}">
+            <div id="middle-name-group" class="form-group{% if profileForm.middle_name.errors %} invalid{% endif %}">
               <label>{{ profileForm.middle_name.label }}</label>
               {{ profileForm.middle_name }}
               {% for error in profileForm.middle_name.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.ext_name.errors %} invalid{% endif %}">
+            <div id="ext-name-group" class="form-group{% if profileForm.ext_name.errors %} invalid{% endif %}">
               <label>{{ profileForm.ext_name.label }}</label>
               {{ profileForm.ext_name }}
               {% for error in profileForm.ext_name.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.subcommittee.errors %} invalid{% endif %}">
-              <label>{{ profileForm.subcommittee.label }}</label>
-              {{ profileForm.subcommittee }}
-              {% for error in profileForm.subcommittee.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
-            </div>
-            <div class="form-group">
+            <div id="user-role-group" class="form-group">
               <label>User Role</label>
-              <div class="form-control form-control-sm" style="height: auto;">
-                {% for group in user.groups.all %}
-                  <span class="badge badge-primary">{{ group.name }}</span>
-                {% empty %}
-                  <span class="text-muted">No role assigned</span>
-                {% endfor %}
+              <div id="user-role-list" class="form-control form-control-sm">
+                <div>
+                  {% for role in profile.roles.all %}
+                      <span>{{ role.name }}</span>
+                  {% empty %}
+                      <span>No roles found</span>
+                  {% endfor %}
+                </div>
               </div>
             </div>
-
           </div>
 
           <!-- Right Column -->
-          <div class="col-lg-6">
-            <div class="form-group{% if profileForm.rank.errors %} invalid{% endif %}">
+          <div id="profile-right-column">
+            <div id="rank-group" class="form-group{% if profileForm.rank.errors %} invalid{% endif %}">
               <label>{{ profileForm.rank.label }}</label>
               {{ profileForm.rank }}
               {% for error in profileForm.rank.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.bos.errors %} invalid{% endif %}">
+            <div id="bos-group" class="form-group{% if profileForm.bos.errors %} invalid{% endif %}">
               <label>{{ profileForm.bos.label }}</label>
               {{ profileForm.bos }}
               {% for error in profileForm.bos.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.office.errors %} invalid{% endif %}">
+            <div id="office-group" class="form-group{% if profileForm.office.errors %} invalid{% endif %}">
               <label>{{ profileForm.office.label }}</label>
               {{ profileForm.office }}
               {% for error in profileForm.office.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if profileForm.subunit.errors %} invalid{% endif %}">
-              <label>{{ profileForm.subunit.label }}</label>
-              {{ profileForm.subunit }}
-              {% for error in profileForm.subunit.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
-            </div>
-
-            <div class="form-group{% if form.username.errors %} invalid{% endif %}">
+            <div id="username-group" class="form-group{% if form.username.errors %} invalid{% endif %}">
               <label>{{ form.username.label }}</label>
               {{ form.username }}
               {% for error in form.username.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
             </div>
 
-            <div class="form-group{% if form.email.errors %} invalid{% endif %}">
+            <div id="email-group" class="form-group{% if form.email.errors %} invalid{% endif %}">
               <label>{{ form.email.label }}</label>
               {{ form.email }}
               {% for error in form.email.errors %}<p class="help-block">{{ error }}</p>{% endfor %}
@@ -153,13 +140,11 @@
         </div>
       </div>
 
-      
-
-      <!-- In your template's modal-footer section -->
-      <div class="profile-foot">
-        <button type="button" class="theme-border-btn update-data bs-modal" data-form-url="update/{{user.id}}/" style="--theme-color: {% if options.theme_color == 'teal' %}#20c997{% else %}{{ options.theme_color }}{% endif %};">
-        <i class="fas fa-pencil-alt"></i> Change Password</button>
-        <button type="submit" class="theme-border-btn" style="--theme-color: {% if options.theme_color == 'teal' %}#20c997{% else %}{{ options.theme_color }}{% endif %};">Update </button>
+      <div id="profile-footer">
+        <button id="change-password-btn" type="button" class="theme-border-btn update-data bs-modal" data-form-url="update/{{user.id}}/">
+          <i class="fas fa-pencil-alt"></i> Change Password
+        </button>
+        <button id="update-btn" type="submit" class="theme-border-btn">Update</button>
       </div>
     </div>
   </form>
@@ -224,7 +209,7 @@ document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListen
       const reader = new FileReader();
       reader.onload = function(e) {
         $('#avatar-preview').attr('src', e.target.result);
-        $('#deleteImage').show();
+        $('#delete-image-btn').show();
       };
       reader.readAsDataURL(file);
     }
@@ -237,15 +222,15 @@ document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListen
     const originalImage = $avatarPreview.attr('src');
     
     // File input change handler
-    $('#fileInput').on('change', function() {
+    $('#file-input').on('change', function() {
       handleImageSelect(this);
     });
 
     // Delete image handler
-    $('#deleteImage').on('click', function(e) {
+    $('#delete-image-btn').on('click', function(e) {
       e.preventDefault();
       $avatarPreview.attr('src', originalImage);
-      $('#fileInput').val('');
+      $('#file-input').val('');
       $(this).hide();
     });
 

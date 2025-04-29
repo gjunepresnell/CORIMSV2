@@ -1,0 +1,424 @@
+from django.shortcuts import render
+
+# Create your views here.
+from django.shortcuts import render, redirect
+from .models import GranteeProfile, Classification, AFPCAA, Guardian, Dependent
+from .forms import *
+from django import forms
+
+from home.functions import *
+from django.contrib import messages
+from django.contrib.auth.models import User, Group
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from ajax_datatable.views import AjaxDatatableView
+from django.contrib.auth.models import Permission
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from django.utils.dateparse import parse_date
+from django.utils import timezone
+from bootstrap_modal_forms.generic import (
+  BSModalCreateView,
+  BSModalUpdateView,
+  BSModalDeleteView
+)
+from django.contrib import messages
+from django.contrib.messages.views import SuccessMessageMixin
+from django.http import HttpResponseRedirect
+from django.urls import reverse_lazy
+from datetime import datetime
+from django.views.generic import ListView
+from django.views.generic.edit import (
+  CreateView, UpdateView
+)
+
+from ph_geography.models import PhilippineGeography
+from ph_geography.models import Municipality, Province, Barangay, Region
+from .models import *
+from django.urls import reverse
+
+
+ # Office Management
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def grantee(request):
+  form_class = GranteeProfile
+  template = 'pages/grantees/grantee.html'
+  context = {
+    'form': form_class,
+    'segment' : 'Grantee',
+    'title' : 'Grantee',
+    'uri' : 'grantee',
+    'options': get_settings(),
+    
+  }
+  return render(request, template, context)
+
+
+class GranteeAjaxDatatableView(AjaxDatatableView):
+  model = GranteeProfile
+  title = 'Grantee'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
+    {'name': 'grantee_guardian', 'visible': True, 'width': '250px' },
+    {'name': 'sex', 'visible': True, 'width': '250px' },
+    {'name': 'dob', 'visible': True, 'width': '250px' },
+    {'name': 'complete_address', 'visible': True, 'width': '250px' },
+    {'name': 'cp_number', 'visible': True, 'width': '250px' },
+    {'name': 'grantee_status', 'visible': True, 'width': '250px' },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
+    
+  ]
+  
+  
+  def customize_row(self, row, obj):
+    
+    row['fullname'] = f"{obj.rank} {obj.firstname} {obj.middle_name} {obj.lastname} {obj.ext_name} {obj.bos}"
+    # Display AFPCAA full name properly
+    if obj.grantee_afpcaa:
+        afpcaa = obj.grantee_afpcaa
+        row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
+    else:
+        row['grantee_afpcaa'] = "N/A"
+
+    edit_url = reverse('update-grantee', kwargs={'unique_id': obj.unique_id})
+    delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
+
+    row['tools'] = (
+        f'<div class="btn-group">'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
+        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+        f'<i class="fas fa-trash"></i> Delete</button>'
+        f'</div>'
+    )
+    return row
+
+
+  
+class GranteeCreateView(BSModalCreateView):
+  
+    template_name = 'pages/grantees/create_grantee.html'
+    form_class = GranteeProfileForm
+    success_message = 'Grantee was successfully created.'
+    success_url = reverse_lazy('grantee')
+
+    def get_context_data(self, **kwargs):
+      ctx = super(GranteeCreateView, self).get_context_data(**kwargs)
+      ctx['segment'] = 'grantee'
+      ctx['mode'] = 'Create'
+      ctx['options'] = get_settings()
+      return ctx
+
+    
+
+    def form_valid(self, form):
+      region_id = self.request.POST.get("region")
+      province_id = self.request.POST.get("province")
+      municipality_id = self.request.POST.get("municipality")
+      barangay_id = self.request.POST.get("barangay")
+
+      form.instance.region = Region.objects.get(pk=region_id)
+      form.instance.province = Province.objects.get(pk=province_id)
+      form.instance.municipality = Municipality.objects.get(pk=municipality_id)
+      form.instance.barangay = Barangay.objects.get(pk=barangay_id)
+
+      return super().form_valid(form)
+
+      
+    def get_success_url(self):
+      return reverse_lazy('grantee')  # Redirect after saving
+
+
+class GranteeUpdateView(BSModalUpdateView):
+    model = GranteeProfile
+    form_class = GranteeProfileForm
+    template_name = 'pages/grantees/update_grantee.html'
+    success_message = 'AFPCAA has been successfully updated.'
+    success_url = reverse_lazy('grantee')
+
+
+    def get_object(self, queryset=None):
+      return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['segment'] = 'grantee'
+        ctx['mode'] = 'Update'
+        ctx['options'] = get_settings()
+        return ctx
+
+
+    def get_success_url(self):
+        return reverse_lazy('grantee')  # Redirect after saving
+
+
+class GranteeDeleteView(BSModalDeleteView):
+  model = GranteeProfile
+  template_name = 'layouts/form-data-delete.html'   
+  success_message = 'Grantee was successfully deleted.'
+  success_url = reverse_lazy('grantee')
+
+  def get_object(self, queryset=None):
+      return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
+
+  def get_context_data(self, **kwargs):
+      ctx = super(GranteeDeleteView, self).get_context_data(**kwargs)
+      ctx['segment'] = 'Grantee'
+      ctx['mode'] = 'Delete'
+      ctx['options'] = get_settings()
+      ctx['object_name'] = self.object.firstname  # Or whatever field identifies the Guardian
+      return ctx
+  
+  
+#==============================================================================
+
+
+def load_provinces(request):
+    region_id = request.GET.get('region_id')
+    provinces = Province.objects.filter(region_id=region_id).order_by('name')
+    return HttpResponse('<option value="">Select province</option>' + ''.join(
+        f'<option value="{prov.pk}">{prov.name}</option>' for prov in provinces))
+
+def load_municipalities(request):
+    province_id = request.GET.get('province_id')
+    municipalities = Municipality.objects.filter(province_id=province_id).order_by('name')
+    return HttpResponse('<option value="">Select municipality</option>' + ''.join(
+        f'<option value="{mun.pk}">{mun.name}</option>' for mun in municipalities))
+
+def load_barangays(request):
+    municipality_id = request.GET.get('municipality_id')
+    barangays = Barangay.objects.filter(municipality_id=municipality_id).order_by('name')
+    return HttpResponse('<option value="">Select barangay</option>' + ''.join(
+        f'<option value="{bgy.pk}">{bgy.name}</option>' for bgy in barangays))
+
+
+#AFPCAA view==========================================================
+
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def afpcaa(request):
+  form_class = AFPCAAListForm
+  template = 'layouts/table.html'
+  context = {
+    'form': form_class,
+    'segment' : 'AFPCAA',
+    'title' : 'AFPCAA',
+    'uri' : 'afpcaa',
+    'options': get_settings(),
+    
+  }
+  return render(request, template, context)
+
+
+class AFPCAAAjaxDatatableView(AjaxDatatableView):
+  model = AFPCAA
+  title = 'AFPCAA'
+  
+  initial_order = ["id", "asc"], 
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    # AjaxDatatableView.render_row_tools_column_def(),
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'afpcaa', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'afpcaa_sex', 'visible': True, 'width': '250px' },
+    {'name': 'afpcaa_dob', 'title': 'Date of Birth', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
+    {'name': 'afpcaa_cp_number', 'visible': True, 'width': '250px' },
+    {'name': 'afpcaa_civil_status', 'visible': True, 'width': '250px' },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
+    
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
+    delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})
+
+    row['tools'] = (
+        f'<div class="btn-group">'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
+        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+        f'<i class="fas fa-trash"></i> Delete</button>'
+        f'</div>'
+    )
+    return row
+
+
+#========================= Create AFPCAA ======================================
+class AFPCAACreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = CreateAFPCAAForm
+  success_message = 'AFPCAA was successfully created.'
+  success_url = reverse_lazy('afpcaa')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(AFPCAACreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'afpcaa'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+    
+#========================= Update AFPCAA ======================================
+class AFPCAAUpdateView(UpdateView):
+
+  model = AFPCAA
+  form_class = CreateAFPCAAForm
+  template_name = 'layouts/form-data.html'
+  success_message = 'AFPCAA has been successfully updated.'
+  success_url = reverse_lazy('afpcaa')
+
+  def get_object(self, queryset=None):
+      return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
+
+  def get_context_data(self, **kwargs):
+      ctx = super().get_context_data(**kwargs)
+      ctx['segment'] = 'AFPCAA'
+      ctx['mode'] = 'Update'
+      ctx['options'] = get_settings()
+      return ctx
+
+
+#========================= Delete Grantee ======================================
+
+class AFPCAADeleteView(BSModalDeleteView):
+    model = AFPCAA
+    template_name = 'layouts/form-data-delete.html'  
+    success_message = 'AFPCAA was successfully deleted.'
+    success_url = reverse_lazy('afpcaa')
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
+
+    def get_context_data(self, **kwargs):
+        ctx = super(AFPCAADeleteView, self).get_context_data(**kwargs)
+        ctx['segment'] = 'AFPCAA'
+        ctx['mode'] = 'Delete'
+        ctx['options'] = get_settings()
+        ctx['object_name'] = self.object.afpcaa  # Or whatever field identifies the Guardian
+        return ctx
+
+#==============================================================================
+
+
+#Guardian view==========================================================
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def guardian(request):
+  form_class = GuardianListForm
+  template = 'layouts/table.html'
+  context = {
+    'form': form_class,
+    'segment' : 'Guardian',
+    'title' : 'Guardian',
+    'uri' : 'guardian',
+    'options': get_settings(),
+    
+  }
+  return render(request, template, context)
+
+
+class GuardianAjaxDatatableView(AjaxDatatableView):
+  model = Guardian
+  title = 'Guardian'
+  
+  initial_order = ["id", "asc"], 
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    # AjaxDatatableView.render_row_tools_column_def(),
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'guardian', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'guardian_mailing_address', 'visible': True, 'width': '250px' },
+    {'name': 'guardian_email', 'title': 'Email', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
+    {'name': 'guardian_phone_number', 'visible': True, 'width': '250px' },
+    {'name': 'guardian_cp_number', 'visible': True, 'width': '250px' },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
+    
+  ]
+  
+  def customize_row(self, row, obj):
+    edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
+    delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
+
+    row['tools'] = (
+        f'<div class="btn-group">'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
+        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+        f'<i class="fas fa-trash"></i> Delete</button>'
+        f'</div>'
+    )
+    return row
+  
+
+
+#========================= Create Guardian======================================
+
+    
+class GuardianCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = CreateGuardianForm
+  success_message = 'Guardian was successfully created.'
+  success_url = reverse_lazy('guardian')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(GuardianCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'guardian'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+    
+
+    
+
+#========================= Update Guardian ======================================
+
+
+class GuardianUpdateView(BSModalUpdateView):
+    model = Guardian
+    form_class = CreateGuardianForm
+    template_name = 'layouts/form-data.html'
+    success_message = 'Guardian has been successfully updated.'
+    success_url = reverse_lazy('guardian')
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(Guardian, unique_id=self.kwargs.get('unique_id'))
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['segment'] = 'Guardian'
+        ctx['mode'] = 'Update'
+        ctx['options'] = get_settings()
+        return ctx
+
+
+#========================= DeleteGuardian ======================================
+
+
+class GuardianDeleteView(BSModalDeleteView):
+    model = Guardian
+    template_name = 'layouts/form-data-delete.html' 
+    success_message = 'Guardian was successfully deleted.'
+    success_url = reverse_lazy('guardian')
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(Guardian, unique_id=self.kwargs.get('unique_id'))
+
+    def get_context_data(self, **kwargs):
+        ctx = super(GuardianDeleteView, self).get_context_data(**kwargs)
+        ctx['segment'] = 'Guardian'
+        ctx['mode'] = 'Delete'
+        ctx['options'] = get_settings()
+        ctx['object_name'] = self.object.guardian  # Or whatever field identifies the Guardian
+        return ctx
