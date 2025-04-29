@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('grantees', '0004_remove_municipality_prov_code_and_more'),
-        ('ph_geography', '0002_alter_barangay_id_alter_barangay_is_urban_and_more'),
+        ('ph_geography', '0001_initial'),
     ]
 
     operations = [

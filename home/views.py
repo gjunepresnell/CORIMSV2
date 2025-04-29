@@ -407,6 +407,7 @@ class ProgramAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'program_name', 'visible': True, },
+    {'name': 'program_description', 'visible': True, },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
   ]
   
