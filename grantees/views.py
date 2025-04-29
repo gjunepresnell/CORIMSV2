@@ -66,7 +66,8 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
 
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
     {'name': 'grantee_guardian', 'visible': True, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
@@ -78,9 +79,8 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     
   ]
   
-  
   def customize_row(self, row, obj):
-    
+    row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
     row['fullname'] = f"{obj.rank} {obj.firstname} {obj.middle_name} {obj.lastname} {obj.ext_name} {obj.bos}"
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
@@ -91,11 +91,14 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
 
     edit_url = reverse('update-grantee', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
+    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
 
     row['tools'] = (
         f'<div class="btn-group">'
         f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
         f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{view_url}\'">'
+        f'<i class="far fa-eye"></i> View</button>'
         f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
         f'<i class="fas fa-trash"></i> Delete</button>'
         f'</div>'
@@ -136,6 +139,19 @@ class GranteeCreateView(BSModalCreateView):
       
     def get_success_url(self):
       return reverse_lazy('grantee')  # Redirect after saving
+
+
+@login_required(login_url='login')
+def granteerecords(request, unique_id):
+    template = 'pages/grantees/view_grantee.html'
+    grantee_name = GranteeProfile.objects.get(unique_id=unique_id)
+    context = {
+        'title': 'Grantee Records',
+        'uri': 'view_activity',
+        'fullname': grantee_name,
+        'options': get_settings(),
+    }
+    return render(request, template, context)
 
 
 class GranteeUpdateView(BSModalUpdateView):
