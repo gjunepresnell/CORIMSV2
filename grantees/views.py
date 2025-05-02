@@ -29,6 +29,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
 from datetime import datetime
 from django.views.generic import ListView
+from django.db.models import Q
 from django.views.generic.edit import (
   CreateView, UpdateView
 )
@@ -43,10 +44,10 @@ from django.urls import reverse
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def grantee(request):
-  form_class = GranteeProfile
+  form = GranteeListForm()
   template = 'pages/grantees/grantee.html'
   context = {
-    'form': form_class,
+    'form': form,
     'segment' : 'Grantee',
     'title' : 'Grantee',
     'uri' : 'grantee',
@@ -69,19 +70,34 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
     {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
-    {'name': 'grantee_guardian', 'visible': True, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'dob', 'visible': True, 'width': '250px' },
-    {'name': 'complete_address', 'visible': True, 'width': '250px' },
+    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
   ]
   
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    grantee = self.request.GET.get('grantee', None)
+    if grantee:
+        queryset = queryset.filter(id=grantee)
+    
+    
+    status = self.request.GET.get('grantee_status', None)
+    if status:
+        queryset = queryset.filter(grantee_status=status)
+
+
+    return queryset
+
+  
   def customize_row(self, row, obj):
     row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
-    row['fullname'] = f"{obj.rank} {obj.firstname} {obj.middle_name} {obj.lastname} {obj.ext_name} {obj.bos}"
+    row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
         afpcaa = obj.grantee_afpcaa
