@@ -157,17 +157,44 @@ class GranteeCreateView(BSModalCreateView):
       return reverse_lazy('grantee')  # Redirect after saving
 
 
-@login_required(login_url='login')
+# @login_required(login_url='login')
+# def granteerecords(request, unique_id):
+#     template = 'pages/grantees/view_grantee.html'
+#     grantee_name = GranteeProfile.objects.get(unique_id=unique_id)
+#     form_class = GranteeProfileForm
+#     context = {
+#         'title': 'Grantee Records',
+#         'uri': 'view_activity',
+#         'fullname': grantee_name,
+#         'form' : form_class,
+#         'options': get_settings(),
+#     }
+#     return render(request, template, context)
+
 def granteerecords(request, unique_id):
     template = 'pages/grantees/view_grantee.html'
-    grantee_name = GranteeProfile.objects.get(unique_id=unique_id)
+    granteeprofile = GranteeProfile.objects.get(unique_id=unique_id)
     context = {
         'title': 'Grantee Records',
         'uri': 'view_activity',
-        'fullname': grantee_name,
         'options': get_settings(),
+        'granteeprofile': granteeprofile,  # ✅ Correct key for use in the template
     }
     return render(request, template, context)
+
+
+# @login_required(login_url='login')
+# def granteerecords(request):
+#   template = 'pages/grantees/view_grantee.html'
+#   form_class = GranteeProfileForm
+#   context = {
+#     'title' : 'Grantee Records',
+#     'uri' : 'view_activity',
+#     'form' : form_class,
+#     'options': get_settings(),
+#   }
+#   return render(request, template, context)
+
 
 
 class GranteeUpdateView(BSModalUpdateView):
