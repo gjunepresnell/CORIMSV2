@@ -212,7 +212,7 @@ class EducLevel(CommonInfo):
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_educ_level', )
   
   def __str__(self):
-    return self.afpcaa_classification
+    return self.educ_level
   
   class Meta:
     verbose_name = "Educational Level"

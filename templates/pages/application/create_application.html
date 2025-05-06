@@ -1,0 +1,126 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h3 class="m-0"> Grantees Information <small>Administration</small></h3>
+    </div>
+  </div>
+</div>
+
+
+<div class="content">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">
+      
+      <form id="create_application_form" method="post" action="{% url 'create-application' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+        
+          <div id="profile-section-divider"></div>
+          <div class="row">
+          {% for field in form %}
+            {% if field.name != 'picture' %}
+                <div class="col-md-6">
+                <div class="form-group{% if field.errors %} invalid{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <p class="help-block">{{ error }}</p>
+                    {% endfor %}
+                    
+                </div>
+                </div>
+
+                {% if forloop.counter|divisibleby:2 and not forloop.last %}
+                </div>
+                <div class="row">
+                {% endif %}
+              {% endif %}
+          {% endfor %}
+          </div>
+          
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary" form="create_application_form">{{ mode|title }}</button>
+          </div>
+        
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock %}
+
+
+
+
+{% block extra_js %}
+
+<script>
+    // profile.js
+    (function($) {
+      "use strict";
+
+    
+      /* Document Ready Handler */
+      $(function() {
+        // Image handling initialization
+        const $avatarPreview = $('#avatar-preview');
+        const originalImage = $avatarPreview.attr('src');
+        
+        // File input change handler
+        $('#file-input').on('change', function() {
+          handleImageSelect(this);
+        });
+    
+        // Delete image handler
+        $('#delete-image-btn').on('click', function(e) {
+          e.preventDefault();
+          $avatarPreview.attr('src', originalImage);
+          $('#file-input').val('');
+          $(this).hide();
+        });
+    
+        // Toast notifications initialization
+        $('[name="message[]"]').each(function() {
+          Toast.fire({
+            icon: $(this).data('tags'),
+            title: $(this).val()
+          });
+        });
+    
+        // Modal form initialization
+        $('.update-data').each(function() {
+          $(this).modalForm({
+            formURL: $(this).data('form-url')
+          });
+        });
+      });
+    
+    })(jQuery);
+  </script>
+
+<script>
+  $(document).ready(function () {
+     $('.select2').select2({
+       placeholder: "Choose from the list",
+       allowClear: true,
+       
+     });
+   });
+</script>
+
+{% endblock %}

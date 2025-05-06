@@ -37,11 +37,11 @@ class CreateAFPCAAForm(forms.ModelForm):
     ('Female', 'Female'),
   )
   afpcaa_sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius', 'style': 'width:100%;', }), required=True, choices=SEX_CHOICES)
-
+  is_solo = forms.BooleanField(label="Is Solo Parent?", widget=forms.CheckboxInput(attrs={'class':'custom-control-input'}), required=False)
 
   class Meta:
     model = AFPCAA
-    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex' ]
+    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex', 'is_solo']
 
   def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)  # Remove 'request' from kwargs

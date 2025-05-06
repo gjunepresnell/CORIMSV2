@@ -1,0 +1,140 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+    <div class="container-fluid py-2">
+      <div class="row">
+        <div class="ms-3">
+          <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Grantee Application Form</small></h3>
+        </div>
+      <div class="content">
+          {% for message in messages %}
+          {% if message.tags == 'error' %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+          {% else %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+          {% endif %}
+          {% endfor %}
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group{% if form.grantee.errors %} invalid{% endif %}">
+                {{ form.grantee.label_tag }}
+                {{ form.grantee }}
+                {% for error in form.grantee.errors %}
+                  <p class="help-block">{{ error }}</p>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group{% if form.grantee_status.errors %} invalid{% endif %}">
+                {{ form.grantee_status.label_tag }}
+                {{ form.grantee_status }}
+                {% for error in form.grantee_status.errors %}
+                  <p class="help-block">{{ error }}</p>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          
+
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="card card-{{ options.theme_color }} card-outline">
+              <div class="card-body table-responsive">
+
+                <div class="btn-group float-end" id="tbl-toolbar">
+                  <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-application' %}'">
+                    <i class="material-symbols-rounded">add</i> Add New
+                  </button>
+                </div>
+                <div class="table-responsive p-0">
+                  <table class="table align-items-center mb-0" id="tbl_data">
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  
+      <div class="modal fade" tabindex="-1" role="dialog" id="modal">
+        <div class="modal-dialog modal-xl" role="document">
+          <div class="modal-content"></div>
+        </div>
+      </div>
+      {% include "includes/footer.html" %}
+    </div>
+  {% endblock content %}
+
+  {% block extra_js %} 
+  
+  <script>
+    $(document).ready(function () {
+       $('.select2').select2({
+         placeholder: "Choose from the list",
+         allowClear: true,
+       });
+     });
+ </script>
+
+  <script>
+
+    $(document).ready(function() {
+      $('#tbl_data').on('initComplete', function (event, table) {
+        $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
+        $(this).closest('.dt-container').find('.dt-search').remove()
+        var footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>')
+        $(this).closest('.dt-container').find('.dt-info').appendTo(footer)
+        $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
+        $(this).after(footer)
+        $('.datatable-column-filter-row').remove();
+        $('.dataTables_length').append('<div class="float-right"><button id="clear-filter" class="btn btn-outline-primary btn-sm mr-1" type="button" name="button"><i class="nav-icon fas fa-eraser"></i> Clear Filter</button></div>')
+        $("#create-data").modalForm({
+          formURL: "create/"
+        });
+      });
+
+      $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".update-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+
+        $(".delete-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+
+
+      $(document).on('click', '.update-data', function () {
+        $(this).modalForm({ formURL: $(this).data("form-url"), });
+      });
+
+
+      AjaxDatatableViewUtils.initialize_table(
+        $('#tbl_data'),
+        "all/",
+        {
+          processing: false,
+          autoWidth: false,
+          full_row_select: false,
+          scrollX: false
+          
+          
+        }, {},
+      );
+        $.each($('[name="message[]"]'), function () {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+    });
+
+    
+    </script>
+{% endblock extra_js %}

@@ -2,7 +2,7 @@ from django.shortcuts import render
 
 # Create your views here.
 from django.shortcuts import render, redirect
-from .models import GranteeProfile, Classification, AFPCAA, Guardian, Dependent
+from .models import *
 from .forms import *
 from django import forms
 
@@ -71,7 +71,6 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'dob', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
@@ -157,19 +156,6 @@ class GranteeCreateView(BSModalCreateView):
       return reverse_lazy('grantee')  # Redirect after saving
 
 
-# @login_required(login_url='login')
-# def granteerecords(request, unique_id):
-#     template = 'pages/grantees/view_grantee.html'
-#     grantee_name = GranteeProfile.objects.get(unique_id=unique_id)
-#     form_class = GranteeProfileForm
-#     context = {
-#         'title': 'Grantee Records',
-#         'uri': 'view_activity',
-#         'fullname': grantee_name,
-#         'form' : form_class,
-#         'options': get_settings(),
-#     }
-#     return render(request, template, context)
 
 def granteerecords(request, unique_id):
     template = 'pages/grantees/view_grantee.html'
@@ -183,17 +169,7 @@ def granteerecords(request, unique_id):
     return render(request, template, context)
 
 
-# @login_required(login_url='login')
-# def granteerecords(request):
-#   template = 'pages/grantees/view_grantee.html'
-#   form_class = GranteeProfileForm
-#   context = {
-#     'title' : 'Grantee Records',
-#     'uri' : 'view_activity',
-#     'form' : form_class,
-#     'options': get_settings(),
-#   }
-#   return render(request, template, context)
+
 
 
 
