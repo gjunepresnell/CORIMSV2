@@ -140,6 +140,7 @@ class AFPCAA(CommonInfo):
     ('Female', 'Female'),
   )
   afpcaa_sex = models.CharField(verbose_name='Sex', max_length=20, choices=SEX_CHOICES, default=None, null=True, blank=True, )
+  is_solo = models.BooleanField(verbose_name='Is Solo Parent', null=False, blank=False, default=False, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='afpcaa_updatedby', )
   
   def __str__(self):
