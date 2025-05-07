@@ -8,6 +8,7 @@ urlpatterns = [
     path('grantee/create/', views.GranteeCreateView.as_view(), name="create-grantee"),
     path('grantee/update/<uuid:unique_id>/', views.GranteeUpdateView.as_view(), name="update-grantee"),
     path('grantee/view/<uuid:unique_id>/', views.granteerecords, name="view-grantee"),
+    path('grantee/view/<str:unique_id>/all/', views.ApplicationListAjaxDatatableView.as_view(), name="view-grantee-applications"),
     path('grantee/delete/<uuid:unique_id>/', views.GranteeDeleteView.as_view(), name="delete-grantee"),
 
     path('afpcaa/', views.afpcaa, name="afpcaa"),
@@ -26,4 +27,6 @@ urlpatterns = [
     path('ajax/load-provinces/', views.load_provinces, name='load_provinces'),
     path('ajax/load-municipalities/', views.load_municipalities, name='load_municipalities'),
     path('ajax/load-barangays/', views.load_barangays, name='load_barangays'),
+
+    path('generate-grantee-profile/<str:unique_id>/', views.generate_pdf_grantee_profile, name='generate-grantee-profile'),
 ]

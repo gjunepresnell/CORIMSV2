@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Profile Form (PDF)</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 0.4in 0.2in 0.4in;
+
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+        </style>
+    </head>
+    <body>
+        <div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+        </div>
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            <table style="width: fit-content;">
+                <tr>
+                    {% if image_afp_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 15px;"><strong>ARMED FORCES OF THE PHILIPPINES</strong></div>
+                        <div style="font-size: 15px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                        <div style="font-size: 12px;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 12px;">Phones- (02)426-2239 Telefax- (02)912-9606; AFPTEX- (774)8724/6009/6010</div>
+                        <div style="font-size: 12px;">Email: afpebso@gmail.com</div>
+                    </td>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: left; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                </tr>
+            </table>
+        </div>
+
+        <br>
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="2">GRANTEE PROFILE INFORMATION</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="label-data">Rank</td>
+                    <td class="data">{{ grantee.rank }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Last Name</td>
+                    <td class="data">{{ grantee.lastname }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">First Name</td>
+                    <td class="data">{{ grantee.firstname }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Middle Name</td>
+                    <td class="data">{{ grantee.middle_name }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Suffix</td>
+                    <td class="data">{{ grantee.suffix }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Branch of Service</td>
+                    <td class="data">{{ grantee.bos }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Birth Date</td>
+                    <td class="data">{{ grantee.dob }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Sex</td>
+                    <td class="data">{{ grantee.sex }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">AFPCAA</td>
+                    <td class="data">{{ grantee.grantee_afpcaa }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Guardian</td>
+                    <td class="data">{{ grantee.grantee_guardian }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Region</td>
+                    <td class="data">{{ grantee.region.name }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Province</td>
+                    <td class="data">{{ grantee.province.name }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Municipality</td>
+                    <td class="data">{{ grantee.municipality.name }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Barangay</td>
+                    <td class="data">{{ grantee.barangay.name }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Phone Number</td>
+                    <td class="data">{{ grantee.phone_number }}</td>
+                </tr>
+                <tr>
+                    <td class="label-data">Mobile Number</td>
+                    <td class="data">{{ grantee.cp_number }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div id="footer_page_number" style="text-align: right; font-style: italic; font-size: 10px;">
+            Page <pdf:pagenumber> of <pdf:pagecount>
+        </div>
+
+        <div id="footer_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Core Values: Honor, Service, Patriotism
+        </div>
+        
+    </body>
+</html>

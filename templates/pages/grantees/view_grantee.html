@@ -104,28 +104,69 @@
         </div>
         <div class="col-md-6">
           <label><strong>Grantee Status:</strong></label>
-          <p>{{ granteeprofile.cp_number }}</p>
+          <p>{{ granteeprofile.grantee_status }}</p>
         </div>
+
+        <div class="card card-{{ options.theme_color }} card-outline">
+          <div class="card-body table-responsive">
+              <table id="tbl_data" class="table table-bordered table-hover table-sm">
+              </table>
+          </div>
+      </div>
         <!-- Add more fields as needed -->
       </div>
 
     </div>
+  </div>
+  <div class="modal-footer">
+    <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-xs btn-primary ">Print</a>
+    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
   </div>
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  // Preview uploaded image
-  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
-    const [file] = e.target.files;
-    if (file) {
-      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
-    }
-  });
+  <script>
+    $(document).ready(function () {
+      $('#tbl_data').on('initComplete', function (event, table) {
+        $('.dataTables_filter').empty()
+        $('.datatable-column-filter-row').remove();
+        
+      });
+      
+      $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".update-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+    
+        $(".delete-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+    
+      AjaxDatatableViewUtils.initialize_table(
+          $('#tbl_data'),
+          "all/", // Match the Django URL pattern
+          {
+              processing: false,
+              autoWidth: false,
+              full_row_select: false,
+              scrollX: false
+          },
+          {}
+      );
+    
+      $.each($('[name="message[]"]'), function(){
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+    });
   </script>
-  
+
+
   <script>
     $(document).ready(function () {
       $.each($('[name="message[]"]'), function(){
@@ -204,6 +245,10 @@
     });
   
   })(jQuery);
+
+
+
+
 </script>
 
 
