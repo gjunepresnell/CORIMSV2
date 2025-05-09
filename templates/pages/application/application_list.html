@@ -52,11 +52,11 @@
                         {{ form.date_approved.label_tag }} {{ form.date_approved }}
                       </div>
                       <div class="col-md-4 d-flex align-items-end">
-                        <button class="btn btn-outline-primary btn-sm" type="submit">
+                        <!-- <button class="btn btn-outline-primary btn-sm" type="submit">
                           <i class="fas fa-filter me-1"></i> Apply Filter
-                        </button>
-                        <button id="clear-filter" class="btn btn-outline-secondary btn-sm ms-2" type="button">
-                          <i class="fas fa-times me-1"></i> Clear
+                        </button> -->
+                        <button id="clear-filter" class="btn btn-outline-primary btn-sm ms-2" type="button">
+                          <i class="fas fa-times me-1"></i> Clear Filter
                         </button>
                       </div>
                     </div>
@@ -226,7 +226,7 @@
         return "all/?" + params.toString();
       }
 
-      $('#filter-form select').on('change', function () {
+      $('#filter-form select, #filter-form input').on('change', function () {
         const newUrl = buildFilterURL();
         $('#tbl_data').DataTable().ajax.url(newUrl).load();
       });
