@@ -65,47 +65,71 @@
 
 
       <!-- Grantee Info as Labels -->
-      <div class="row">
+      <style>
+        .profile-section label {
+          font-weight: bold;
+          display: inline-block;
+          margin-bottom: 5px;
+        }
+      
+        .profile-section p {
+          
+          border: 1px solid #ccc;
+          padding: 8px 10px;
+          border-radius: 4px;
+          background-color: #fdfdfd;
+        }
+      </style>
+      
+      <div class="row profile-section">
         <div class="col-md-6">
-          <label><strong>AFPCAA:</strong></label>
+          <label>AFPCAA:</label>
           <p>{{ granteeprofile.grantee_afpcaa }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Guardian:</strong></label>
+          <label>Guardian:</label>
           <p>{{ granteeprofile.grantee_guardian }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Date of Birth:</strong></label>
+          <label>Date of Birth:</label>
           <p>{{ granteeprofile.dob }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Place of Birth:</strong></label>
+          <label>Place of Birth:</label>
           <p>{{ granteeprofile.pob }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Civil Status:</strong></label>
+          <label>Civil Status:</label>
           <p>{{ granteeprofile.civil_status }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Gender:</strong></label>
+          <label>Gender:</label>
           <p>{{ granteeprofile.sex }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Address:</strong></label>
-          <p>{{ granteeprofile.house_number }} {{ granteeprofile.street }} {{ granteeprofile.barangay }} {{ granteeprofile.municipality }} {{ granteeprofile.province }} {{ granteeprofile.region }}</p>
+          <label>Address:</label>
+          <p>
+            {{ granteeprofile.house_number }} {{ granteeprofile.street }}
+            {{ granteeprofile.barangay }} {{ granteeprofile.municipality }}
+            {{ granteeprofile.province }} {{ granteeprofile.region }}
+          </p>
         </div>
         <div class="col-md-6">
-          <label><strong>Phone Number:</strong></label>
+          <label>Phone Number:</label>
           <p>{{ granteeprofile.phone_number }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Mobile Number:</strong></label>
+          <label>Mobile Number:</label>
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Grantee Status:</strong></label>
+          <label>Grantee Status:</label>
           <p>{{ granteeprofile.grantee_status }}</p>
         </div>
+      </div>
+
+      <div id="profile-divider"></div>
+      <h4>List of Applications:</h4>
 
         <div class="card card-{{ options.theme_color }} card-outline">
           <div class="card-body table-responsive">
@@ -113,6 +137,7 @@
               </table>
           </div>
       </div>
+      
         <!-- Add more fields as needed -->
       </div>
 

@@ -75,6 +75,16 @@
             </thead>
             <tbody>
                 <tr>
+                    <td class="label-data">Photo</td>
+                    <td class="data" style="text-align: center;">
+                      {% if grantee.picture %}
+                        <img src="{{ grantee.picture }}" alt="Grantee Photo" style="max-width: 100px; height: auto;" />
+                      {% else %}
+                        <span style="font-size: 11px;">No Photo</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                <tr>
                     <td class="label-data">Rank</td>
                     <td class="data">{{ grantee.rank }}</td>
                 </tr>
