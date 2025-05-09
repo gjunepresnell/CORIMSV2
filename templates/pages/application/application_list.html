@@ -16,32 +16,57 @@
           <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
           {% endif %}
           {% endfor %}
+
+          <!-- --------------------- FILTER FORM-->
           
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee.errors %} invalid{% endif %}">
-                {{ form.grantee.label_tag }}
-                {{ form.grantee }}
-                {% for error in form.grantee.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
+          <div class="accordion mb-4" id="filterAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="filterHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                  Filter Applications
+                </button>
+              </h2>
+              <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
+                <div class="accordion-body">
+                  <form method="get" id="filter-form">
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        {{ form.profile.label_tag }} {{ form.profile }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.status.label_tag }} {{ form.status }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.program.label_tag }} {{ form.program }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.app_school.label_tag }} {{ form.app_school }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.educ_level.label_tag }} {{ form.educ_level }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.date_applied.label_tag }} {{ form.date_applied }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.date_approved.label_tag }} {{ form.date_approved }}
+                      </div>
+                      <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-outline-primary btn-sm" type="submit">
+                          <i class="fas fa-filter me-1"></i> Apply Filter
+                        </button>
+                        <button id="clear-filter" class="btn btn-outline-secondary btn-sm ms-2" type="button">
+                          <i class="fas fa-times me-1"></i> Clear
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee_status.errors %} invalid{% endif %}">
-                {{ form.grantee_status.label_tag }}
-                {{ form.grantee_status }}
-                {% for error in form.grantee_status.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
           
+         <!-- ----------------------FILTER FORM  -->
 
         <div class="row mb-4">
           <div class="col-12">
@@ -54,6 +79,7 @@
                   </button>
                 </div>
                 <div class="table-responsive p-0">
+
                   <table class="table align-items-center mb-0" id="tbl_data">
                   </table>
                 </div>
@@ -114,6 +140,27 @@
         $(this).modalForm({ formURL: $(this).data("form-url"), });
       });
 
+      // -------
+      $.fn.serializeObject = function () {
+        var obj = {};
+        var arr = this.serializeArray();
+        $.each(arr, function () {
+          if (obj[this.name] !== undefined) {
+            if (!obj[this.name].push) {
+              obj[this.name] = [obj[this.name]];
+            }
+            obj[this.name].push(this.value || '');
+          } else {
+            obj[this.name] = this.value || '';
+          }
+        });
+        return obj;
+      };
+
+      // -------
+
+      
+
 
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
@@ -124,8 +171,13 @@
           full_row_select: false,
           scrollX: false
           
-          
-        }, {},
+        },
+        {
+          extra_data: function () {
+            return $('#filter-form').serializeObject(); // Sends all filters
+          }
+        },
+         {},
       );
         $.each($('[name="message[]"]'), function () {
         Toast.fire({
@@ -135,6 +187,51 @@
       })
     });
 
+    // Reload table when filter form is submitted
+    $('#filter-form').on('submit', function(e) {
+      e.preventDefault();
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+
+    $('#clear-filter').on('click', function () {
+      $('#filter-form')[0].reset(); // reset form
+      $('#filter-form select').val(null).trigger('change'); // reset select2
+      $('#tbl_data').DataTable().ajax.reload(); // reload the table
+    });
+
+
+
     
     </script>
+<!-- --------/ -->
+    <script>
+      function buildFilterURL() {
+        const params = new URLSearchParams();
+
+        const filters = [
+          ['profile', '#id_profile'],
+          ['status', '#id_status'],
+          ['program', '#id_program'],
+          ['app_school', '#id_app_school'],
+          ['educ_level', '#id_educ_level'],
+          ['date_applied', '#id_date_applied'], 
+          ['date_approved', '#id_date_approved'],
+        ];
+
+        filters.forEach(([key, selector]) => {
+          const val = $(selector).val();
+          if (val) params.append(key, val);
+        });
+
+        return "all/?" + params.toString();
+      }
+
+      $('#filter-form select').on('change', function () {
+        const newUrl = buildFilterURL();
+        $('#tbl_data').DataTable().ajax.url(newUrl).load();
+      });
+    </script>
+
+    <!-- ----------/ -->
+
 {% endblock extra_js %}

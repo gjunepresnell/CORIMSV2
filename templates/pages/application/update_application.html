@@ -73,6 +73,27 @@
             {% endfor %}
           </div>
 
+          <h5>Attachments</h5>
+          {{ formset.management_form }}
+          <div id="attachment-container">
+            {% for form in formset %}
+              <div class="attachment-form border p-3 mb-2">
+                {{ form.id }}
+                <div class="form-group">
+                  {{ form.filename.label_tag }} {{ form.filename }}
+                </div>
+                <div class="form-group">
+                  {{ form.attachment.label_tag }} {{ form.attachment }}
+                </div>
+                <div class="form-group">
+                  {{ form.DELETE }} {{ form.DELETE.label_tag }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="add-attachment">Add Another Attachment</button>
+
+
         
 
           {% for error in field.errors %}
@@ -161,6 +182,20 @@
   
   })(jQuery);
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const container = document.getElementById('attachment-container');
+    const totalForms = document.getElementById('id_attachment_set-TOTAL_FORMS');
+    document.getElementById('add-attachment').addEventListener('click', function () {
+      const formNum = parseInt(totalForms.value);
+      const newFormHtml = container.children[0].outerHTML.replace(/attachment_set-\d+/g, `attachment_set-${formNum}`);
+      container.insertAdjacentHTML('beforeend', newFormHtml);
+      totalForms.value = formNum + 1;
+    });
+  });
+</script>
+
 
 
 

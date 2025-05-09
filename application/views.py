@@ -75,6 +75,38 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
     {"name": "status", "title": "Status", "orderable": True, "searchable": True},
     {"name": "tools", "title": "Actions", "orderable": False, "searchable": False,},
     ]
+
+    def filter_queryset(self,params, qs):
+        qs = super().filter_queryset(params, qs)
+        profile = self.request.GET.get('profile')
+        program = self.request.GET.get('program')
+        app_school = self.request.GET.get('app_school')
+        date_applied = self.request.GET.get('date_applied')
+        date_approved = self.request.GET.get('date_approved')
+        educ_level = self.request.GET.get('educ_level')
+        status = self.request.GET.get('status')
+
+        if profile:
+            qs = qs.filter(profile__id=profile)
+        if program:
+            qs = qs.filter(program__id=program)
+        if app_school:
+            qs = qs.filter(app_school__id=app_school)
+        if date_applied:
+            parsed_date = parse_date(date_applied)
+            if parsed_date:
+                qs = qs.filter(date_applied=parsed_date)
+        if date_approved:
+            parsed_date = parse_date(date_approved)
+            if parsed_date:
+                 qs = qs.filter(date_approved=parsed_date)
+        if educ_level:
+            qs = qs.filter(educ_level__id=educ_level)
+        if status:
+            qs = qs.filter(status__id=status)
+
+        return qs
+
   
     def customize_row(self, row, obj):
         edit_url = reverse('update-application', kwargs={'unique_id': obj.unique_id})
@@ -94,22 +126,39 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
         return row
 
 class ApplicationCreateView(BSModalCreateView):
-  
     template_name = 'pages/application/create_application.html'
     form_class = ApplicationForm
     success_message = 'Application was successfully created.'
     success_url = reverse_lazy('application')
 
     def get_context_data(self, **kwargs):
-      ctx = super(ApplicationCreateView, self).get_context_data(**kwargs)
-      ctx['segment'] = 'application'
-      ctx['mode'] = 'Create'
-      ctx['options'] = get_settings()
-      return ctx
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES,prefix='attachment_set')
+        else:
+            context['formset'] = AttachmentFormSet(prefix='attachment_set')
+        context['segment'] = 'application'
+        context['mode'] = 'Create'
+        context['options'] = get_settings()
+        return context
 
-      
-    def get_success_url(self):
-      return reverse_lazy('application')  # Redirect after saving
+    def form_valid(self, form):
+      self.object = form.save(commit=False)
+      formset = AttachmentFormSet(
+          self.request.POST,
+          self.request.FILES,
+          prefix='attachment_set'  
+      )
+
+      if formset.is_valid():
+          self.object.save()  
+          attachments = formset.save(commit=False)
+          for attachment in attachments:
+              attachment.application = self.object
+              attachment.save()
+          return super().form_valid(form)
+      else:
+          return self.form_invalid(form)
 
 
 class ApplicationUpdateView(BSModalUpdateView):
@@ -121,14 +170,33 @@ class ApplicationUpdateView(BSModalUpdateView):
 
 
     def get_object(self, queryset=None):
-      return get_object_or_404(Application, unique_id=self.kwargs.get('unique_id'))
+        return get_object_or_404(Application, unique_id=self.kwargs.get('unique_id'))
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        if self.request.POST:
+            ctx['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES, instance=self.object, prefix='attachment_set')
+        else:
+            ctx['formset'] = AttachmentFormSet(instance=self.object, prefix='attachment_set')
         ctx['segment'] = 'application'
         ctx['mode'] = 'Update'
         ctx['options'] = get_settings()
         return ctx
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context['formset']
+        if formset.is_valid():
+            self.object = form.save()
+            attachments = formset.save(commit=False)
+            for attachment in attachments:
+                attachment.application = self.object
+                attachment.save()
+            for attachment in formset.deleted_objects:
+                attachment.delete()
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
 
 
     def get_success_url(self):
