@@ -48,6 +48,30 @@
               {% endif %}
           {% endfor %}
           </div>
+           <!-- ----- -->
+           <hr>
+           <h5>Attachments</h5>
+           <div id="attachment-formset">
+            {{ formset.management_form }}
+            {% for form in formset %}
+              <div class="attachment-form border p-2 mb-3">
+                {% for field in form.visible_fields %}
+                  <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                      <div class="text-danger">{{ field.errors }}</div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <button type="button" class="btn btn-outline-primary btn-sm" id="add-more-attachments">+ Add another attachment</button>
+
+           
+           <!-- ------- -->
           
           
           <div class="modal-footer">
@@ -122,5 +146,38 @@
      });
    });
 </script>
+
+<!-- ------ -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const addButton = document.getElementById('add-more-attachments');
+    const container = document.getElementById('attachment-formset');
+    const totalForms = document.querySelector('#id_attachment_set-TOTAL_FORMS');
+
+    addButton.addEventListener('click', function () {
+      const currentFormCount = parseInt(totalForms.value);
+      const formCopyTarget = container.querySelector('.attachment-form');
+      const newForm = formCopyTarget.cloneNode(true);
+
+      // Clear input values & update names/ids
+      newForm.querySelectorAll('input').forEach(function (input) {
+        const newName = input.name.replace(/-\d+-/, `-${currentFormCount}-`);
+        const newId = input.id.replace(/-\d+-/, `-${currentFormCount}-`);
+        input.name = newName;
+        input.id = newId;
+        input.value = '';
+      });
+
+      // Append new form
+      container.appendChild(newForm);
+      totalForms.value = currentFormCount + 1;
+    });
+  });
+</script>
+
+
+<!-- ------- -->
+
+
 
 {% endblock %}
