@@ -7,6 +7,8 @@ from django.core.validators import RegexValidator
 
 from home.models import *
 from grantees.models import *
+from django.forms import inlineformset_factory
+
 
 class ApplicationForm(forms.ModelForm):
   #required_css_class = 'required'
@@ -34,3 +36,88 @@ class ApplicationForm(forms.ModelForm):
             self.request = kwargs.pop('request', None)  # Remove 'request' from kwargs
             super().__init__(*args, **kwargs)
             # You can now use self.request if needed
+
+class AttachmentForm(forms.ModelForm):
+    class Meta:
+        model = Attachment
+        fields = ['filename', 'attachment']
+
+AttachmentFormSet = inlineformset_factory(
+    Application,
+    Attachment,
+    form=AttachmentForm,
+    extra=1,
+    can_delete=True
+)
+
+class ApplicationFilterForm(forms.Form):
+    profile = forms.ModelChoiceField(
+        queryset=GranteeProfile.objects.all(),
+        label="Grantee",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_grantee'
+        }),
+        required=False
+    )
+
+    date_applied = forms.DateField(
+        label="Date Applied",
+        widget=forms.DateInput(attrs={
+            'class': 'form-control form-control-sm',
+            'type': 'date',
+            'id': 'id_date_applied'
+        }),
+        required=False
+    )
+
+
+    date_approved = forms.DateField(
+        label="Date Approved",
+        widget=forms.DateInput(attrs={
+            'class': 'form-control form-control-sm',
+            'type': 'date',
+            'id': 'id_date_approved'
+        }),
+        required=False
+    )
+
+    program = forms.ModelChoiceField(
+        queryset=Program.objects.all(),
+        label="Program",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_program'
+        }),
+        required=False
+    )
+
+    app_school = forms.ModelChoiceField(
+        queryset=SchoolList.objects.all(),
+        label="School",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_app_school'
+        }),
+        required=False
+    )
+
+    educ_level = forms.ModelChoiceField(
+        queryset=EducLevel.objects.all(),
+        label="Education Level",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_educ_level'
+        }),
+        required=False
+    )
+
+    status = forms.ModelChoiceField(
+        queryset=AppStatus.objects.all(),
+        label="Status",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_status'
+        }),
+        required=False
+    )
