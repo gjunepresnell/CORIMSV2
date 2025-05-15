@@ -43,7 +43,7 @@
         </div>
 
         <div class="header-container" style="text-align: center; line-height: 0%;">
-            <table style="width: fit-content;">
+            <table style="width: 100%;">
                 <tr>
                     {% if image_afp_base64 %}
                     <td style="text-align: right; vertical-align: middle; border-style: none;">
@@ -77,11 +77,12 @@
                 <tr>
                     <td class="label-data">Photo</td>
                     <td class="data" style="text-align: center;">
-                      {% if grantee.picture %}
-                        <img src="{{ grantee.picture }}" alt="Grantee Photo" style="max-width: 100px; height: auto;" />
-                      {% else %}
-                        <span style="font-size: 11px;">No Photo</span>
-                      {% endif %}
+                        {% if grantee_photo_base64 %}
+                            <img src="data:image/jpeg;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo"
+                                style="width: 70px; height: auto; object-fit: contain;" />
+                        {% else %}
+                            <span style="font-size: 11px;">No Photo</span>
+                        {% endif %}
                     </td>
                   </tr>
                 <tr>

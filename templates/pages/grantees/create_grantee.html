@@ -61,36 +61,111 @@
             </div>          
           </div>
 
+        <style>
+            .select2-container .select2-selection--single {
+              height: 35px !important;  
+            }
 
+            #avatar-preview {
+              border: 3px solid #000000;
+              border-radius: 8px;
+              padding: 2px;
+              background: #fff;
+    }
+        </style>
+        
           <div id="profile-section-divider"></div>
-          <div class="row">
-          {% for field in form %}
-            {% if field.name != 'picture' %}
-                <div class="col-md-6">
-                <div class="form-group{% if field.errors %} invalid{% endif %}">
-                    <label for="{{ field.id_for_label }}" class="{% if field.field.required %}required{% endif %}">{{ field.label }}</label>
-                    {{ field }}
-                    {% for error in field.errors %}
-                    <p class="help-block">{{ error }}</p>
-                    {% endfor %}
-                    
-                </div>
-                </div>
 
-                {% if forloop.counter|divisibleby:2 and not forloop.last %}
+          <ul class="nav nav-tabs mb-3" id="granteeTab" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link active" id="personal-tab" data-bs-toggle="tab" href="#personal" role="tab">Personal Info</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="address-tab" data-bs-toggle="tab" href="#address" role="tab">Address</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="military-tab" data-bs-toggle="tab" href="#military" role="tab">Military Info</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" id="contact-tab" data-bs-toggle="tab" href="#contact" role="tab">Contact Info</a>
+            </li>
+          </ul>
+
+          <!-- Tab content -->
+          <div class="tab-content" id="granteeTabContent">
+
+            <!-- Personal Info -->
+            <div class="tab-pane fade show active" id="personal" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Personal Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>First Name:</label>{{ form.firstname }}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ form.middle_name }}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ form.lastname }}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ form.ext_name }}</div>
+                  <div class="col-md-6"><label>Date of Birth:</label>{{ form.dob }}</div>
+                  <div class="col-md-6"><label>Place of Birth:</label>{{ form.pob }}</div>
+                  <div class="col-md-6"><label>Religion:</label>{{ form.religion }}</div>
+                  <div class="col-md-6"><label>Civil Status:</label>{{ form.civil_status }}</div>
+                  <div class="col-md-6"><label>Gender:</label>{{ form.sex }}</div>
+                  <div class="col-md-6"><label>Grantee Status:</label>{{ form.grantee_status }}</div>
                 </div>
-                <div class="row">
-                {% endif %}
-              {% endif %}
-          {% endfor %}
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div class="tab-pane fade" id="address" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Address</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>Region:</label>{{ form.region }}</div>
+                  <div class="col-md-6"><label>Province:</label>{{ form.province }}</div>
+                  <div class="col-md-6"><label>Municipality:</label>{{ form.municipality }}</div>
+                  <div class="col-md-6"><label>Barangay:</label>{{ form.barangay }}</div>
+                  <div class="col-md-6"><label>House Number:</label>{{ form.house_number }}</div>
+                  <div class="col-md-6"><label>Street:</label>{{ form.street }}</div>
+                  <div class="col-md-6"><label>Mailing Address:</label>{{ form.mailing_address }}</div>
+                  <div class="col-md-6"><label>Provincial Address:</label>{{ form.provincial_address }}</div>
+                  <div class="col-md-6"><label>Zip Code:</label>{{ form.zip_code }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Military Info -->
+            <div class="tab-pane fade" id="military" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Military Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>Rank:</label>{{ form.rank }}</div>
+                  <div class="col-md-6"><label>Branch of Service:</label>{{ form.bos }}</div>
+                  <div class="col-md-6"><label>AFPCAA:</label>{{ form.grantee_afpcaa }}</div>
+                  <div class="col-md-6"><label>AFPCAA Relationship:</label>{{ form.afpcaa_relationship }}</div>
+                  <div class="col-md-6"><label>Office:</label>{{ form.office }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="tab-pane fade" id="contact" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Contact Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}</div>
+                  <div class="col-md-6"><label>Guardian:</label>{{ form.grantee_guardian }}</div>
+                </div>
+              </div>
+            </div>
+
           </div>
-          
-          
+
+
+
           <div class="modal-footer">
-            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'grantee' %}'">Close</button>
             <button type="submit" class="btn btn-primary" form="create_grantee_form">{{ mode|title }}</button>
           </div>
-        
+          
       </form>
     </div>
   </div>
@@ -106,11 +181,54 @@
 {% block extra_js %}
 
 <script>
+document.getElementById('create_grantee_form').addEventListener('submit', function(event) {
+  const form = this;
+  const requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
+  
+  for (let field of requiredFields) {
+    if (!field.value.trim()) {
+      event.preventDefault();
+
+      // Find the tab pane this field is inside
+      const tabPane = field.closest('.tab-pane');
+      if (tabPane) {
+        const tabPaneId = tabPane.id;
+
+        // Find and activate the corresponding tab link
+        const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
+        if (tabTrigger) {
+          new bootstrap.Tab(tabTrigger).show();
+        }
+
+        // Delay focus slightly to allow tab to become visible
+        setTimeout(() => {
+          field.focus();
+          field.classList.add('is-invalid');
+
+          // Optionally show feedback
+          if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('invalid-feedback')) {
+            const feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback';
+            feedback.innerText = 'This field is required.';
+            field.parentNode.appendChild(feedback);
+          }
+        }, 100);
+
+        return false; // Stop form submission
+      }
+    }
+  }
+});
+</script>
+
+
+
+
+<script>
   $(document).ready(function () {
      $('.select2').select2({
-       placeholder: "Choose from the list",
-       allowClear: true,
-       
+      placeholder: "Choose from the list",
+      allowClear: true,
      });
    });
 </script>

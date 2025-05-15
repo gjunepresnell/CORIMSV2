@@ -128,6 +128,10 @@
         </div>
       </div>
 
+      <div class="modal-footer">
+        <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Print</a>
+      </div>
+
       <div id="profile-divider"></div>
       <h4>List of Applications:</h4>
 
@@ -140,13 +144,10 @@
       
         <!-- Add more fields as needed -->
       </div>
-
+      
     </div>
   </div>
-  <div class="modal-footer">
-    <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-xs btn-primary ">Print</a>
-    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-  </div>
+ 
 </div>
 
 {% endblock %}

@@ -48,7 +48,11 @@
             <div class="card card-{{ options.theme_color }} card-outline">
               <div class="card-body table-responsive">
 
+
                 <div class="btn-group float-end" id="tbl-toolbar">
+                  
+                  <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
+                    <i class="fas fa-eraser me-1"></i> Clear Filter
                   <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-grantee' %}'">
                     <i class="material-symbols-rounded">add</i> Add New
                   </button>
@@ -74,13 +78,14 @@
   {% block extra_js %} 
   
   <script>
-    $(document).ready(function () {
-       $('.select2').select2({
-         placeholder: "Choose from the list",
-         allowClear: true,
-       });
+  $(document).ready(function () {
+     $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
      });
- </script>
+   });
+  </script>
+
 
 
  <script>
@@ -111,11 +116,38 @@
         $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
         $(this).after(footer)
         $('.datatable-column-filter-row').remove();
-        $('.dataTables_length').append('<div class="float-right"><button id="clear-filter" class="btn btn-outline-primary btn-sm mr-1" type="button" name="button"><i class="nav-icon fas fa-eraser"></i> Clear Filter</button></div>')
         $("#create-data").modalForm({
           formURL: "create/"
         });
       });
+
+
+      // Handle Grantee Name Filter Change
+      $('#id_grantee').on('change', function () {
+          const granteeId = $(this).val();
+          const url = `all/?grantee=${granteeId}`;
+          $('#tbl_data').DataTable().ajax.url(url).load();
+      });
+
+      // Handle Grantee Status Filter Change
+      $('#id_grantee_status').on('change', function () {
+          const granteeStatus = $(this).val();
+          const url = `all/?grantee_status=${granteeStatus}`;
+          $('#tbl_data').DataTable().ajax.url(url).load();
+      });
+
+      // Handle Clear Filter Button Click
+      $('#clear-filter').on('click', function () {
+          // Reset the filters
+          $('#id_grantee').val(null).trigger('change'); // Clear Grantee Name Filter
+          $('#id_grantee_status').val(null).trigger('change'); // Clear Grantee Status Filter
+
+          // Reload the DataTable with default data
+          const defaultUrl = "all/";
+          $('#tbl_data').DataTable().ajax.url(defaultUrl).load();
+      });
+
+
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
         $(".update-data").each(function () {
