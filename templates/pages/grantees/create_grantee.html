@@ -23,7 +23,7 @@
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">
       
-      <form id="create_grantee_form" method="post" action="{% url 'create-grantee' %}" enctype="multipart/form-data">
+      <form id="create_grantee_form" novalidate method="post" action="{% url 'create-grantee' %}" enctype="multipart/form-data">
           {% csrf_token %}
           
           <div id="profile-title">Grantee Profile</div>
@@ -184,7 +184,7 @@
 document.getElementById('create_grantee_form').addEventListener('submit', function(event) {
   const form = this;
   const requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
-  
+
   for (let field of requiredFields) {
     if (!field.value.trim()) {
       event.preventDefault();
@@ -194,34 +194,39 @@ document.getElementById('create_grantee_form').addEventListener('submit', functi
       if (tabPane) {
         const tabPaneId = tabPane.id;
 
-        // Find and activate the corresponding tab link
+        // Activate corresponding tab
         const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
         if (tabTrigger) {
           new bootstrap.Tab(tabTrigger).show();
         }
-
-        // Delay focus slightly to allow tab to become visible
-        setTimeout(() => {
-          field.focus();
-          field.classList.add('is-invalid');
-
-          // Optionally show feedback
-          if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('invalid-feedback')) {
-            const feedback = document.createElement('div');
-            feedback.className = 'invalid-feedback';
-            feedback.innerText = 'This field is required.';
-            field.parentNode.appendChild(feedback);
-          }
-        }, 100);
-
-        return false; // Stop form submission
       }
+
+      // Handle Select2 separately
+      if ($(field).hasClass('select2-hidden-accessible')) {
+        // Focus the Select2 container instead
+        const select2Container = $(`#select2-${field.id}-container`).closest('.select2');
+        if (select2Container.length) {
+          select2Container.focus();
+        }
+      } else {
+        // Standard input/select/textarea
+        field.focus();
+      }
+
+      // Add validation styles
+      field.classList.add('is-invalid');
+      if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('invalid-feedback')) {
+        const feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.innerText = 'This field is required.';
+        field.parentNode.appendChild(feedback);
+      }
+
+      return false; // Stop further validation
     }
   }
 });
 </script>
-
-
 
 
 <script>
