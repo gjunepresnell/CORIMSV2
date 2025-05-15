@@ -397,7 +397,7 @@ class AFPCAADeleteView(BSModalDeleteView):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def guardian(request):
   form_class = GuardianListForm
-  template = 'layouts/table.html'
+  template = 'pages/grantees/guardian.html'
   context = {
     'form': form_class,
     'segment' : 'Guardian',
@@ -429,6 +429,16 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
     
   ]
   
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    guardian = self.request.GET.get('guardian', None)
+    if guardian:
+        queryset = queryset.filter(id=guardian)
+    
+    
+    return queryset
   def customize_row(self, row, obj):
     edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
