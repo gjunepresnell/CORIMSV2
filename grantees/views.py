@@ -276,7 +276,7 @@ def load_barangays(request):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def afpcaa(request):
   form_class = AFPCAAListForm
-  template = 'layouts/table.html'
+  template = 'pages/grantees/afpcaa.html'
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
@@ -286,6 +286,8 @@ def afpcaa(request):
     
   }
   return render(request, template, context)
+
+  
 
 
 class AFPCAAAjaxDatatableView(AjaxDatatableView):
@@ -308,6 +310,17 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
     
   ]
   
+
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    afpcaa = self.request.GET.get('afpcaa', None)
+    if afpcaa:
+        queryset = queryset.filter(id=afpcaa)
+    
+    
+    return queryset
+
   def customize_row(self, row, obj):
     edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})

@@ -17,31 +17,32 @@
           {% endif %}
           {% endfor %}
           
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee.errors %} invalid{% endif %}">
-                {{ form.grantee.label_tag }}
-                {{ form.grantee }}
-                {% for error in form.grantee.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
+
+
+          <div class="accordion mb-4" id="filterAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="filterHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                  Filter Applications
+                </button>
+              </h2>
+              <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
+                <div class="accordion-body">
+                  <form method="get" id="filter-form">
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        {{ form.grantee.label_tag }} {{ form.grantee }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
+                      </div>
+                      
+                    </div>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee_status.errors %} invalid{% endif %}">
-                {{ form.grantee_status.label_tag }}
-                {{ form.grantee_status }}
-                {% for error in form.grantee_status.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
-          
 
         <div class="row mb-4">
           <div class="col-12">
@@ -89,6 +90,7 @@
 
 
  <script>
+  // Handle Grantee Name Filter Change
   $('#id_grantee').on('change', function () {
     const granteeId = $(this).val();
     const grantee_status = $('#id_grantee').val();
@@ -96,6 +98,7 @@
     $('#tbl_data').DataTable().ajax.url(url).load();
   });
 
+  // Handle Grantee Status Filter Change
   $('#id_grantee_status').on('change', function () {
     const granteeId = $(this).val();
     const grantee_status = $('#id_grantee_status').val();
@@ -122,30 +125,14 @@
       });
 
 
-      // Handle Grantee Name Filter Change
-      $('#id_grantee').on('change', function () {
-          const granteeId = $(this).val();
-          const url = `all/?grantee=${granteeId}`;
-          $('#tbl_data').DataTable().ajax.url(url).load();
-      });
-
-      // Handle Grantee Status Filter Change
-      $('#id_grantee_status').on('change', function () {
-          const granteeStatus = $(this).val();
-          const url = `all/?grantee_status=${granteeStatus}`;
-          $('#tbl_data').DataTable().ajax.url(url).load();
-      });
+      
 
       // Handle Clear Filter Button Click
       $('#clear-filter').on('click', function () {
-          // Reset the filters
-          $('#id_grantee').val(null).trigger('change'); // Clear Grantee Name Filter
-          $('#id_grantee_status').val(null).trigger('change'); // Clear Grantee Status Filter
-
-          // Reload the DataTable with default data
-          const defaultUrl = "all/";
-          $('#tbl_data').DataTable().ajax.url(defaultUrl).load();
-      });
+      $('#filter-form')[0].reset(); // reset form
+      $('#filter-form select').val(null).trigger('change'); // reset select2
+      $('#tbl_data').DataTable().ajax.reload(); // reload the table
+    });
 
 
 

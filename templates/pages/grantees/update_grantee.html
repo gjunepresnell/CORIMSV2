@@ -49,21 +49,25 @@
         
           <!-- ==============Grantee Row================= -->
 
-          <div id="profile-title">Grantee Profile</div>
-          <div id="profile-divider"></div>
-          <div id="profile-box">
-            <div id="profile-container">
-              <!-- Centered Image and Names -->
-              <div id="profile-info">
-                <div id="profile-image-wrapper">
-                  <img id="avatar-preview" 
-                  src="{% if granteeprofile.picture %}{{ granteeprofile.picture.url }}{% else %}/media/grantee_pics/default-profile-user.png{% endif %}" 
-                  alt="Picture">
-                </div>
-  
-              
-              </div>
-          
+        <div id="profile-title">Grantee Profile</div>
+        <div id="profile-divider"></div>
+        <div id="profile-box">
+          <div id="profile-container" style="display: flex; align-items: left; justify-content: flex-start; gap: 20px;">
+            <!-- Profile Image -->
+            <div id="profile-image-wrapper">
+              <img id="avatar-preview" 
+                  src="{{ granteeprofile.picture.url }}" 
+                  alt="Grantee profile picture"
+                  style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;">
+            </div>
+        
+            <!-- Full Name -->
+            <div style="text-align: left;">
+              <p style="font-size: 1.5rem; margin: 0;">{{ granteeprofile.fullname }} </p>
+            </div>
+          </div>
+        </div>
+            
               <!-- Upload Section -->
               <div id="upload-section">
                 <input type="file" 
