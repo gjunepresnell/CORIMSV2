@@ -86,7 +86,7 @@ class GranteeProfileForm(forms.ModelForm):
   grantee_afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_relationship = forms.CharField(label='AFPCAA Relationship', max_length=50, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  #complete_address = forms.CharField(label='Complete Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  grantee_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -163,7 +163,7 @@ class GranteeProfileForm(forms.ModelForm):
 
   class Meta:
     model = GranteeProfile
-    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture']
+    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture', 'grantee_email']
 
 
 class GranteeListForm(forms.Form):

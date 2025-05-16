@@ -23,7 +23,7 @@ class GranteeProfile(CommonInfo):
   ext_name = models.CharField('Extension Name', max_length=100, default=None, null=True, blank=True, )
   picture = models.ImageField('Picture', default='default-profile-user.png', upload_to='grantee_pics', null=True, blank=True, )
   afpcaa_relationship = models.CharField(verbose_name='Relationship', max_length=20, default=None, null=True, blank=True, )  
-  #complete_address = models.CharField(verbose_name='Complete Address', max_length=1000, default=None, null=True, blank=True, )
+  grantee_email = models.EmailField(verbose_name='Email Address', max_length=254, default=None, null=True, blank=True, )
   cp_number = models.CharField(verbose_name='Cellphone Number', max_length=20, default=None, null=True, blank=True, )
   dob = models.DateField(verbose_name='Date of Birth', default=None, null=True, blank=True, )
   pob = models.CharField(verbose_name='Place of Birth', max_length=255, default=None, null=True, blank=True, )
