@@ -95,7 +95,7 @@
           <span class="nav-link-text text-dark ms-1">Finance</span>
         </a>
 
-        <div class="collapse {% active_link 'tuition-source || stipend-source || batch-file || cards ' 'show' %}"
+        <div class="collapse {% active_link 'tuition-source || stipend-source || batch-file || cards || mode || payment-status || EBSOAcct ' 'show' %}"
           id="nav-finance">
           <ul class="nav">
 
@@ -120,39 +120,22 @@
               </a>
             </li>
 
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'mop' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'mode' %}">
-
-
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
-
+              <a class="nav-link {% active_link 'mode' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'mode' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">account_balance_wallet</i></span>
                 <span class="sidenav-normal ms-1">Modes of Payment</span>
               </a>
             </li>
 
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'pstatus' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'payment-status' %}">
-
-
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
-
+              <a class="nav-link {% active_link 'payment-status' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'payment-status' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">credit_score</i></span>
                 <span class="sidenav-normal ms-1">Payment Status</span>
               </a>
             </li>
 
-            <li class="nav-item">
-              <a class="nav-link text-dark ms-3 {% active_link 'ebso_accounts' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'EBSOAcct' %}">
-
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
-
+              <a class="nav-link {% active_link 'EBSOAcct' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'EBSOAcct' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">contacts</i></span>
                 <span class="sidenav-normal ms-1">EBSO Accounts</span>
               </a>
