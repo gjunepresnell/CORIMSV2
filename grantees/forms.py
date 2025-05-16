@@ -86,7 +86,7 @@ class GranteeProfileForm(forms.ModelForm):
   grantee_afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_relationship = forms.CharField(label='AFPCAA Relationship', max_length=50, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  #complete_address = forms.CharField(label='Complete Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  grantee_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -97,26 +97,26 @@ class GranteeProfileForm(forms.ModelForm):
     ('Widowed', 'Widowed'),
     ('Separated', 'Separated'),
   )
-  civil_status = forms.ChoiceField(label='Civil Status', widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True, choices=CIVIL_STATUS_CHOICES)
+  civil_status = forms.ChoiceField(label='Civil Status', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True, choices=CIVIL_STATUS_CHOICES)
   
   SEX_CHOICES = (
     ('Male', 'Male'),
     ('Female', 'Female'),
   )
-  sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True, choices=SEX_CHOICES)
+  sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True, choices=SEX_CHOICES)
   
   grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
-  region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  barangay = forms.ModelChoiceField(queryset=Barangay.objects.none(), label="Barangay", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  street = forms.CharField(label='Street', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  house_number = forms.CharField(label='House Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  zip_code = forms.CharField(label='Zip Code', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  mailing_address = forms.CharField(label='Mailing Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  provincial_address = forms.CharField(label='Provincial Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
-  phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
+  region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  barangay = forms.ModelChoiceField(queryset=Barangay.objects.none(), label="Barangay", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  street = forms.CharField(label='Street', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  house_number = forms.CharField(label='House Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  zip_code = forms.CharField(label='Zip Code', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  mailing_address = forms.CharField(label='Mailing Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  provincial_address = forms.CharField(label='Provincial Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   picture = forms.ImageField(label='Picture', allow_empty_file=True, widget=forms.FileInput(attrs={}), required=False)
   office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
@@ -163,7 +163,7 @@ class GranteeProfileForm(forms.ModelForm):
 
   class Meta:
     model = GranteeProfile
-    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture']
+    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture', 'grantee_email']
 
 
 class GranteeListForm(forms.Form):

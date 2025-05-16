@@ -17,38 +17,43 @@
           {% endif %}
           {% endfor %}
           
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee.errors %} invalid{% endif %}">
-                {{ form.grantee.label_tag }}
-                {{ form.grantee }}
-                {% for error in form.grantee.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
+
+
+          <div class="accordion mb-4" id="filterAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="filterHeading">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                  Filter Applications
+                </button>
+              </h2>
+              <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
+                <div class="accordion-body">
+                  <form method="get" id="filter-form">
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        {{ form.grantee.label_tag }} {{ form.grantee }}
+                      </div>
+                      <div class="col-md-4">
+                        {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
+                      </div>
+                      
+                    </div>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
-
-          <div class="row">
-            <div class="col-md-6">
-              <div class="form-group{% if form.grantee_status.errors %} invalid{% endif %}">
-                {{ form.grantee_status.label_tag }}
-                {{ form.grantee_status }}
-                {% for error in form.grantee_status.errors %}
-                  <p class="help-block">{{ error }}</p>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-
-          
 
         <div class="row mb-4">
           <div class="col-12">
             <div class="card card-{{ options.theme_color }} card-outline">
               <div class="card-body table-responsive">
 
+
                 <div class="btn-group float-end" id="tbl-toolbar">
+                  
+                  <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
+                    <i class="fas fa-eraser me-1"></i> Clear Filter
                   <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-grantee' %}'">
                     <i class="material-symbols-rounded">add</i> Add New
                   </button>
@@ -74,16 +79,18 @@
   {% block extra_js %} 
   
   <script>
-    $(document).ready(function () {
-       $('.select2').select2({
-         placeholder: "Choose from the list",
-         allowClear: true,
-       });
+  $(document).ready(function () {
+     $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
      });
- </script>
+   });
+  </script>
+
 
 
  <script>
+  // Handle Grantee Name Filter Change
   $('#id_grantee').on('change', function () {
     const granteeId = $(this).val();
     const grantee_status = $('#id_grantee').val();
@@ -91,6 +98,7 @@
     $('#tbl_data').DataTable().ajax.url(url).load();
   });
 
+  // Handle Grantee Status Filter Change
   $('#id_grantee_status').on('change', function () {
     const granteeId = $(this).val();
     const grantee_status = $('#id_grantee_status').val();
@@ -111,11 +119,22 @@
         $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
         $(this).after(footer)
         $('.datatable-column-filter-row').remove();
-        $('.dataTables_length').append('<div class="float-right"><button id="clear-filter" class="btn btn-outline-primary btn-sm mr-1" type="button" name="button"><i class="nav-icon fas fa-eraser"></i> Clear Filter</button></div>')
         $("#create-data").modalForm({
           formURL: "create/"
         });
       });
+
+
+      
+
+      // Handle Clear Filter Button Click
+      $('#clear-filter').on('click', function () {
+      $('#filter-form')[0].reset(); // reset form
+      $('#filter-form select').val(null).trigger('change'); // reset select2
+      $('#tbl_data').DataTable().ajax.reload(); // reload the table
+    });
+
+
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
         $(".update-data").each(function () {

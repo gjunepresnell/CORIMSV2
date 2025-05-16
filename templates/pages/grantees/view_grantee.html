@@ -65,67 +65,138 @@
 
 
       <!-- Grantee Info as Labels -->
-      <div class="row">
+      <style>
+
+       
+
+        .profile-section label {
+          font-weight: bold;
+          display: inline-block;
+          margin-bottom: 5px;
+        }
+      
+        .profile-section p {
+          
+          border: 1px solid #ccc;
+          padding: 8px 10px;
+          border-radius: 4px;
+          background-color: #fdfdfd;
+          height: 35px !important;  
+        }
+      </style>
+      
+      <div class="row profile-section">
         <div class="col-md-6">
-          <label><strong>AFPCAA:</strong></label>
+          <label>AFPCAA:</label>
           <p>{{ granteeprofile.grantee_afpcaa }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Guardian:</strong></label>
+          <label>Guardian:</label>
           <p>{{ granteeprofile.grantee_guardian }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Date of Birth:</strong></label>
+          <label>Date of Birth:</label>
           <p>{{ granteeprofile.dob }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Place of Birth:</strong></label>
+          <label>Place of Birth:</label>
           <p>{{ granteeprofile.pob }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Civil Status:</strong></label>
+          <label>Civil Status:</label>
           <p>{{ granteeprofile.civil_status }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Gender:</strong></label>
+          <label>Gender:</label>
           <p>{{ granteeprofile.sex }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Address:</strong></label>
-          <p>{{ granteeprofile.house_number }} {{ granteeprofile.street }} {{ granteeprofile.barangay }} {{ granteeprofile.municipality }} {{ granteeprofile.province }} {{ granteeprofile.region }}</p>
+          <label>Address:</label>
+          <p>
+            {{ granteeprofile.house_number }} {{ granteeprofile.street }}
+            {{ granteeprofile.barangay }} {{ granteeprofile.municipality }}
+            {{ granteeprofile.province }} {{ granteeprofile.region }}
+          </p>
         </div>
         <div class="col-md-6">
-          <label><strong>Phone Number:</strong></label>
+          <label>Phone Number:</label>
           <p>{{ granteeprofile.phone_number }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Mobile Number:</strong></label>
+          <label>Mobile Number:</label>
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
         <div class="col-md-6">
-          <label><strong>Grantee Status:</strong></label>
-          <p>{{ granteeprofile.cp_number }}</p>
+          <label>Grantee Status:</label>
+          <p>{{ granteeprofile.grantee_status }}</p>
         </div>
-        <!-- Add more fields as needed -->
       </div>
 
+      <div class="modal-footer">
+        <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Print</a>
+      </div>
+
+      <div id="profile-divider"></div>
+      <h4>List of Applications:</h4>
+
+        <div class="card card-{{ options.theme_color }} card-outline">
+          <div class="card-body table-responsive">
+              <table id="tbl_data" class="table table-bordered table-hover table-sm">
+              </table>
+          </div>
+      </div>
+      
+        <!-- Add more fields as needed -->
+      </div>
+      
     </div>
   </div>
+ 
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  // Preview uploaded image
-  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
-    const [file] = e.target.files;
-    if (file) {
-      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
-    }
-  });
+  <script>
+    $(document).ready(function () {
+      $('#tbl_data').on('initComplete', function (event, table) {
+        $('.dataTables_filter').empty()
+        $('.datatable-column-filter-row').remove();
+        
+      });
+      
+      $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".update-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url") });
+        });
+    
+        $(".delete-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+    
+      AjaxDatatableViewUtils.initialize_table(
+          $('#tbl_data'),
+          "all/", // Match the Django URL pattern
+          {
+              processing: false,
+              autoWidth: false,
+              full_row_select: false,
+              scrollX: false
+          },
+          {}
+      );
+    
+      $.each($('[name="message[]"]'), function(){
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+    });
   </script>
-  
+
+
   <script>
     $(document).ready(function () {
       $.each($('[name="message[]"]'), function(){
@@ -204,6 +275,10 @@
     });
   
   })(jQuery);
+
+
+
+
 </script>
 
 

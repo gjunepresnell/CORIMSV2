@@ -1,4 +1,9 @@
 from django.shortcuts import render
+from django.template.loader import render_to_string
+from django.db.models import Q, Prefetch, Count
+import os, base64
+from django.conf import settings
+from django.core.files.storage import default_storage
 
 # Create your views here.
 from django.shortcuts import render, redirect
@@ -36,8 +41,15 @@ from django.views.generic.edit import (
 
 from ph_geography.models import PhilippineGeography
 from ph_geography.models import Municipality, Province, Barangay, Region
-from .models import *
+from application.models import Application
+
 from django.urls import reverse
+
+#used in xhtml2pdf
+from xhtml2pdf import pisa
+from io import BytesIO
+import openpyxl
+from openpyxl.styles import Font, Alignment
 
 
  # Office Management
@@ -168,16 +180,38 @@ def granteerecords(request, unique_id):
     }
     return render(request, template, context)
 
+class ApplicationListAjaxDatatableView(AjaxDatatableView):
+    model = Application
+    title = 'Grantees Application List'
+    initial_order = [["id", "asc"]]
+    length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+    search_values_separator = '+'
 
 
+    column_defs = [
+        {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'profile', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
+        {"name": "program", "title": "Program", "orderable": True, "searchable": True},
+        {"name": "app_school", "title": "School", "orderable": True, "searchable": True},
+        {"name": "date_applied", "title": "Date Applied", "orderable": True, "searchable": True},
+        {"name": "schoolyr_applied", "title": "School Year Applied", "orderable": True, "searchable": True},
+        {"name": "course", "title": "Course", "orderable": True, "searchable": True},
+        {"name": "schoolyr_approved", "title": "School Year Approved", "orderable": True, "searchable": True},
+        {"name": "status", "title": "Status", "orderable": True, "searchable": True},
+    ]
 
+    def get_initial_queryset(self, request=None):
+        # queryset = self.model.objects.filter(granteeprofile__unique_id=self.kwargs.get('unique_id'))
+        queryset = self.model.objects.filter(profile__unique_id=self.kwargs.get('unique_id'))
+        return queryset
 
+    
 
 class GranteeUpdateView(BSModalUpdateView):
     model = GranteeProfile
     form_class = GranteeProfileForm
     template_name = 'pages/grantees/update_grantee.html'
-    success_message = 'AFPCAA has been successfully updated.'
+    success_message = 'Grantee has been successfully updated.'
     success_url = reverse_lazy('grantee')
 
 
@@ -242,7 +276,7 @@ def load_barangays(request):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def afpcaa(request):
   form_class = AFPCAAListForm
-  template = 'layouts/table.html'
+  template = 'pages/grantees/afpcaa.html'
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
@@ -252,6 +286,8 @@ def afpcaa(request):
     
   }
   return render(request, template, context)
+
+  
 
 
 class AFPCAAAjaxDatatableView(AjaxDatatableView):
@@ -274,6 +310,17 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
     
   ]
   
+
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    afpcaa = self.request.GET.get('afpcaa', None)
+    if afpcaa:
+        queryset = queryset.filter(id=afpcaa)
+    
+    
+    return queryset
+
   def customize_row(self, row, obj):
     edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})
@@ -350,7 +397,7 @@ class AFPCAADeleteView(BSModalDeleteView):
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def guardian(request):
   form_class = GuardianListForm
-  template = 'layouts/table.html'
+  template = 'pages/grantees/guardian.html'
   context = {
     'form': form_class,
     'segment' : 'Guardian',
@@ -382,6 +429,16 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
     
   ]
   
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    guardian = self.request.GET.get('guardian', None)
+    if guardian:
+        queryset = queryset.filter(id=guardian)
+    
+    
+    return queryset
   def customize_row(self, row, obj):
     edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
@@ -457,3 +514,76 @@ class GuardianDeleteView(BSModalDeleteView):
         ctx['options'] = get_settings()
         ctx['object_name'] = self.object.guardian  # Or whatever field identifies the Guardian
         return ctx
+
+
+#================================Printout Grantee Profile=========================
+@login_required(login_url='login')
+def generate_pdf_grantee_profile(request, unique_id):
+    # Get GranteeProfile
+    try:
+        grantee = GranteeProfile.objects.get(unique_id=unique_id)
+    except GranteeProfile.DoesNotExist:
+        return HttpResponse('Grantee not found', status=404)
+
+    # Get related Application
+    application = Application.objects.filter(profile=grantee).order_by('-date_applied')
+    
+
+    # Handle profile picture
+    if grantee.picture and grantee.picture.path:
+        try:
+            with open(grantee.picture.path, "rb") as image_file:
+                picture_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+        except Exception:
+            picture_base64 = ""
+    else:
+        picture_base64 = ""
+
+    # Logos
+    image_path_ebso = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_afp.png")
+
+    try:
+        with open(image_path_ebso, "rb") as image_file:
+            image_ima_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_ima_base64 = ""
+
+    try:
+        with open(image_path_afp, "rb") as image_file:
+            image_afp_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_afp_base64 = ""
+
+    image_data = None
+    if grantee.picture:
+        try:
+            with grantee.picture.open('rb') as image_file:
+                image_data = base64.b64encode(image_file.read()).decode('utf-8')
+        except Exception as e:
+            image_data = None
+
+    # Build context
+    context = {
+        'grantee': grantee,
+        'application': application,
+        'picture_base64': picture_base64,
+        'image_ima_base64': image_ima_base64,
+        'image_afp_base64': image_afp_base64,
+        'grantee_photo_base64': image_data,
+    }
+
+    # Render template to HTML
+    html_content = render_to_string('pages/grantees/grantee_profile_report.html', context)
+
+    # Generate PDF
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'inline; filename="GranteeProfile_{grantee.fullname}.pdf"'
+
+    pisa_status = pisa.CreatePDF(html_content, dest=response)
+
+    if pisa_status.err:
+        return HttpResponse('Error generating PDF', status=500)
+
+    return response
+

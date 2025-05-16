@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Profile Form (PDF)</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 0.4in 0.2in 0.4in;
+
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+        </style>
+    </head>
+    <body>
+        <div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+        </div>
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_afp_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 15px;"><strong>ARMED FORCES OF THE PHILIPPINES</strong></div>
+                        <div style="font-size: 15px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                        <div style="font-size: 10px;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px;">Phones- (02)426-2239 Telefax- (02)912-9606; AFPTEX- (774)8724/6009/6010</div>
+                        <div style="font-size: 12px;">Email: afpebso@gmail.com</div>
+                    </td>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: left; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                </tr>
+            </table>
+        </div>
+
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                max-width: 700px;
+                margin: auto;
+            }
+
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
+
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
+
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
+
+            .form-table td {
+                vertical-align: top;
+            }
+
+            .form-label {
+                font-weight: bold;
+            }
+
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
+        </style>
+
+        <div class="application-form">
+            <div class="form-section-title">Grantee Profile Information</div>
+
+            <div class="form-photo">
+                {% if grantee_photo_base64 %}
+                    <img src="data:image/jpeg;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo">
+                {% else %}
+                    <span>No Photo</span>
+                {% endif %}
+            </div>
+
+            <table class="form-table">
+                <tr>
+                    <td><span class="form-label">Rank:</span> <span class="form-data">{{ grantee.rank }}</span></td>
+                    <td><span class="form-label">Last Name:</span> <span class="form-data">{{ grantee.lastname }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">First Name:</span> <span class="form-data">{{ grantee.firstname }}</span></td>
+                    <td><span class="form-label">Middle Name:</span> <span class="form-data">{{ grantee.middle_name }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">Suffix:</span> <span class="form-data">{{ grantee.suffix }}</span></td>
+                    <td><span class="form-label">Branch of Service:</span> <span class="form-data">{{ grantee.bos }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">Birth Date:</span> <span class="form-data">{{ grantee.dob }}</span></td>
+                    <td><span class="form-label">Sex:</span> <span class="form-data">{{ grantee.sex }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">AFPCAA:</span> <span class="form-data">{{ grantee.grantee_afpcaa }}</span></td>
+                    <td><span class="form-label">Guardian:</span> <span class="form-data">{{ grantee.grantee_guardian }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">Region:</span> <span class="form-data">{{ grantee.region.name }}</span></td>
+                    <td><span class="form-label">Province:</span> <span class="form-data">{{ grantee.province.name }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">Municipality:</span> <span class="form-data">{{ grantee.municipality.name }}</span></td>
+                    <td><span class="form-label">Barangay:</span> <span class="form-data">{{ grantee.barangay.name }}</span></td>
+                </tr>
+                <tr>
+                    <td><span class="form-label">Phone Number:</span> <span class="form-data">{{ grantee.phone_number }}</span></td>
+                    <td><span class="form-label">Mobile Number:</span> <span class="form-data">{{ grantee.cp_number }}</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin: 40px auto 0; width: 100%;">
+            <div class="form-section-title">List of Applications</div>
+
+            {% if application %}
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;" border="1" cellspacing="0" cellpadding="4">
+                    <thead>
+                        <tr style="background-color: #f0f0f0;">
+                            <th style="text-align: center;">Date Applied</th>
+                            <th style="text-align: center;">Program</th>
+                            <th style="text-align: center;">School</th>
+                            <th style="text-align: center;">Course</th>
+                            <th style="text-align: center;">School Year</th>
+                            <th style="text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in application %}
+                        <tr>
+                            <td style="text-align: center;">{{ app.date_applied|date:"M d, Y" }}</td>
+                            <td style="text-align: center;">{{ app.program }}</td>
+                            <td style="text-align: center;">{{ app.app_school }}</td>
+                            <td style="text-align: center;">{{ app.course }}</td>
+                            <td style="text-align: center;">{{ app.schoolyr_applied }}</td>
+                            <td style="text-align: center;">{{ app.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="text-align: center; font-size: 12px;">No applications found for this grantee.</p>
+            {% endif %}
+        </div>
+
+        <div id="footer_page_number" style="text-align: right; font-style: italic; font-size: 10px;">
+            Page <pdf:pagenumber> of <pdf:pagecount>
+        </div>
+
+        <div id="footer_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Core Values: Honor, Service, Patriotism
+        </div>
+        
+    </body>
+</html>
