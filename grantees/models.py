@@ -23,7 +23,7 @@ class GranteeProfile(CommonInfo):
   ext_name = models.CharField('Extension Name', max_length=100, default=None, null=True, blank=True, )
   picture = models.ImageField('Picture', default='default-profile-user.png', upload_to='grantee_pics', null=True, blank=True, )
   afpcaa_relationship = models.CharField(verbose_name='Relationship', max_length=20, default=None, null=True, blank=True, )  
-  complete_address = models.CharField(verbose_name='Complete Address', max_length=1000, default=None, null=True, blank=True, )
+  #complete_address = models.CharField(verbose_name='Complete Address', max_length=1000, default=None, null=True, blank=True, )
   cp_number = models.CharField(verbose_name='Cellphone Number', max_length=20, default=None, null=True, blank=True, )
   dob = models.DateField(verbose_name='Date of Birth', default=None, null=True, blank=True, )
   pob = models.CharField(verbose_name='Place of Birth', max_length=255, default=None, null=True, blank=True, )
@@ -51,21 +51,10 @@ class GranteeProfile(CommonInfo):
   provincial_address = models.CharField(verbose_name='Provincial Address', max_length=100, default=None, null=True, blank=True, )
   phone_number = models.CharField(verbose_name='Phone Number', max_length=20, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='granteeprofile_updatedby', )
-  STATUS = (
-    ('APPLICANT', 'APPLICANT'),
-    ('NEW GRANTEE', 'NEW GRANTEE'),
-    ('CONTINUING GRANTEE', 'CONTINUING GRANTEE'),
-    ('TRANSFEREE', 'TRANSFEREE'),
-    ('REINSTATED', 'REINSTATED'),
-    ('GRADUATE', 'GRADUATE'),
-    ('INACTIVE GRANTEE', 'INACTIVE GRANTEE'),
-    ('TERMINATED OR DISCONTINUANCE', 'TERMINATED OR DISCONTINUANCE'),
-  )
-  grantee_status = models.CharField('Grantee Status', max_length=100, null=True, blank=False, choices=STATUS )
-  
+  grantee_status = models.ForeignKey(GranteeStatus, verbose_name='Grantee Status', default=None, null=True, blank=True, related_name='profile_grantee_status', on_delete=models.RESTRICT, )
 
   def __str__(self):
-    str = ""  # Renamed variable to avoid conflicts with the built-in `str`
+    full_name = ""  # Renamed variable to avoid conflicts with the built-in `str`
     
     if self.rank:
         full_name += self.rank.rank + " "
@@ -83,7 +72,12 @@ class GranteeProfile(CommonInfo):
     if self.rank and self.rank.type == "Officer":
         full_name = full_name.upper()
     
-    return str.strip()  # Removed unnecessary f-string
+    return full_name.strip()  # Removed unnecessary f-string
+  
+
+  @property
+  def fullname(self):
+      return str(self)
   
   def user_level(self):
     if self.user.is_superuser:
@@ -146,6 +140,7 @@ class AFPCAA(CommonInfo):
     ('Female', 'Female'),
   )
   afpcaa_sex = models.CharField(verbose_name='Sex', max_length=20, choices=SEX_CHOICES, default=None, null=True, blank=True, )
+  is_solo = models.BooleanField(verbose_name='Is Solo Parent', null=False, blank=False, default=False, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='afpcaa_updatedby', )
   
   def __str__(self):

@@ -37,11 +37,11 @@ class CreateAFPCAAForm(forms.ModelForm):
     ('Female', 'Female'),
   )
   afpcaa_sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius', 'style': 'width:100%;', }), required=True, choices=SEX_CHOICES)
-
+  is_solo = forms.BooleanField(label="Is Solo Parent?", widget=forms.CheckboxInput(attrs={'class':'custom-control-input'}), required=False)
 
   class Meta:
     model = AFPCAA
-    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex' ]
+    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex', 'is_solo']
 
   def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)  # Remove 'request' from kwargs
@@ -86,7 +86,7 @@ class GranteeProfileForm(forms.ModelForm):
   grantee_afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_relationship = forms.CharField(label='AFPCAA Relationship', max_length=50, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  complete_address = forms.CharField(label='Complete Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  #complete_address = forms.CharField(label='Complete Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -105,18 +105,7 @@ class GranteeProfileForm(forms.ModelForm):
   )
   sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True, choices=SEX_CHOICES)
   
-  GRANTEE_STATUS = (
-    ('APPLICANT', 'APPLICANT'),
-    ('NEW GRANTEE', 'NEW GRANTEE'),
-    ('CONTINUING GRANTEE', 'CONTINUING GRANTEE'),
-    ('TRANSFEREE', 'TRANSFEREE'),
-    ('REINSTATED', 'REINSTATED'),
-    ('GRADUATE', 'GRADUATE'),
-    ('INACTIVE GRANTEE', 'INACTIVE GRANTEE'),
-    ('TERMINATED OR DISCONTINUANCE', 'TERMINATED OR DISCONTINUANCE'),
-  )
-  grantee_status = forms.ChoiceField(label='Grantee Status', widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True, choices=GRANTEE_STATUS)
- 
+  grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
   region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
   province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
@@ -129,7 +118,7 @@ class GranteeProfileForm(forms.ModelForm):
   provincial_address = forms.CharField(label='Provincial Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   picture = forms.ImageField(label='Picture', allow_empty_file=True, widget=forms.FileInput(attrs={}), required=False)
-  
+  office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
 
   def __init__(self, *args, **kwargs):
@@ -174,15 +163,15 @@ class GranteeProfileForm(forms.ModelForm):
 
   class Meta:
     model = GranteeProfile
-    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'complete_address', 'cp_number', 'dob', 'pob', 'religion', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'street', 'house_number', 'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office', 'grantee_status', 'picture']
+    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture']
 
 
 class GranteeListForm(forms.Form):
+  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee Name Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=True)
+  grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
+
+
   
-  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects, label='Grantee', widget=forms.Select(attrs={'class':'form-control form-control-xs select2', 'style': 'width:100%;', }), required=False)
-  #afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects, label='Grantee', widget=forms.Select(attrs={'class':'form-control form-control-xs select2', 'style': 'width:100%;', }), required=False)
-
-
 class AFPCAAListForm(forms.Form):
   
   afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects, label='AFPCAA', widget=forms.Select(attrs={'class':'form-control form-control-xs select2', 'style': 'width:100%;', }), required=False)

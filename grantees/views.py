@@ -2,7 +2,7 @@ from django.shortcuts import render
 
 # Create your views here.
 from django.shortcuts import render, redirect
-from .models import GranteeProfile, Classification, AFPCAA, Guardian, Dependent
+from .models import *
 from .forms import *
 from django import forms
 
@@ -29,6 +29,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
 from datetime import datetime
 from django.views.generic import ListView
+from django.db.models import Q
 from django.views.generic.edit import (
   CreateView, UpdateView
 )
@@ -43,10 +44,10 @@ from django.urls import reverse
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def grantee(request):
-  form_class = GranteeProfile
+  form = GranteeListForm()
   template = 'pages/grantees/grantee.html'
   context = {
-    'form': form_class,
+    'form': form,
     'segment' : 'Grantee',
     'title' : 'Grantee',
     'uri' : 'grantee',
@@ -66,22 +67,36 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
 
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
-    {'name': 'grantee_guardian', 'visible': True, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'dob', 'visible': True, 'width': '250px' },
-    {'name': 'complete_address', 'visible': True, 'width': '250px' },
+    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
   ]
   
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    grantee = self.request.GET.get('grantee', None)
+    if grantee:
+        queryset = queryset.filter(id=grantee)
+    
+    
+    status = self.request.GET.get('grantee_status', None)
+    if status:
+        queryset = queryset.filter(grantee_status=status)
+
+
+    return queryset
+
   
   def customize_row(self, row, obj):
-    
-    row['fullname'] = f"{obj.rank} {obj.firstname} {obj.middle_name} {obj.lastname} {obj.ext_name} {obj.bos}"
+    row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
+    row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
         afpcaa = obj.grantee_afpcaa
@@ -91,11 +106,14 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
 
     edit_url = reverse('update-grantee', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
+    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
 
     row['tools'] = (
         f'<div class="btn-group">'
         f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
         f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{view_url}\'">'
+        f'<i class="far fa-eye"></i> View</button>'
         f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
         f'<i class="fas fa-trash"></i> Delete</button>'
         f'</div>'
@@ -136,6 +154,23 @@ class GranteeCreateView(BSModalCreateView):
       
     def get_success_url(self):
       return reverse_lazy('grantee')  # Redirect after saving
+
+
+
+def granteerecords(request, unique_id):
+    template = 'pages/grantees/view_grantee.html'
+    granteeprofile = GranteeProfile.objects.get(unique_id=unique_id)
+    context = {
+        'title': 'Grantee Records',
+        'uri': 'view_activity',
+        'options': get_settings(),
+        'granteeprofile': granteeprofile,  # ✅ Correct key for use in the template
+    }
+    return render(request, template, context)
+
+
+
+
 
 
 class GranteeUpdateView(BSModalUpdateView):

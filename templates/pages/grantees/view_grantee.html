@@ -1,0 +1,210 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h3 class="m-0">Grantee Profile <small>Administration</small></h3>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+
+  {% if formset_errors %}
+    <div class="alert alert-danger">
+      <p><strong>There are errors in the formsets:</strong></p>
+      <ul>
+        {% for formset_name, errors in formset_errors.items %}
+          <li>
+            <strong>{{ formset_name }}</strong>
+            <ul>
+              {% for form_errors in errors %}
+                {% for field, field_errors in form_errors.items %}
+                  <li>{{ field|capfirst }}: {{ field_errors|join:", " }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <!-- ==============Main Card================= -->
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">      
+
+      <!-- ==============Grantee Profile================= -->
+      <div id="profile-title">Grantee Profile</div>
+      <div id="profile-divider"></div>
+
+      <div id="profile-box">
+        <div id="profile-container" style="display: flex; align-items: left; justify-content: flex-start; gap: 20px;">
+          <!-- Profile Image -->
+          <div id="profile-image-wrapper">
+            <img id="avatar-preview" 
+                 src="{{ granteeprofile.picture.url }}" 
+                 alt="Grantee profile picture"
+                 style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;">
+          </div>
+      
+          <!-- Full Name -->
+          <div style="text-align: left;">
+            <p style="font-size: 1.5rem; margin: 0;">{{ granteeprofile.fullname }} </p>
+          </div>
+        </div>
+      </div>
+      
+      <div id="profile-section-divider"></div>
+
+
+      <!-- Grantee Info as Labels -->
+      <div class="row">
+        <div class="col-md-6">
+          <label><strong>AFPCAA:</strong></label>
+          <p>{{ granteeprofile.grantee_afpcaa }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Guardian:</strong></label>
+          <p>{{ granteeprofile.grantee_guardian }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Date of Birth:</strong></label>
+          <p>{{ granteeprofile.dob }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Place of Birth:</strong></label>
+          <p>{{ granteeprofile.pob }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Civil Status:</strong></label>
+          <p>{{ granteeprofile.civil_status }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Gender:</strong></label>
+          <p>{{ granteeprofile.sex }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Address:</strong></label>
+          <p>{{ granteeprofile.house_number }} {{ granteeprofile.street }} {{ granteeprofile.barangay }} {{ granteeprofile.municipality }} {{ granteeprofile.province }} {{ granteeprofile.region }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Phone Number:</strong></label>
+          <p>{{ granteeprofile.phone_number }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Mobile Number:</strong></label>
+          <p>{{ granteeprofile.cp_number }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Grantee Status:</strong></label>
+          <p>{{ granteeprofile.cp_number }}</p>
+        </div>
+        <!-- Add more fields as needed -->
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Preview uploaded image
+  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
+    const [file] = e.target.files;
+    if (file) {
+      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+  });
+  </script>
+  
+  <script>
+    $(document).ready(function () {
+      $.each($('[name="message[]"]'), function(){
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+    });
+  
+  </script>
+  
+  <script>
+  // profile.js
+  (function($) {
+    "use strict";
+  
+    /* Image Preview Handler */
+    function handleImageSelect(input) {
+      const originalSrc = $('#avatar-preview').attr('src');
+      
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          input.value = '';
+          return;
+        }
+  
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          $('#avatar-preview').attr('src', e.target.result);
+          $('#delete-image-btn').show();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  
+    /* Document Ready Handler */
+    $(function() {
+      // Image handling initialization
+      const $avatarPreview = $('#avatar-preview');
+      const originalImage = $avatarPreview.attr('src');
+      
+      // File input change handler
+      $('#file-input').on('change', function() {
+        handleImageSelect(this);
+      });
+  
+      // Delete image handler
+      $('#delete-image-btn').on('click', function(e) {
+        e.preventDefault();
+        $avatarPreview.attr('src', originalImage);
+        $('#file-input').val('');
+        $(this).hide();
+      });
+  
+      // Toast notifications initialization
+      $('[name="message[]"]').each(function() {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+  
+      // Modal form initialization
+      $('.update-data').each(function() {
+        $(this).modalForm({
+          formURL: $(this).data('form-url')
+        });
+      });
+    });
+  
+  })(jQuery);
+</script>
+
+
+{% endblock %}
