@@ -3,6 +3,35 @@
 
 {% block content %}
 <link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+
+<style>
+  /* Make select2 match Bootstrap input width */
+  .select2-container--default .select2-selection--single {
+      height: 30px; /* match Bootstrap input height */
+      border: 1px solid #ced4da;
+      border-radius: 0.375rem;
+      padding: 0 0.75rem; /* remove vertical padding */
+      display: flex;
+      align-items: center; /* vertically center content */
+      
+  }
+
+  .select2-container {
+      width: 100% !important;
+  }
+
+  /* Add border to date inputs */
+  input[type="date"] {
+      border: 1px solid #ced4da;
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      height: 30px;
+      width: 100%;
+  }
+</style>
+
+<div class="container-fluid py-2">
+
     <div class="container-fluid py-2">
       <div class="row">
         <div class="ms-3">
@@ -45,26 +74,44 @@
                       <div class="col-md-4">
                         {{ form.educ_level.label_tag }} {{ form.educ_level }}
                       </div>
+          
+                      <!-- Date Applied Range -->
                       <div class="col-md-4">
-                        {{ form.date_applied.label_tag }} {{ form.date_applied }}
+                        <label for="id_date_applied_from">Date Applied:</label>
+                        <div class="d-flex gap-2">
+                          {{ form.date_applied_from }}
+                          <span class="mt-1">—</span>
+                          {{ form.date_applied_to }}
+                        </div>
                       </div>
+          
+                      <!-- Date Approved Range -->
                       <div class="col-md-4">
-                        {{ form.date_approved.label_tag }} {{ form.date_approved }}
+                        <label for="id_date_approved_from">Date Approved:</label>
+                        <div class="d-flex gap-2">
+                          {{ form.date_approved_from }}
+                          <span class="mt-1">—</span>
+                          {{ form.date_approved_to }}
+                        </div>
                       </div>
-                      <div class="col-md-4 d-flex align-items-end">
-                        <!-- <button class="btn btn-outline-primary btn-sm" type="submit">
-                          <i class="fas fa-filter me-1"></i> Apply Filter
-                        </button> -->
-                        <button id="clear-filter" class="btn btn-outline-primary btn-sm ms-2" type="button">
-                          <i class="fas fa-times me-1"></i> Clear Filter
-                        </button>
-                      </div>
+          
+                        <div class="col-12 d-flex justify-content-end" style="margin-top: 1rem;">
+                          <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
+                            <i class="fas fa-times me-1"></i> Clear Filter
+                          </button>
+                        </div>
+
+
+
+
                     </div>
                   </form>
                 </div>
               </div>
             </div>
           </div>
+          
+        
           
          <!-- ----------------------FILTER FORM  -->
 
@@ -209,13 +256,15 @@
         const params = new URLSearchParams();
 
         const filters = [
-          ['profile', '#id_profile'],
+          ['profile', '#id_grantee'],
           ['status', '#id_status'],
           ['program', '#id_program'],
           ['app_school', '#id_app_school'],
           ['educ_level', '#id_educ_level'],
-          ['date_applied', '#id_date_applied'], 
-          ['date_approved', '#id_date_approved'],
+          ['date_applied_from', '#id_date_applied_from'],
+          ['date_applied_to', '#id_date_applied_to'],
+          ['date_approved_from', '#id_date_approved_from'],
+          ['date_approved_to', '#id_date_approved_to'],
         ];
 
         filters.forEach(([key, selector]) => {
