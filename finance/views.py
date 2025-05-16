@@ -333,3 +333,273 @@ class BatchFileDeleteView(BSModalDeleteView):
     ctx['options'] = get_settings()
     ctx['object_name'] = self.object.batch_file
     return ctx
+  
+
+
+
+
+
+
+
+
+
+
+#Mode of Payment
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def mode_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Mode',
+    'uri' : 'mode',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class ModeAjaxDatatableView(AjaxDatatableView):
+  model = Mode
+  title = 'Mode'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'mode', 'visible': True, },
+    {'name': 'is_active', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class ModeCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = ModeModelForm
+  success_message = 'Mode was successfully created.'
+  success_url = reverse_lazy('mode')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(ModeCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Mode'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class ModeUpdateView(BSModalUpdateView):
+  model = Mode
+  template_name = 'layouts/form-data.html'
+  form_class = ModeModelForm
+  success_message = 'Mode was successfully updated.'
+  success_url = reverse_lazy('mode')
+
+  def form_valid(self, form):
+    # Set the updated_by field to the current user
+    form.instance.updated_by = self.request.user
+    return super().form_valid(form)
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(ModeUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Mode'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class ModeDeleteView(BSModalDeleteView):
+  model = Mode
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Mode was successfully deleted.'
+  success_url = reverse_lazy('mode')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(ModeDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Mode'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.mode 
+    return ctx
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # Payment StatusModule
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def payment_status_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Payment Status',
+    'uri' : 'payment-status',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class PaymentStatusAjaxDatatableView(AjaxDatatableView):
+  model = PaymentStatus
+  title = 'Payment Status'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'status', 'visible': True, },
+    {'name': 'is_active', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class PaymentStatusCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = PaymentStatusModelForm
+  success_message = 'Payment Status was successfully created.'
+  success_url = reverse_lazy('payment-status')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PaymentStatusCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Payment Status'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class PaymentStatusUpdateView(BSModalUpdateView):
+  model = PaymentStatus
+  template_name = 'layouts/form-data.html'
+  form_class = PaymentStatusModelForm
+  success_message = 'Payment Status was successfully updated.'
+  success_url = reverse_lazy('payment-status')
+
+  def form_valid(self, form):
+    # Set the updated_by field to the current user
+    form.instance.updated_by = self.request.user
+    return super().form_valid(form)
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PaymentStatusUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Payment Status'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class PaymentStatusDeleteView(BSModalDeleteView):
+  model = PaymentStatus
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Payment Status was successfully deleted.'
+  success_url = reverse_lazy('payment-status')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(PaymentStatusDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Payment Status'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.status
+    return ctx
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#EBSO Account
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def EBSOAcct_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'EBSOAcct',
+    'uri' : 'EBSOAcct',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class EBSOAcctAjaxDatatableView(AjaxDatatableView):
+  model = EBSOAcct
+  title = 'EBSOAcct'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'account', 'visible': True, },
+    {'name': 'is_active', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class EBSOAcctCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = EBSOAcctModelForm
+  success_message = 'EBSOAcct was successfully created.'
+  success_url = reverse_lazy('EBSOAcct')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EBSOAcctCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'EBSOAcct'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class EBSOAcctUpdateView(BSModalUpdateView):
+  model = EBSOAcct
+  template_name = 'layouts/form-data.html'
+  form_class = EBSOAcctModelForm
+  success_message = 'EBSOAcct was successfully updated.'
+  success_url = reverse_lazy('EBSOAcct')
+
+  def form_valid(self, form):
+    # Set the updated_by field to the current user
+    form.instance.updated_by = self.request.user
+    return super().form_valid(form)
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EBSOAcctUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'EBSOAcct'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class EBSOAcctDeleteView(BSModalDeleteView):
+  model = EBSOAcct
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'EBSOAcct was successfully deleted.'
+  success_url = reverse_lazy('EBSOAcct')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EBSOAcctDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'EBSOAcct'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.account 
+    return ctx

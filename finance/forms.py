@@ -40,3 +40,29 @@ class BatchFileModelForm(BSModalModelForm):
     model = BatchFile
     fields = ['batch_file' , 'is_active']
 
+
+class ModeModelForm(BSModalModelForm):
+  mode = forms.CharField(label='Mode of Payment', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  is_active = forms.BooleanField(required=False, initial=True, label='Active Status')
+  
+  class Meta:
+    model = Mode
+    fields = ['mode' , 'is_active']
+
+
+class PaymentStatusModelForm(BSModalModelForm):
+  status = forms.CharField(label='Payment Status', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  is_active = forms.BooleanField(required=False, initial=True, label='Active Status')
+  
+  class Meta:
+    model = PaymentStatus
+    fields = ['status' , 'is_active']
+
+
+class EBSOAcctModelForm(BSModalModelForm):
+  account = forms.CharField(label='EBSO Account', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  is_active = forms.BooleanField(required=False, initial=True, label='Active Status')
+  
+  class Meta:
+    model = EBSOAcct
+    fields = ['account' , 'is_active']
