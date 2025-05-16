@@ -61,6 +61,10 @@ INSTALLED_APPS = [
     'active_link',
     "bootstrap_modal_forms",
     "finance",
+    "grantees",
+    "ph_geography"
+    
+
 ]
 
 
