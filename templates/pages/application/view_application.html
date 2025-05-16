@@ -1,0 +1,108 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h3 class="m-0">Application <small>Details</small></h3>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+
+  <!-- Main Card -->
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">
+      
+      <!-- Application Info -->
+      <div id="profile-title">Application Information</div>
+      <div id="profile-divider"></div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <label><strong>Applicant Name:</strong></label>
+          <p>{{ application.profile.fullname }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Program:</strong></label>
+          <p>{{ application.program }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Status:</strong></label>
+          <p>{{ application.status }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Date Applied:</strong></label>
+          <p>{{ application.date_applied }}</p>
+        </div>
+
+      </div>
+
+      <div id="profile-section-divider"></div>
+
+      <!-- School Info -->
+      <div id="profile-title">School Information</div>
+      <div id="profile-divider"></div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <label><strong>School:</strong></label>
+          <p>{{ application.app_school }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Course:</strong></label>
+          <p>{{ application.course}}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>Education Level:</strong></label>
+          <p>{{ application.educ_level }}</p>
+        </div>
+        <div class="col-md-6">
+          <label><strong>General Weighted Average:</strong></label>
+          <p>{{ application.gwa }}</p>
+        </div>
+       
+      </div>
+
+
+      <div id="profile-section-divider"></div>
+      
+
+      <!-- Attachments -->
+      <div id="profile-title">Attachments</div>
+      <div id="profile-divider"></div>
+      <ul class="list-group">
+        {% for attachment in attachments %}
+            <li class="list-group-item">
+            <a href="{{ attachment.attachment.url }}" target="_blank" style="color: blue; text-decoration: underline;">
+                {{ attachment.filename }}
+            </a>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">No attachments uploaded.</li>
+        {% endfor %}
+    </ul>
+
+
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  $(document).ready(function () {
+    $(".update-data").each(function () {
+      $(this).modalForm({ formURL: $(this).data("form-url") });
+    });
+  });
+</script>
+{% endblock %}

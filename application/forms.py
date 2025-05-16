@@ -61,23 +61,42 @@ class ApplicationFilterForm(forms.Form):
         required=False
     )
 
-    date_applied = forms.DateField(
-        label="Date Applied",
+    date_applied_from = forms.DateField(
+        label="Date Applied (From)",
         widget=forms.DateInput(attrs={
             'class': 'form-control form-control-sm',
             'type': 'date',
-            'id': 'id_date_applied'
+            'id': 'id_date_applied_from'
         }),
         required=False
     )
 
-
-    date_approved = forms.DateField(
-        label="Date Approved",
+    date_applied_to = forms.DateField(
+        label="To",
         widget=forms.DateInput(attrs={
             'class': 'form-control form-control-sm',
             'type': 'date',
-            'id': 'id_date_approved'
+            'id': 'id_date_applied_to'
+        }),
+        required=False
+    )
+
+    date_approved_from = forms.DateField(
+        label="Date Approved (From)",
+        widget=forms.DateInput(attrs={
+            'class': 'form-control form-control-sm',
+            'type': 'date',
+            'id': 'id_date_approved_from'
+        }),
+        required=False
+    )
+
+    date_approved_to = forms.DateField(
+        label="To",
+        widget=forms.DateInput(attrs={
+            'class': 'form-control form-control-sm',
+            'type': 'date',
+            'id': 'id_date_approved_to'
         }),
         required=False
     )

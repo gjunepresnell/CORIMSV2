@@ -42,18 +42,38 @@ from django.urls import reverse
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def application(request):
-  form = ApplicationForm()
-  template = 'pages/application/application_list.html'
-  context = {
-    'form': form,
-    'segment' : 'Application',
-    'title' : 'Application',
-    'uri' : 'application',
-    'options': get_settings(),
-    
-  }
-  return render(request, template, context)
+    form = ApplicationFilterForm(request.GET or None)  # For filtering
+    application_form = ApplicationForm(request.POST or None)  # For creating a new application
 
+    if application_form.is_valid():
+        # Handle form submission for creating a new application
+        application_form.save()
+        messages.success(request, "Application created successfully.")
+
+    template = 'pages/application/application_list.html'
+    context = {
+        'form': form,  
+        'application_form': application_form, 
+        'segment': 'Application',
+        'title': 'Application',
+        'uri': 'application',
+        'options': get_settings(),
+    }
+    return render(request, template, context)
+
+def viewApplicationRecord(request, unique_id):
+    template = 'pages/application/view_application.html'
+    application =  Application.objects.get(unique_id=unique_id)
+    attachments = application.attachment_engagement.all()
+
+    context = {
+        'title': 'Application Record',
+        'uri': 'view_application',
+        'options': get_settings(),
+        'application': application,
+        'attachments': attachments,
+    }
+    return render(request, template, context)
 
 class ApplicationAjaxDatatableView(AjaxDatatableView):
     model = Application
@@ -76,34 +96,57 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
     {"name": "tools", "title": "Actions", "orderable": False, "searchable": False,},
     ]
 
-    def filter_queryset(self,params, qs):
+    def filter_queryset(self, params, qs):
+
+        
+
         qs = super().filter_queryset(params, qs)
+
         profile = self.request.GET.get('profile')
         program = self.request.GET.get('program')
         app_school = self.request.GET.get('app_school')
-        date_applied = self.request.GET.get('date_applied')
-        date_approved = self.request.GET.get('date_approved')
         educ_level = self.request.GET.get('educ_level')
         status = self.request.GET.get('status')
 
+        
+        date_applied_from = self.request.GET.get('date_applied_from')
+        date_applied_to = self.request.GET.get('date_applied_to')
+        date_approved_from = self.request.GET.get('date_approved_from')
+        date_approved_to = self.request.GET.get('date_approved_to')
+
+        # Apply filters
         if profile:
             qs = qs.filter(profile__id=profile)
         if program:
             qs = qs.filter(program__id=program)
         if app_school:
             qs = qs.filter(app_school__id=app_school)
-        if date_applied:
-            parsed_date = parse_date(date_applied)
-            if parsed_date:
-                qs = qs.filter(date_applied=parsed_date)
-        if date_approved:
-            parsed_date = parse_date(date_approved)
-            if parsed_date:
-                 qs = qs.filter(date_approved=parsed_date)
         if educ_level:
             qs = qs.filter(educ_level__id=educ_level)
         if status:
             qs = qs.filter(status__id=status)
+
+       
+        if date_applied_from:
+            date_applied_from_parsed = parse_date(date_applied_from)
+            if date_applied_from_parsed:
+                qs = qs.filter(date_applied__gte=date_applied_from_parsed)
+
+        if date_applied_to:
+            date_applied_to_parsed = parse_date(date_applied_to)
+            if date_applied_to_parsed:
+                qs = qs.filter(date_applied__lte=date_applied_to_parsed)
+
+        
+        if date_approved_from:
+            date_approved_from_parsed = parse_date(date_approved_from)
+            if date_approved_from_parsed:
+                qs = qs.filter(date_approved__gte=date_approved_from_parsed)
+
+        if date_approved_to:
+            date_approved_to_parsed = parse_date(date_approved_to)
+            if date_approved_to_parsed:
+                qs = qs.filter(date_approved__lte=date_approved_to_parsed)
 
         return qs
 
@@ -111,7 +154,8 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
     def customize_row(self, row, obj):
         edit_url = reverse('update-application', kwargs={'unique_id': obj.unique_id})
         delete_url = reverse('delete-application', kwargs={'unique_id': obj.unique_id})
-        view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
+        view_url = reverse('view-application', kwargs={'unique_id': obj.unique_id})
+
 
         row['tools'] = (
             f'<div class="btn-group">'
