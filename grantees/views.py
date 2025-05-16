@@ -526,7 +526,8 @@ def generate_pdf_grantee_profile(request, unique_id):
         return HttpResponse('Grantee not found', status=404)
 
     # Get related Application
-    application = Application.objects.filter(profile=grantee).first()
+    application = Application.objects.filter(profile=grantee).order_by('-date_applied')
+    
 
     # Handle profile picture
     if grantee.picture and grantee.picture.path:
