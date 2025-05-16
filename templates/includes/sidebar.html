@@ -120,21 +120,21 @@
             </li>
             <li class="nav-item">
               <a class="nav-link text-dark ms-3 {% active_link 'mop' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
+                href="{% url 'mode' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">account_balance_wallet</i></span>
                 <span class="sidenav-normal ms-1">Modes of Payment</span>
               </a>
             </li>
             <li class="nav-item">
               <a class="nav-link text-dark ms-3 {% active_link 'pstatus' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
+                href="{% url 'payment-status' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">credit_score</i></span>
                 <span class="sidenav-normal ms-1">Payment Status</span>
               </a>
             </li>
             <li class="nav-item">
               <a class="nav-link text-dark ms-3 {% active_link 'ebso_accounts' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#">
+                href="{% url 'EBSOAcct' %}">
                 <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">contacts</i></span>
                 <span class="sidenav-normal ms-1">EBSO Accounts</span>
               </a>

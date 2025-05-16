@@ -25,4 +25,23 @@ urlpatterns = [
     path('batch-file/create/', views.BatchFileCreateView.as_view(), name="create-batch-file"),
     path('batch-file/update/<int:pk>/', views.BatchFileUpdateView.as_view(), name="update-batch-file"),
     path('batch-file/delete/<int:pk>/', views.BatchFileDeleteView.as_view(), name="delete-batch-file"),
+
+    path('mode/', views.mode_view, name="mode"),
+    path('mode/all/', views.ModeAjaxDatatableView.as_view(), name="view-mode"),  
+    path('mode/create/', views.ModeCreateView.as_view(), name="create-mode"),
+    path('mode/update/<int:pk>/', views.ModeUpdateView.as_view(), name="update-mode"),
+    path('mode/delete/<int:pk>/', views.ModeDeleteView.as_view(), name="delete-mode"),
+
+    path('payment-status/', views.payment_status_view, name="payment-status"),
+    path('payment-status/all/', views.PaymentStatusAjaxDatatableView.as_view(), name="view-payment-status"),  
+    path('payment-status/create/', views.PaymentStatusCreateView.as_view(), name="create-payment-status"),
+    path('payment-status/update/<int:pk>/', views.PaymentStatusUpdateView.as_view(), name="update-payment-status"),
+    path('payment-status/delete/<int:pk>/', views.PaymentStatusDeleteView.as_view(), name="delete-payment-status"),
+
+
+    path('EBSOAcct/', views.EBSOAcct_view, name="EBSOAcct"),
+    path('EBSOAcct/all/', views.EBSOAcctAjaxDatatableView.as_view(), name="view-EBSOAcct"),  
+    path('EBSOAcct/create/', views.EBSOAcctCreateView.as_view(), name="create-EBSOAcct"),
+    path('EBSOAcct/update/<int:pk>/', views.EBSOAcctUpdateView.as_view(), name="update-EBSOAcct"),
+    path('EBSOAcct/delete/<int:pk>/', views.EBSOAcctDeleteView.as_view(), name="delete-EBSOAcct"),
 ]

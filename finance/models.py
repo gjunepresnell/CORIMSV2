@@ -71,3 +71,52 @@ class BatchFile(CommonInfo):
     verbose_name = "Batch File"
     verbose_name_plural = "Batch Files"
     ordering = ('created_at', )
+
+
+    #mode of payment
+class Mode(CommonInfo):
+
+  mode = models.CharField(verbose_name='Mode of Payment', max_length=255, null=False, blank=False, )
+  is_active = models.BooleanField(verbose_name='Is Active', default=True)
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_mode_of_payment', )
+  
+  def __str__(self):
+    return self.mode
+  
+  class Meta:
+    verbose_name = "Mode of Payment"
+    verbose_name_plural = "Mode of Payments"
+    ordering = ('created_at', )
+
+
+    #Payment Status
+class PaymentStatus(CommonInfo):
+
+  status = models.CharField(verbose_name='Payment Status', max_length=255, null=False, blank=False, )
+  is_active = models.BooleanField(verbose_name='Is Active', default=True)
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_payment_status', )
+  
+  def __str__(self):
+    return self.mode
+  
+  class Meta:
+    verbose_name = "Payment Status"
+    verbose_name_plural = "Payments Status"
+    ordering = ('created_at', )
+
+
+
+    #EBSOAcct
+class EBSOAcct(CommonInfo):
+
+  account = models.CharField(verbose_name='EBSO Account', max_length=255, null=False, blank=False, )
+  is_active = models.BooleanField(verbose_name='Is Active', default=True)
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_EBSOAcct', )
+  
+  def __str__(self):
+    return self.mode
+  
+  class Meta:
+    verbose_name = "EBSO Account"
+    verbose_name_plural = "EBSO Accounts"
+    ordering = ('created_at', )
