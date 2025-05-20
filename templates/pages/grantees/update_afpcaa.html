@@ -1,0 +1,384 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<div class="content-header">
+  <div class="row">
+    <div class="col-sm-6">
+      <h3 class="m-0"> Update Grantee <small>Administration</small></h3>
+    </div>
+    
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
+
+  {% if formset_errors %}
+  <div class="alert alert-danger">
+      <p><strong>There are errors in the formsets:</strong></p>
+      <ul>
+          {% for formset_name, errors in formset_errors.items %}
+              <li>
+                  <strong>{{ formset_name }}</strong>
+                  <ul>
+                      {% for form_errors in errors %}
+                          {% for field, field_errors in form_errors.items %}
+                              <li>{{ field|capfirst }}: {{ field_errors|join:", " }}</li>
+                          {% endfor %}
+                      {% endfor %}
+                  </ul>
+              </li>
+          {% endfor %}
+      </ul>
+  </div>
+  {% endif %}
+
+  <!-- ==============Main Card================= -->
+  <div class="card card-{{ options.theme_color }} card-outline">
+    <div class="card-body">      
+      <form method="post" action="" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+          <!-- ==============Grantee Row================= -->
+
+                  <div id="profile-title">Update AFPCAA Profile</div>
+          
+
+        <style>
+            .select2-container .select2-selection--single {
+              height: 35px !important;  
+            }
+
+            #avatar-preview {
+              border: 3px solid #000000;
+              border-radius: 8px;
+              padding: 2px;
+              background: #fff;
+    }
+        </style>
+        
+          <div id="profile-section-divider"></div>
+
+          <ul class="nav nav-tabs mb-3" id="granteeTab" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link active" id="personal-tab" data-bs-toggle="tab" href="#personal" role="tab">Personal Info</a>
+            </li>
+            
+            <li class="nav-item">
+              <a class="nav-link" id="military-tab" data-bs-toggle="tab" href="#military" role="tab">Military Info</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" id="contact-tab" data-bs-toggle="tab" href="#contact" role="tab">Contact Info</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" id="dependent-tab" data-bs-toggle="tab" href="#dependents-formset" role="tab">Dependents</a>
+            </li>
+
+          </ul>
+
+          
+
+          <!-- Tab content -->
+          <div class="tab-content" id="granteeTabContent">
+
+            <!-- Personal Info -->
+            <div class="tab-pane fade show active" id="personal" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Personal Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>First Name:</label>{{ form.afpcaa_first_name }}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ form.afpcaa_middle_name }}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ form.afpcaa_last_name }}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ form.afpcaa_ext_name }}</div>
+                  <div class="col-md-6"><label>Date of Birth:</label>{{ form.afpcaa_dob }}</div>
+                  <div class="col-md-6"><label>Place of Birth:</label>{{ form.afpcaa_pob }}</div>
+                  <div class="col-md-6"><label>Date of Death:</label>{{ form.afpcaa_dod }}</div>
+                  <div class="col-md-6"><label>Civil Status:</label>{{ form.afpcaa_civil_status }}</div>
+                  <div class="col-md-6"><label>Gender:</label>{{ form.afpcaa_sex }}</div>
+                  <div class="col-md-6"><label>Is Solo Parent?:</label>{{ form.is_solo }}</div>
+                </div>
+              </div>
+            </div>
+
+
+            <!-- Military Info -->
+            <div class="tab-pane fade" id="military" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Military Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>Rank:</label>{{ form.afpcaa_rank }}</div>
+                  <div class="col-md-6"><label>Branch of Service:</label>{{ form.afpcaa_bos }}</div>
+                  <div class="col-md-6"><label>Office:</label>{{ form.afpcaa_office }}</div>
+                  <div class="col-md-6"><label>Serial Number:</label>{{ form.afpsn }}</div>
+                  <div class="col-md-6"><label>AFPCAA Military Status:</label>{{ form.afpcaa_mil_status }}</div>
+                  <div class="col-md-6"><label>AFPCAA Classification:</label>{{ form.afpcaa_classification }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="tab-pane fade" id="contact" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Contact Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>Phone Number:</label>{{ form.afpcaa_phone_number }}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ form.afpcaa_cp_number }}</div>
+                  <div class="col-md-6"><label>Email Address:</label>{{ form.afpcaa_email }}</div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Dependents -->
+            <div class="tab-pane fade" id="dependents-formset" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Dependents</div>
+                  <div class="card-body row" id="formset-container">
+                    {{ dependent_formset.management_form }}
+                    {% for form in dependent_formset %}
+                      <div class="formset-form border p-3 mb-3">
+                        <div class="row">
+                          
+                          <div class="col-md-6">
+                            <label>Full Name:</label>
+                            {{ form.full_name }}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>Date of Birth:</label>
+                            {{ form.dob }}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>Year Level:</label>
+                            {{ form.year_level }}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>Educational Program:</label>
+                            {{ form.educ_program }}
+                          </div>
+
+                          <div class="col-12">
+                            {% if form.DELETE %}
+                              <label>Delete:</label> {{ form.DELETE }}
+                            {% endif %}
+                          </div>
+
+                        </div>
+                      </div>
+                    {% endfor %}
+                    <button type="button" class="btn btn-sm btn-secondary" id="add-dependent">Add More</button>
+                  </div>
+              </div>
+            </div>
+
+
+          </div>
+
+          
+      <div class="modal-footer">
+          <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'grantee' %}'">Close</button>
+          <button type="submit" class="btn btn-primary">Update Grantees</button>
+      </div>
+      
+          
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+{% comment %} // EVenlistener to Dependents {% endcomment %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const addButton = document.getElementById('add-dependent');
+  const container = document.getElementById('formset-container');
+  const totalForms = document.getElementById('id_dependent_afpcaa-TOTAL_FORMS');
+
+  if (!addButton || !container || !totalForms) {
+    return;
+  }
+
+  addButton.addEventListener('click', function () {
+    const currentFormCount = parseInt(totalForms.value);
+    const formCopyTarget = container.querySelector('.formset-form');
+    const newForm = formCopyTarget.cloneNode(true);
+
+    // Clear values and update name/id attributes
+    newForm.querySelectorAll('input, select').forEach(function (input) {
+      if (input.name) input.name = input.name.replace(/-\d+-/, `-${currentFormCount}-`);
+      if (input.id) input.id = input.id.replace(/-\d+-/, `-${currentFormCount}-`);
+      if (input.type !== 'hidden') input.value = '';
+    });
+
+    // Remove any previous Select2 containers
+    newForm.querySelectorAll('.select2-container').forEach(el => el.remove());
+
+    // Insert the new form before the add button
+    container.insertBefore(newForm, addButton);
+    totalForms.value = currentFormCount + 1;
+
+    // Re-initialize Select2 on any select elements in the new form
+    $(newForm).find('select.select2').select2();
+  });
+});
+</script>
+
+
+
+<script>
+  $(document).ready(function () {
+     $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+     });
+   });
+</script>
+
+
+<script>
+  // Preview uploaded image
+  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
+    const [file] = e.target.files;
+    if (file) {
+      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+  });
+  </script>
+  
+  <script>
+    $(document).ready(function () {
+      $.each($('[name="message[]"]'), function(){
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+    });
+  
+  </script>
+  
+  <script>
+  // profile.js
+  (function($) {
+    "use strict";
+  
+    /* Image Preview Handler */
+    function handleImageSelect(input) {
+      const originalSrc = $('#avatar-preview').attr('src');
+      
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          input.value = '';
+          return;
+        }
+  
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          $('#avatar-preview').attr('src', e.target.result);
+          $('#delete-image-btn').show();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  
+    /* Document Ready Handler */
+    $(function() {
+      // Image handling initialization
+      const $avatarPreview = $('#avatar-preview');
+      const originalImage = $avatarPreview.attr('src');
+      
+      // File input change handler
+      $('#file-input').on('change', function() {
+        handleImageSelect(this);
+      });
+  
+      // Delete image handler
+      $('#delete-image-btn').on('click', function(e) {
+        e.preventDefault();
+        $avatarPreview.attr('src', originalImage);
+        $('#file-input').val('');
+        $(this).hide();
+      });
+  
+      // Toast notifications initialization
+      $('[name="message[]"]').each(function() {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+  
+      // Modal form initialization
+      $('.update-data').each(function() {
+        $(this).modalForm({
+          formURL: $(this).data('form-url')
+        });
+      });
+    });
+  
+  })(jQuery);
+</script>
+
+<script>
+  $(document).ready(function(){
+    $('#id_region').change(function(){
+      let regionId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-provinces/',
+        data: {'region_id': regionId},
+        success: function(data){
+          $("#id_province").html(data);
+          $('#id_municipality').html('<option value="">Select municipality</option>');
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
+    });
+  
+    $('#id_province').change(function(){
+      let provinceId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-municipalities/',
+        data: {'province_id': provinceId},
+        success: function(data){
+          $("#id_municipality").html(data);
+          $('#id_barangay').html('<option value="">Select barangay</option>');
+        }
+      });
+    });
+  
+    $('#id_municipality').change(function(){
+      let municipalityId = $(this).val();
+      $.ajax({
+        url: '/ajax/load-barangays/',
+        data: {'municipality_id': municipalityId},
+        success: function(data){
+          $("#id_barangay").html(data);
+        }
+      });
+    });
+  });
+  </script>
+
+{% endblock %}

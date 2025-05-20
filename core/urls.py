@@ -20,6 +20,7 @@ urlpatterns = [
     path('', include('finance.urls')),
     path('', include('grantees.urls')),
     path('', include('application.urls')),
+    path('', include('tuition.urls')),
 ]
 
 
