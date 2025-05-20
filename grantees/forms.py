@@ -4,6 +4,7 @@ from django.forms import Form, MultipleChoiceField, ChoiceField
 from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from django.core.validators import RegexValidator
+from django.forms import inlineformset_factory
 
 from home.models import *
 from ph_geography.models import *
@@ -19,12 +20,15 @@ class CreateAFPCAAForm(forms.ModelForm):
   afpcaa_bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="BOS", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)  
   afpsn = forms.CharField(label='AFPSN', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   afpcaa_mil_status = forms.ModelChoiceField(queryset=MilStatus.objects.all(), label="Military Status", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
+  afpcaa_office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
   afpcaa_classification = forms.ModelChoiceField(queryset=AFPCAAClassification.objects.all(), label="Classification", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
   afpcaa_phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   afpcaa_cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  afpcaa_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   afpcaa_dod = forms.DateField(label='Date of Death', required=False, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   afpcaa_dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   afpcaa_pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  
   CIVIL_STATUS_CHOICES = (
     ('Single', 'Single'),
     ('Married', 'Married'),
@@ -41,7 +45,7 @@ class CreateAFPCAAForm(forms.ModelForm):
 
   class Meta:
     model = AFPCAA
-    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex', 'is_solo']
+    fields = ['afpcaa_first_name', 'afpcaa_last_name','afpcaa_middle_name', 'afpcaa_ext_name', 'afpcaa_rank', 'afpcaa_bos', 'afpsn', 'afpcaa_mil_status', 'afpcaa_classification', 'afpcaa_phone_number', 'afpcaa_cp_number', 'afpcaa_pob', 'afpcaa_dob', 'afpcaa_dod', 'afpcaa_civil_status', 'afpcaa_sex', 'is_solo', 'afpcaa_email', 'afpcaa_office', 'afpcaa_office']
 
   def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)  # Remove 'request' from kwargs
@@ -180,3 +184,14 @@ class AFPCAAListForm(forms.Form):
 class GuardianListForm(forms.Form):
   
   guardian = forms.ModelChoiceField(queryset=Guardian.objects, label='Guardian', widget=forms.Select(attrs={'class':'form-control form-control-xs select2', 'style': 'width:100%;', }), required=False)
+
+class DependentForm(forms.ModelForm):
+  full_name = forms.CharField(label='Full Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
+  year_level = forms.CharField(label='Year Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  educ_program = forms.ModelChoiceField(queryset=Program.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  
+  class Meta:
+      model = Dependent
+      fields = ['full_name', 'dob', 'year_level', 'educ_program']
+

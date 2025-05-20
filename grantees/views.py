@@ -38,7 +38,7 @@ from django.db.models import Q
 from django.views.generic.edit import (
   CreateView, UpdateView
 )
-
+from django.forms import inlineformset_factory
 from ph_geography.models import PhilippineGeography
 from ph_geography.models import Municipality, Province, Barangay, Region
 from application.models import Application
@@ -327,7 +327,7 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
 
     row['tools'] = (
         f'<div class="btn-group">'
-        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
+        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
         f'<i class="fas fa-pencil-alt"></i> Edit</button>'
         f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
         f'<i class="fas fa-trash"></i> Delete</button>'
@@ -337,38 +337,94 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
 
 
 #========================= Create AFPCAA ======================================
+
+DependentFormSet = inlineformset_factory(
+    AFPCAA,
+    Dependent,
+    form=DependentForm,
+    fields=['full_name', 'dob', 'year_level', 'educ_program'],
+    extra=1,
+    fk_name='afpcaa_member'  # or the correct field name
+)
+
+
 class AFPCAACreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = CreateAFPCAAForm
-  success_message = 'AFPCAA was successfully created.'
-  success_url = reverse_lazy('afpcaa')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AFPCAACreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'afpcaa'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-    
+    template_name = 'pages/grantees/create_afpcaa.html'
+    form_class = CreateAFPCAAForm
+    success_message = 'AFPCAA was successfully created.'
+    success_url = reverse_lazy('afpcaa')
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.POST:
+            ctx['dependent_formset'] = DependentFormSet(self.request.POST)
+        else:
+            ctx['dependent_formset'] = DependentFormSet()
+
+        ctx['segment'] = 'afpcaa'
+        ctx['mode'] = 'Create'
+        ctx['options'] = get_settings()
+        return ctx
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        dependent_formset = context['dependent_formset']
+        if dependent_formset.is_valid():
+            self.object = form.save()
+            dependent_formset.instance = self.object
+            dependent_formset.save()
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
+        
 #========================= Update AFPCAA ======================================
 class AFPCAAUpdateView(UpdateView):
 
   model = AFPCAA
   form_class = CreateAFPCAAForm
-  template_name = 'layouts/form-data.html'
+  template_name = 'pages/grantees/update_afpcaa.html'
   success_message = 'AFPCAA has been successfully updated.'
   success_url = reverse_lazy('afpcaa')
 
+
+
   def get_object(self, queryset=None):
-      return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
+        return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
 
   def get_context_data(self, **kwargs):
       ctx = super().get_context_data(**kwargs)
+      if self.request.POST:
+          ctx['dependent_formset'] = DependentFormSet(self.request.POST, self.request.FILES, instance=self.object, prefix='dependent_afpcaa')
+      else:
+          ctx['dependent_formset'] = DependentFormSet(instance=self.object, prefix='dependent_afpcaa')
       ctx['segment'] = 'AFPCAA'
       ctx['mode'] = 'Update'
       ctx['options'] = get_settings()
+      ctx['profileForm'] = ProfileForm() 
       return ctx
 
+  def form_valid(self, form):
+        context = self.get_context_data()
+        dependent_formset = context['dependent_formset']
+        if dependent_formset.is_valid():
+            self.object = form.save()
+            dependents = dependent_formset.save(commit=False)
+            for dependent in dependents:
+                dependent.afpcaa_member = self.object
+                dependent.save()
+            for dependent in dependent_formset.deleted_objects:
+                dependent.delete()
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
+        
+
+
+
+  def get_success_url(self):
+      return reverse_lazy('afpcaa')  # Redirect after saving 
+  
+  
 
 #========================= Delete Grantee ======================================
 
