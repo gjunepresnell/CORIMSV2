@@ -21,35 +21,30 @@
     {% endif %}
   {% endfor %}
 
-  {% if formset_errors %}
-  <div class="alert alert-danger">
-      <p><strong>There are errors in the formsets:</strong></p>
+    {% if form.errors %}
+    <div class="alert alert-danger">
       <ul>
-          {% for formset_name, errors in formset_errors.items %}
-              <li>
-                  <strong>{{ formset_name }}</strong>
-                  <ul>
-                      {% for form_errors in errors %}
-                          {% for field, field_errors in form_errors.items %}
-                              <li>{{ field|capfirst }}: {{ field_errors|join:", " }}</li>
-                          {% endfor %}
-                      {% endfor %}
-                  </ul>
-              </li>
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li>{{ field.label }}: {{ error }}</li>
           {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
       </ul>
-  </div>
+    </div>
   {% endif %}
 
   <!-- ==============Main Card================= -->
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">      
-      <form method="post" action="" enctype="multipart/form-data">
+      <form id="update_afpcaa_form" method="post" action="{% url 'update-afpcaa' unique_id=object.unique_id %}" enctype="multipart/form-data">
         {% csrf_token %}
         
           <!-- ==============Grantee Row================= -->
 
-                  <div id="profile-title">Update AFPCAA Profile</div>
+        <div id="profile-title">Update AFPCAA Profile</div>
           
 
         <style>
@@ -71,7 +66,7 @@
             <li class="nav-item">
               <a class="nav-link active" id="personal-tab" data-bs-toggle="tab" href="#personal" role="tab">Personal Info</a>
             </li>
-            
+
             <li class="nav-item">
               <a class="nav-link" id="military-tab" data-bs-toggle="tab" href="#military" role="tab">Military Info</a>
             </li>
@@ -140,44 +135,33 @@
             </div>
 
             <!-- Dependents -->
+
+            {% for form in dependent_formset %}
+              {% if form.errors %}
+                <div class="alert alert-danger">
+                  <ul>
+                    {% for field, errors in form.errors.items %}
+                      {% for error in errors %}
+                        <li>{{ field|capfirst }}: {{ error }}</li>
+                      {% endfor %}
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            {% endfor %}
+            
             <div class="tab-pane fade" id="dependents-formset" role="tabpanel">
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">Dependents</div>
                   <div class="card-body row" id="formset-container">
-                    {{ dependent_formset.management_form }}
-                    {% for form in dependent_formset %}
-                      <div class="formset-form border p-3 mb-3">
-                        <div class="row">
-                          
-                          <div class="col-md-6">
-                            <label>Full Name:</label>
-                            {{ form.full_name }}
-                          </div>
-
-                          <div class="col-md-6">
-                            <label>Date of Birth:</label>
-                            {{ form.dob }}
-                          </div>
-
-                          <div class="col-md-6">
-                            <label>Year Level:</label>
-                            {{ form.year_level }}
-                          </div>
-
-                          <div class="col-md-6">
-                            <label>Educational Program:</label>
-                            {{ form.educ_program }}
-                          </div>
-
-                          <div class="col-12">
-                            {% if form.DELETE %}
-                              <label>Delete:</label> {{ form.DELETE }}
-                            {% endif %}
-                          </div>
-
+                    <div class="card-body row">
+                      {{ dependent_formset.management_form }}
+                      {% for form in dependent_formset %}
+                        <div class="formset-form border p-3 mb-3 col-12">
+                          {{ form.as_p }}
                         </div>
-                      </div>
-                    {% endfor %}
+                      {% endfor %}
+                    </div>
                     <button type="button" class="btn btn-sm btn-secondary" id="add-dependent">Add More</button>
                   </div>
               </div>
@@ -188,7 +172,7 @@
 
           
       <div class="modal-footer">
-          <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'grantee' %}'">Close</button>
+          <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'afpcaa' %}'">Close</button>
           <button type="submit" class="btn btn-primary">Update Grantees</button>
       </div>
       
@@ -203,7 +187,82 @@
 
 
 {% block extra_js %}
-{% comment %} // EVenlistener to Dependents {% endcomment %}
+
+<script>
+document.getElementById('update_afpcaa_form').addEventListener('submit', function(event) {
+  const form = this;
+  const requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
+  let isValid = true;
+
+  for (let field of requiredFields) {
+    if (!field.value.trim()) {
+      event.preventDefault();
+      isValid = false;
+
+      const tabPane = field.closest('.tab-pane');
+      if (tabPane) {
+        const tabPaneId = tabPane.id;
+        const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
+        if (tabTrigger) {
+          new bootstrap.Tab(tabTrigger).show();
+        }
+      }
+
+      if ($(field).hasClass('select2-hidden-accessible')) {
+        const select2Container = $(`#select2-${field.id}-container`).closest('.select2');
+        if (select2Container.length) {
+          select2Container.focus();
+        }
+      } else {
+        field.focus();
+      }
+
+      field.classList.add('is-invalid');
+      if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('invalid-feedback')) {
+        const feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.innerText = 'This field is required.';
+        field.parentNode.appendChild(feedback);
+      }
+
+      return false;
+    }
+  }
+
+  // Email validation
+  const emailField = document.getElementById('id_afpcaa_email');
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (emailField && emailField.value && !emailRegex.test(emailField.value.trim())) {
+    event.preventDefault();
+    isValid = false;
+
+    const tabPane = emailField.closest('.tab-pane');
+    if (tabPane) {
+      const tabPaneId = tabPane.id;
+      const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
+      if (tabTrigger) {
+        new bootstrap.Tab(tabTrigger).show();
+      }
+    }
+
+    emailField.classList.add('is-invalid');
+    if (!emailField.nextElementSibling || !emailField.nextElementSibling.classList.contains('invalid-feedback')) {
+      const feedback = document.createElement('div');
+      feedback.className = 'invalid-feedback';
+      feedback.innerText = 'Please enter a valid email address.';
+      emailField.parentNode.appendChild(feedback);
+    }
+    emailField.focus();
+    return false;
+  }
+
+  return isValid;
+});
+</script>
+
+
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   const addButton = document.getElementById('add-dependent');
@@ -211,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const totalForms = document.getElementById('id_dependent_afpcaa-TOTAL_FORMS');
 
   if (!addButton || !container || !totalForms) {
-    return;
+    return; 
   }
 
   addButton.addEventListener('click', function () {
@@ -276,71 +335,6 @@ document.addEventListener('DOMContentLoaded', function () {
   
   </script>
   
-  <script>
-  // profile.js
-  (function($) {
-    "use strict";
-  
-    /* Image Preview Handler */
-    function handleImageSelect(input) {
-      const originalSrc = $('#avatar-preview').attr('src');
-      
-      if (input.files && input.files[0]) {
-        const file = input.files[0];
-        
-        if (!file.type.startsWith('image/')) {
-          alert('Please select an image file');
-          input.value = '';
-          return;
-        }
-  
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          $('#avatar-preview').attr('src', e.target.result);
-          $('#delete-image-btn').show();
-        };
-        reader.readAsDataURL(file);
-      }
-    }
-  
-    /* Document Ready Handler */
-    $(function() {
-      // Image handling initialization
-      const $avatarPreview = $('#avatar-preview');
-      const originalImage = $avatarPreview.attr('src');
-      
-      // File input change handler
-      $('#file-input').on('change', function() {
-        handleImageSelect(this);
-      });
-  
-      // Delete image handler
-      $('#delete-image-btn').on('click', function(e) {
-        e.preventDefault();
-        $avatarPreview.attr('src', originalImage);
-        $('#file-input').val('');
-        $(this).hide();
-      });
-  
-      // Toast notifications initialization
-      $('[name="message[]"]').each(function() {
-        Toast.fire({
-          icon: $(this).data('tags'),
-          title: $(this).val()
-        });
-      });
-  
-      // Modal form initialization
-      $('.update-data').each(function() {
-        $(this).modalForm({
-          formURL: $(this).data('form-url')
-        });
-      });
-    });
-  
-  })(jQuery);
-</script>
-
 <script>
   $(document).ready(function(){
     $('#id_region').change(function(){

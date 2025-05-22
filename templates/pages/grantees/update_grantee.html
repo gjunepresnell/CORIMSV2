@@ -44,7 +44,7 @@
   <!-- ==============Main Card================= -->
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">      
-      <form method="post" action="" enctype="multipart/form-data">
+      <form id="update_grantee_form" method="post" action="" enctype="multipart/form-data">
         {% csrf_token %}
         
           <!-- ==============Grantee Row================= -->
@@ -204,6 +204,81 @@
 
 
 {% block extra_js %}
+
+<script>
+document.getElementById('update_grantee_form').addEventListener('submit', function(event) {
+  const form = this;
+  const requiredFields = form.querySelectorAll('input[required], select[required], textarea[required]');
+  let isValid = true;
+
+  for (let field of requiredFields) {
+    if (!field.value.trim()) {
+      event.preventDefault();
+      isValid = false;
+
+      const tabPane = field.closest('.tab-pane');
+      if (tabPane) {
+        const tabPaneId = tabPane.id;
+        const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
+        if (tabTrigger) {
+          new bootstrap.Tab(tabTrigger).show();
+        }
+      }
+
+      if ($(field).hasClass('select2-hidden-accessible')) {
+        const select2Container = $(`#select2-${field.id}-container`).closest('.select2');
+        if (select2Container.length) {
+          select2Container.focus();
+        }
+      } else {
+        field.focus();
+      }
+
+      field.classList.add('is-invalid');
+      if (!field.nextElementSibling || !field.nextElementSibling.classList.contains('invalid-feedback')) {
+        const feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.innerText = 'This field is required.';
+        field.parentNode.appendChild(feedback);
+      }
+
+      return false;
+    }
+  }
+
+  // Email validation
+  const emailField = document.getElementById('id_afpcaa_email');
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (emailField && emailField.value && !emailRegex.test(emailField.value.trim())) {
+    event.preventDefault();
+    isValid = false;
+
+    const tabPane = emailField.closest('.tab-pane');
+    if (tabPane) {
+      const tabPaneId = tabPane.id;
+      const tabTrigger = document.querySelector(`[data-bs-toggle="tab"][href="#${tabPaneId}"]`);
+      if (tabTrigger) {
+        new bootstrap.Tab(tabTrigger).show();
+      }
+    }
+
+    emailField.classList.add('is-invalid');
+    if (!emailField.nextElementSibling || !emailField.nextElementSibling.classList.contains('invalid-feedback')) {
+      const feedback = document.createElement('div');
+      feedback.className = 'invalid-feedback';
+      feedback.innerText = 'Please enter a valid email address.';
+      emailField.parentNode.appendChild(feedback);
+    }
+    emailField.focus();
+    return false;
+  }
+
+  return isValid;
+});
+</script>
+
+
 <script>
   // Preview uploaded image
   document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {

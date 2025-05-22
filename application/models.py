@@ -10,7 +10,6 @@ from django.utils.translation import gettext_lazy as _
 from grantees.models import *
 
 class CommonInfo(models.Model):
-  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
   updated_at = models.DateTimeField('Updated At', null=False, blank=False, auto_now=True, )
   
@@ -19,6 +18,7 @@ class CommonInfo(models.Model):
 
 
 class Application(CommonInfo):
+    unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
     id = models.AutoField(primary_key=True)
     updated_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="applications_updated")
     profile = models.ForeignKey(GranteeProfile,verbose_name='Grantee Profile',default=None,  null=False, related_name='granteeprofile', on_delete=models.RESTRICT,)

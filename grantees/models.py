@@ -6,12 +6,14 @@ import uuid
 from ph_geography.models import *
 
 class CommonInfo(models.Model):
-  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
   updated_at = models.DateTimeField('Updated At', null=False, blank=False, auto_now=True, )
 
+  class Meta:
+    abstract = True
 
 class GranteeProfile(CommonInfo):
+  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   office = models.ForeignKey(Office, verbose_name='Office', default=None, null=True, blank=True, related_name='granteeprofile_office', on_delete=models.RESTRICT, )
   rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='granteeprofile_rank', on_delete=models.RESTRICT, )
   bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='granteeprofile_bos', on_delete=models.RESTRICT, )
@@ -112,6 +114,7 @@ class Classification(CommonInfo):
     ordering = ('created_at', )
 
 class AFPCAA(CommonInfo):
+  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_first_name = models.CharField('First Name', max_length=150, null=False, blank=False, )
   afpcaa_last_name = models.CharField('Last Name', max_length=150, null=False, blank=False, )
   afpcaa_middle_name = models.CharField('Middle Name', max_length=100, default=None, null=True, blank=True, )
@@ -144,25 +147,28 @@ class AFPCAA(CommonInfo):
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='afpcaa_updatedby', )
   
   def __str__(self):
-    str = ""
+    afpcaa = ""
     if self.afpcaa_rank:
-      str += self.afpcaa_rank.rank + " "
+      afpcaa += self.afpcaa_rank.rank + " "
     if self.afpcaa_first_name:
-      str += self.afpcaa_first_name + " "
+      afpcaa += self.afpcaa_first_name + " "
     if self.afpcaa_middle_name:
       initials = ''.join(name[0].upper() for name in self.afpcaa_middle_name.split())
-      str += initials + " "
+      afpcaa += initials + " "
     if self.afpcaa_last_name:
-      str += self.afpcaa_last_name + " "
+      afpcaa += self.afpcaa_last_name + " "
     if self.afpcaa_ext_name:
-      str += self.afpcaa_ext_name + " "
+      afpcaa += self.afpcaa_ext_name + " "
     if self.afpsn:
-      str += self.afpsn + " "
+      afpcaa += self.afpsn + " "
     if self.afpcaa_bos:
-      str += self.afpcaa_bos.bos + " "
+      afpcaa += self.afpcaa_bos.bos + " "
     if self.afpcaa_rank and self.afpcaa_rank.type == "Officer":
-      str = str.upper()
-    return f"{str.strip()}"
+      afpcaa = afpcaa.upper()
+    return f"{afpcaa.strip()}"
+  @property
+  def afpcaa(self):
+      return str(self)
   
   class Meta:
     verbose_name = "AFPCAA Member"
@@ -170,6 +176,7 @@ class AFPCAA(CommonInfo):
     ordering = ('created_at', )
 
 class Dependent(CommonInfo):
+  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_member = models.ForeignKey(AFPCAA, verbose_name='AFP/CAA Member', default=None, null=True, blank=True, related_name='dependent_afpcaa', on_delete=models.CASCADE, )
   full_name = models.CharField('Full Name', max_length=255, null=False, blank=False, )
   dob = models.DateField(verbose_name='Date of Birth', default=None, null=True, blank=True, )
@@ -186,6 +193,7 @@ class Dependent(CommonInfo):
     ordering = ('created_at', )
 
 class Guardian(CommonInfo):
+  unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   guardian_first_name = models.CharField('First Name', max_length=150, null=False, blank=False, )
   guardian_last_name = models.CharField('Last Name', max_length=150, null=False, blank=False, )
   guardian_middle_name = models.CharField('Middle Name', max_length=100, default=None, null=True, blank=True, )
@@ -209,6 +217,10 @@ class Guardian(CommonInfo):
     if self.guardian_ext_name:
       str += self.guardian_ext_name + " "
     return f"{str.strip()}"
+
+  @property
+  def guardian(self):
+      return str(self)
   
   class Meta:
     verbose_name = "Guardian"
