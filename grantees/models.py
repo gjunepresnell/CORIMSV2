@@ -3,7 +3,7 @@ from home.models import *
 from grantees.models import *
 from django.contrib.auth.models import User
 import uuid
-from ph_geography.models import *
+from ph_geography.models import Region, Province, Municipality, Barangay  # type: ignore
 
 class CommonInfo(models.Model):
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
@@ -147,25 +147,25 @@ class AFPCAA(CommonInfo):
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='afpcaa_updatedby', )
   
   def __str__(self):
-    afpcaa = ""
+    str = ""
     if self.afpcaa_rank:
-      afpcaa += self.afpcaa_rank.rank + " "
+      str += self.afpcaa_rank.rank + " "
     if self.afpcaa_first_name:
-      afpcaa += self.afpcaa_first_name + " "
+      str += self.afpcaa_first_name + " "
     if self.afpcaa_middle_name:
       initials = ''.join(name[0].upper() for name in self.afpcaa_middle_name.split())
-      afpcaa += initials + " "
+      str += initials + " "
     if self.afpcaa_last_name:
-      afpcaa += self.afpcaa_last_name + " "
+      str += self.afpcaa_last_name + " "
     if self.afpcaa_ext_name:
-      afpcaa += self.afpcaa_ext_name + " "
+      str += self.afpcaa_ext_name + " "
     if self.afpsn:
-      afpcaa += self.afpsn + " "
+      str += self.afpsn + " "
     if self.afpcaa_bos:
-      afpcaa += self.afpcaa_bos.bos + " "
+      str += self.afpcaa_bos.bos + " "
     if self.afpcaa_rank and self.afpcaa_rank.type == "Officer":
-      afpcaa = afpcaa.upper()
-    return f"{afpcaa.strip()}"
+      str = str.upper()
+    return f"{str.strip()}"
   @property
   def afpcaa(self):
       return str(self)
