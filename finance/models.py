@@ -97,7 +97,7 @@ class PaymentStatus(CommonInfo):
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_payment_status', )
   
   def __str__(self):
-    return self.mode
+    return self.status
   
   class Meta:
     verbose_name = "Payment Status"
@@ -114,7 +114,7 @@ class EBSOAcct(CommonInfo):
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_EBSOAcct', )
   
   def __str__(self):
-    return self.mode
+    return self.account
   
   class Meta:
     verbose_name = "EBSO Account"

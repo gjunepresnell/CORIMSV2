@@ -1,0 +1,111 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<div class="container-fluid py-2">
+  <div class="row">
+    <div class="ms-3">
+      <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }}
+        <small class="font-weight-normal h5 ms-1">Tuition Information</small>
+      </h3>
+    </div>
+
+    <div class="content">
+      {% for message in messages %}
+        <input type="hidden" name="message[]" value="{{ message }}" data-tags="{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+      {% endfor %}
+
+      <!-- Filter Accordion -->
+      <div class="accordion mb-4" id="filterAccordion">
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="filterHeading">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+              Filter Tuition Records
+            </button>
+          </h2>
+          
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card card-{{ options.theme_color|default:'primary' }} card-outline">
+            <div class="card-body">
+
+              <!-- Toolbar -->
+              <div class="btn-group float-end mb-2" id="tbl-toolbar">
+                <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
+                  <i class="fas fa-eraser me-1"></i> Clear Filter
+                </button>
+                <button id="create-data" class="btn btn-primary" type="button" data-url="{% url 'create-tuition' %}">
+                  <i class="material-symbols-rounded">add</i> Add New
+                </button>
+              </div>
+
+              <!-- Data Table -->
+              <div class="table-responsive p-0">
+                <table class="table align-items-center mb-0" id="tbl_data"></table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div class="modal fade" tabindex="-1" role="dialog" id="modal">
+        <div class="modal-dialog modal-xl" role="document">
+          <div class="modal-content"></div>
+        </div>
+      </div>
+
+      {% include "includes/footer.html" %}
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  $(document).ready(function () {
+    // Toast notification from hidden input fields
+    $('[name="message[]"]').each(function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val()
+      });
+    });
+
+    // Load Create Form into Modal with Safe HTML Injection (Option 2)
+    $('#create-data').click(function () {
+      let url = $(this).data('url');
+
+      $.ajax({
+        url: url,
+        type: 'get',
+        dataType: 'html',
+        beforeSend: function () {
+          $('#modal .modal-content').html('');
+          $('#modal').modal('show');
+        },
+        success: function (data) {
+          const content = $('<div>').html(data);
+          content.find('script').remove();  // Strip script tags
+          $('#modal .modal-content').html(content);
+        },
+        error: function (xhr) {
+          console.error('Error loading form:', xhr.responseText);
+        }
+      });
+    });
+
+    // Initialize Select2 (if needed)
+    $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+    });
+  });
+</script>
+{% endblock %}

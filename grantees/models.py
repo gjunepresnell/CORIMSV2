@@ -3,7 +3,7 @@ from home.models import *
 from grantees.models import *
 from django.contrib.auth.models import User
 import uuid
-from ph_geography.models import Region, Province, Municipality, Barangay  # type: ignore
+from ph_geography.models import Region, Province, Municipality, Barangay
 
 class CommonInfo(models.Model):
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )

@@ -20,17 +20,13 @@ class CommonInfo(models.Model):
 class TuitionFee(CommonInfo):
     application = models.ForeignKey(Application, verbose_name='Application', on_delete=models.CASCADE, related_name='tuition_application')
     batch_file = models.ForeignKey(BatchFile, verbose_name='Batch File', on_delete=models.CASCADE, related_name='tuition_batch_file')
-
-    #mode_payment = models.ForeignKey(ModePayment, verbose_name='Mode of Payment', on_delete=models.CASCADE, related_name='tuition_mode_payment')
-    #payment_status = models.ForeignKey(PaymentStatus, verbose_name='Payment Status', on_delete=models.CASCADE, related_name='tuition_payment_status')
-
+    mode = models.ForeignKey(Mode, verbose_name='Mode of Payment', on_delete=models.CASCADE, related_name='tuition_mode_payment')
+    status = models.ForeignKey(PaymentStatus, verbose_name='Payment Status', on_delete=models.CASCADE, related_name='tuition_payment_status')
     debit1 = models.ForeignKey(Cards, verbose_name='Debit 1', on_delete=models.CASCADE, related_name='tuition_debit1')
     debit2 = models.ForeignKey(Cards, verbose_name='Debit 2', on_delete=models.CASCADE, related_name='tuition_debit2')
     credit1 = models.ForeignKey(Cards, verbose_name='Credit 1', on_delete=models.CASCADE, related_name='tuition_credit1')
     credit2 = models.ForeignKey(Cards, verbose_name='Credit 2', on_delete=models.CASCADE, related_name='tuition_credit2')
-
-    #ebso_acct = models.ForeignKey(EbsoAcct, verbose_name='EBSO Account', on_delete=models.CASCADE, related_name='ebso_acct')
-
+    account = models.ForeignKey(EBSOAcct, verbose_name='EBSO Account', on_delete=models.CASCADE, related_name='ebso_acct')
     tuition_source = models.ForeignKey(TuitionSource, verbose_name='Tuition Source', on_delete=models.CASCADE, related_name='tuition_tuition_source')
     date_processed = models.DateTimeField(verbose_name='Date Processed')
     payment_number = models.CharField(verbose_name='Payment Number', max_length=30)
