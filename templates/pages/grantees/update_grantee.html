@@ -126,24 +126,24 @@
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">AFPCAA Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>First Name:</label>{{ afpcaa_form.afpcaa_first_name }}</div>
-                  <div class="col-md-6"><label>Last Name:</label>{{ afpcaa_form.afpcaa_last_name }}</div>
-                  <div class="col-md-6"><label>Middle Name:</label>{{ afpcaa_form.afpcaa_middle_name }}</div>
-                  <div class="col-md-6"><label>Extension Name:</label>{{ afpcaa_form.afpcaa_ext_name }}</div>
-                  <div class="col-md-6"><label>Office:</label>{{ afpcaa_form.afpcaa_office }}</div>
-                  <div class="col-md-6"><label>Rank:</label>{{ afpcaa_form.afpcaa_rank }}</div>
-                  <div class="col-md-6"><label>BOS:</label>{{ afpcaa_form.afpcaa_bos }}</div>
-                  <div class="col-md-6"><label>AFPSN:</label>{{ afpcaa_form.afpsn }}</div>
-                  <div class="col-md-6"><label>AFPCAA Military Status:</label>{{ afpcaa_form.afpcaa_mil_status }}</div>
-                  <div class="col-md-6"><label>Classification:</label>{{ afpcaa_form.afpcaa_classification }}</div>
-                  <div class="col-md-6"><label>Mobile Number:</label>{{ afpcaa_form.afpcaa_cp_number }}</div>
-                  <div class="col-md-6"><label>Email:</label>{{ afpcaa_form.afpcaa_email }}</div>
-                  <div class="col-md-6"><label>Date of Birth:</label>{{ afpcaa_form.afpcaa_dob }}</div>
-                  <div class="col-md-6"><label>Place of Birth:</label>{{ afpcaa_form.afpcaa_pob }}</div>
-                  <div class="col-md-6"><label>Date of Death:</label>{{ afpcaa_form.afpcaa_dod }}</div>
-                  <div class="col-md-6"><label>Civil Status:</label>{{ afpcaa_form.afpcaa_civil_status }}</div>
-                  <div class="col-md-6"><label>Sex:</label>{{ afpcaa_form.afpcaa_sex }}</div>
-                  <div class="col-md-6"><label>Is Solo?:</label>{{ afpcaa_form.is_solo }}</div>
+                  <div class="col-md-6"><label>First Name:</label>{{ afpcaa_form.afpcaa_first_name }}{% if afpcaa_form.afpcaa_first_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_first_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ afpcaa_form.afpcaa_last_name }}{% if afpcaa_form.afpcaa_last_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_last_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ afpcaa_form.afpcaa_middle_name }}{% if afpcaa_form.afpcaa_middle_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ afpcaa_form.afpcaa_ext_name }}{% if afpcaa_form.afpcaa_ext_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Office:</label>{{ afpcaa_form.afpcaa_office }}{% if afpcaa_form.afpcaa_office.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_office.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Rank:</label>{{ afpcaa_form.afpcaa_rank }}{% if afpcaa_form.afpcaa_rank.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_rank.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>BOS:</label>{{ afpcaa_form.afpcaa_bos }}{% if afpcaa_form.afpcaa_bos.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_bos.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>AFPSN:</label>{{ afpcaa_form.afpsn }}{% if afpcaa_form.afpsn.errors %}<div class="text-danger small">{{ afpcaa_form.afpsn.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>AFPCAA Military Status:</label>{{ afpcaa_form.afpcaa_mil_status }}{% if afpcaa_form.afpcaa_mil_status.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_mil_status.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Classification:</label>{{ afpcaa_form.afpcaa_classification }}{% if afpcaa_form.afpcaa_classification.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_classification.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ afpcaa_form.afpcaa_cp_number }}{% if afpcaa_form.afpcaa_cp_number.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_cp_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Email:</label>{{ afpcaa_form.afpcaa_email }}{% if afpcaa_form.afpcaa_email.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_email.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Date of Birth:</label>{{ afpcaa_form.afpcaa_dob }}{% if afpcaa_form.afpcaa_dob.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_dob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Place of Birth:</label>{{ afpcaa_form.afpcaa_pob }}{% if afpcaa_form.afpcaa_pob.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_pob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Date of Death:</label>{{ afpcaa_form.afpcaa_dod }}{% if afpcaa_form.afpcaa_dod.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_dod.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Civil Status:</label>{{ afpcaa_form.afpcaa_civil_status }}{% if afpcaa_form.afpcaa_civil_status.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_civil_status.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Sex:</label>{{ afpcaa_form.afpcaa_sex }}{% if afpcaa_form.afpcaa_sex.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_sex.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Is Solo?:</label>{{ afpcaa_form.is_solo }}{% if afpcaa_form.is_solo.errors %}<div class="text-danger small">{{ afpcaa_form.is_solo.errors.0 }}</div>{% endif %}</div>
                 </div>
               </div>
             </div>
@@ -153,15 +153,15 @@
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">Guardian Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>First Name:</label>{{ guardian_form.guardian_first_name }}</div>
-                  <div class="col-md-6"><label>Last Name:</label>{{ guardian_form.guardian_last_name }}</div>
-                  <div class="col-md-6"><label>Middle Name:</label>{{ guardian_form.guardian_middle_name }}</div>
-                  <div class="col-md-6"><label>Extension Name:</label>{{ guardian_form.guardian_ext_name }}</div>
-                  <div class="col-md-6"><label>Mailing Address:</label>{{ guardian_form.guardian_mailing_address }}</div>
-                  <div class="col-md-6"><label>Provincial Address:</label>{{ guardian_form.guardian_provincial_address }}</div>
-                  <div class="col-md-6"><label>Email:</label>{{ guardian_form.guardian_email }}</div>
-                  <div class="col-md-6"><label>Phone Number:</label>{{ guardian_form.guardian_phone_number }}</div>
-                  <div class="col-md-6"><label>Mobile Number:</label>{{ guardian_form.guardian_cp_number }}</div>
+                  <div class="col-md-6"><label>First Name:</label>{{ guardian_form.guardian_first_name }}{% if guardian_form.guardian_first_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_first_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ guardian_form.guardian_last_name }}{% if guardian_form.guardian_last_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_last_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ guardian_form.guardian_middle_name }}{% if guardian_form.guardian_middle_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ guardian_form.guardian_ext_name }}{% if guardian_form.guardian_ext_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Mailing Address:</label>{{ guardian_form.guardian_mailing_address }}{% if guardian_form.guardian_mailing_address.errors %}<div class="text-danger small">{{ guardian_form.guardian_mailing_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Provincial Address:</label>{{ guardian_form.guardian_provincial_address }}{% if guardian_form.guardian_provincial_address.errors %}<div class="text-danger small">{{ guardian_form.guardian_provincial_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Email:</label>{{ guardian_form.guardian_email }}{% if guardian_form.guardian_email.errors %}<div class="text-danger small">{{ guardian_form.guardian_email.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Phone Number:</label>{{ guardian_form.guardian_phone_number }}{% if guardian_form.guardian_phone_number.errors %}<div class="text-danger small">{{ guardian_form.guardian_phone_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ guardian_form.guardian_cp_number }}{% if guardian_form.guardian_cp_number.errors %}<div class="text-danger small">{{ guardian_form.guardian_cp_number.errors.0 }}</div>{% endif %}</div>
 
                 </div>
               </div>
@@ -172,16 +172,16 @@
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">Personal Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>First Name:</label>{{ form.firstname }}</div>
-                  <div class="col-md-6"><label>Middle Name:</label>{{ form.middle_name }}</div>
-                  <div class="col-md-6"><label>Last Name:</label>{{ form.lastname }}</div>
-                  <div class="col-md-6"><label>Extension Name:</label>{{ form.ext_name }}</div>
-                  <div class="col-md-6"><label>Date of Birth:</label>{{ form.dob }}</div>
-                  <div class="col-md-6"><label>Place of Birth:</label>{{ form.pob }}</div>
-                  <div class="col-md-6"><label>Religion:</label>{{ form.religion }}</div>
-                  <div class="col-md-6"><label>Civil Status:</label>{{ form.civil_status }}</div>
-                  <div class="col-md-6"><label>Gender:</label>{{ form.sex }}</div>
-                  <div class="col-md-6"><label>Grantee Status:</label>{{ form.grantee_status }}</div>
+                  <div class="col-md-6"><label>First Name:</label>{{ form.firstname }}{% if form.firstname.errors %}<div class="text-danger small">{{ form.firstname.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ form.middle_name }}{% if form.middle_name.errors %}<div class="text-danger small">{{ form.middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ form.lastname }}{% if form.lastname.errors %}<div class="text-danger small">{{ form.lastname.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ form.ext_name }}{% if form.ext_name.errors %}<div class="text-danger small">{{ form.ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Date of Birth:</label>{{ form.dob }}{% if form.dob.errors %}<div class="text-danger small">{{ form.dob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Place of Birth:</label>{{ form.pob }}{% if form.pob.errors %}<div class="text-danger small">{{ form.pob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Religion:</label>{{ form.religion }}{% if form.religion.errors %}<div class="text-danger small">{{ form.religion.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Civil Status:</label>{{ form.civil_status }}{% if form.civil_status.errors %}<div class="text-danger small">{{ form.civil_status.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Gender:</label>{{ form.sex }}{% if form.sex.errors %}<div class="text-danger small">{{ form.sex.errors.0 }}</div>{% endif %}</div>
+
                 </div>
                 
 
@@ -189,15 +189,15 @@
 
                 <div class="card-header bg-light font-weight-bold">Address</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Region:</label>{{ form.region }}</div>
-                  <div class="col-md-6"><label>Province:</label>{{ form.province }}</div>
-                  <div class="col-md-6"><label>Municipality:</label>{{ form.municipality }}</div>
-                  <div class="col-md-6"><label>Barangay:</label>{{ form.barangay }}</div>
-                  <div class="col-md-6"><label>House Number:</label>{{ form.house_number }}</div>
-                  <div class="col-md-6"><label>Street:</label>{{ form.street }}</div>
-                  <div class="col-md-6"><label>Mailing Address:</label>{{ form.mailing_address }}</div>
-                  <div class="col-md-6"><label>Provincial Address:</label>{{ form.provincial_address }}</div>
-                  <div class="col-md-6"><label>Zip Code:</label>{{ form.zip_code }}</div>
+                  <div class="col-md-6"><label>Region:</label>{{ form.region }}{% if form.region.errors %}<div class="text-danger small">{{ form.region.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Province:</label>{{ form.province }}{% if form.province.errors %}<div class="text-danger small">{{ form.province.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Municipality:</label>{{ form.municipality }}{% if form.municipality.errors %}<div class="text-danger small">{{ form.municipality.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Barangay:</label>{{ form.barangay }}{% if form.barangay.errors %}<div class="text-danger small">{{ form.barangay.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>House Number:</label>{{ form.house_number }}{% if form.house_number.errors %}<div class="text-danger small">{{ form.house_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Street:</label>{{ form.street }}{% if form.street.errors %}<div class="text-danger small">{{ form.street.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Mailing Address:</label>{{ form.mailing_address }}{% if form.mailing_address.errors %}<div class="text-danger small">{{ form.mailing_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Provincial Address:</label>{{ form.provincial_address }}{% if form.provincial_address.errors %}<div class="text-danger small">{{ form.provincial_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Zip Code:</label>{{ form.zip_code }}{% if form.zip_code.errors %}<div class="text-danger small">{{ form.zip_code.errors.0 }}</div>{% endif %}</div>
                 </div>
           
 
@@ -205,10 +205,10 @@
           
                 <div class="card-header bg-light font-weight-bold">Military Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Rank/Title:</label>{{ form.rank }}</div>
-                  <div class="col-md-6"><label>Branch of Service:</label>{{ form.bos }}</div>
-                  <div class="col-md-6"><label>AFPCAA Relationship:</label>{{ form.afpcaa_relationship }}</div>
-                  <div class="col-md-6"><label>Office:</label>{{ form.office }}</div>
+                  <div class="col-md-6"><label>Rank/Title:</label>{{ form.rank }}{% if form.rank.errors %}<div class="text-danger small">{{ form.rank.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Branch of Service:</label>{{ form.bos }}{% if form.bos.errors %}<div class="text-danger small">{{ form.bos.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>AFPCAA Relationship:</label>{{ form.afpcaa_relationship }}{% if form.afpcaa_relationship.errors %}<div class="text-danger small">{{ form.afpcaa_relationship.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Office:</label>{{ form.office }}{% if form.office.errors %}<div class="text-danger small">{{ form.office.errors.0 }}</div>{% endif %}</div>
                 </div>
           
 
@@ -216,9 +216,9 @@
             
                 <div class="card-header bg-light font-weight-bold">Contact Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}</div>
-                  <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}</div>
-                  <div class="col-md-6"><label>Email Address:</label>{{ form.grantee_email }}</div>
+                  <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}{% if form.phone_number.errors %}<div class="text-danger small">{{ form.phone_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}{% if form.cp_number.errors %}<div class="text-danger small">{{ form.cp_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>Email Address:</label>{{ form.grantee_email }}{% if form.grantee_email.errors %}<div class="text-danger small">{{ form.grantee_email.errors.0 }}</div>{% endif %}</div>
                 </div>
 
 

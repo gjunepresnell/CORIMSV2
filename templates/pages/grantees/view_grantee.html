@@ -132,13 +132,14 @@
         </div>
       </div>
 
-      <div class="modal-footer">
-        <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Print</a>
-      </div>
+    
 
-      <div class="modal-footer">
-        <a href="{% url 'view-grantee-history' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Status History</a>
-      </div>
+      <button id="view-history" class="btn btn-outline-primary btn-sm" type="button" onclick="window.location.href='{% url 'view-grantee-history' granteeprofile.unique_id  %}'">
+        <i class="material-symbols-rounded">history</i> View History
+      </button>
+      <button id="print-grantee" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'generate-grantee-profile' granteeprofile.unique_id %}'">
+        <i class="material-symbols-rounded">print</i> Print
+      </button>
 
 
       <div id="profile-divider"></div>
