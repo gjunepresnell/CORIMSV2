@@ -19,9 +19,9 @@ class CreateAFPCAAForm(forms.ModelForm):
   afpcaa_rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   afpcaa_bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="BOS", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)  
   afpsn = forms.CharField(label='AFPSN', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-  afpcaa_mil_status = forms.ModelChoiceField(queryset=MilStatus.objects.all(), label="Military Status", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  afpcaa_office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
-  afpcaa_classification = forms.ModelChoiceField(queryset=AFPCAAClassification.objects.all(), label="Classification", widget=forms.Select(attrs={'class':'form-control form-control-sm select2', 'style': 'width:100%;', }), required=True)
+  afpcaa_mil_status = forms.ModelChoiceField(queryset=MilStatus.objects.all(), label="Military Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  afpcaa_office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  afpcaa_classification = forms.ModelChoiceField(queryset=AFPCAAClassification.objects.all(), label="Classification", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   afpcaa_cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   afpcaa_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -87,8 +87,8 @@ class GranteeProfileForm(forms.ModelForm):
   ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="Branch of Service", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
-  grantee_afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
-  grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  # grantee_afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects.all(), label="AFPCAA", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  # grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_relationship = forms.CharField(label='AFPCAA Relationship', max_length=50, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   grantee_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -167,7 +167,7 @@ class GranteeProfileForm(forms.ModelForm):
 
   class Meta:
     model = GranteeProfile
-    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'grantee_afpcaa', 'grantee_guardian', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' ,  'grantee_status', 'picture', 'grantee_email']
+    fields = ['firstname', 'middle_name', 'lastname', 'ext_name', 'rank', 'bos', 'afpcaa_relationship', 'religion', 'dob', 'pob', 'civil_status', 'sex', 'grantee_status', 'region', 'province', 'municipality', 'barangay', 'house_number', 'street',  'zip_code', 'mailing_address', 'provincial_address', 'phone_number', 'office' , 'cp_number' , 'picture', 'grantee_email']
 
 
 class GranteeListForm(forms.Form):

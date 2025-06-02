@@ -136,6 +136,11 @@
         <a href="{% url 'generate-grantee-profile' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Print</a>
       </div>
 
+      <div class="modal-footer">
+        <a href="{% url 'view-grantee-history' granteeprofile.unique_id %}" target="_blank" type="button" class="btn btn-m btn-primary ">Status History</a>
+      </div>
+
+
       <div id="profile-divider"></div>
       <h4>List of Applications:</h4>
 

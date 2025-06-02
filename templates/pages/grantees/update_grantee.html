@@ -88,41 +88,87 @@
             </div>          
           </div>
 
-        <style>
-          .select2-container .select2-selection--single {
-            height: 35px !important;  
-          }
+          <style>
+            .select2-container .select2-selection--single {
+              height: 35px !important;  
+            }
 
-          #avatar-preview {
-            border: 3px solid #000000;
-            border-radius: 8px;
-            padding: 2px;
-            background: #fff;
-          }
-        </style>
+            #avatar-preview {
+              border: 3px solid #000000;
+              border-radius: 8px;
+              padding: 2px;
+              background: #fff;
+            }
+          </style>
           
           <div id="profile-section-divider"></div>
 
           <ul class="nav nav-tabs mb-3" id="granteeTab" role="tablist">
             <li class="nav-item">
-              <a class="nav-link active" id="personal-tab" data-bs-toggle="tab" href="#personal" role="tab">Personal Info</a>
+              <a class="nav-link" id="afpcaa-tab" data-bs-toggle="tab" href="#afpcaa" role="tab">AFPCAA</a>
             </li>
+
             <li class="nav-item">
-              <a class="nav-link" id="address-tab" data-bs-toggle="tab" href="#address" role="tab">Address</a>
+              <a class="nav-link" id="guardian-tab" data-bs-toggle="tab" href="#guardian" role="tab">Guardian</a>
             </li>
+
             <li class="nav-item">
-              <a class="nav-link" id="military-tab" data-bs-toggle="tab" href="#military" role="tab">Military Info</a>
+              <a class="nav-link active" id="grantee-tab" data-bs-toggle="tab" href="#grantee" role="tab">Grantee Info</a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" id="contact-tab" data-bs-toggle="tab" href="#contact" role="tab">Contact Info</a>
-            </li>
+          
           </ul>
 
           <!-- Tab content -->
           <div class="tab-content" id="granteeTabContent">
 
-            <!-- Personal Info -->
-            <div class="tab-pane fade show active" id="personal" role="tabpanel">
+            <!-- AFPCAA -->
+            <div class="tab-pane fade" id="afpcaa" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">AFPCAA Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>First Name:</label>{{ afpcaa_form.afpcaa_first_name }}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ afpcaa_form.afpcaa_last_name }}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ afpcaa_form.afpcaa_middle_name }}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ afpcaa_form.afpcaa_ext_name }}</div>
+                  <div class="col-md-6"><label>Office:</label>{{ afpcaa_form.afpcaa_office }}</div>
+                  <div class="col-md-6"><label>Rank:</label>{{ afpcaa_form.afpcaa_rank }}</div>
+                  <div class="col-md-6"><label>BOS:</label>{{ afpcaa_form.afpcaa_bos }}</div>
+                  <div class="col-md-6"><label>AFPSN:</label>{{ afpcaa_form.afpsn }}</div>
+                  <div class="col-md-6"><label>AFPCAA Military Status:</label>{{ afpcaa_form.afpcaa_mil_status }}</div>
+                  <div class="col-md-6"><label>Classification:</label>{{ afpcaa_form.afpcaa_classification }}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ afpcaa_form.afpcaa_cp_number }}</div>
+                  <div class="col-md-6"><label>Email:</label>{{ afpcaa_form.afpcaa_email }}</div>
+                  <div class="col-md-6"><label>Date of Birth:</label>{{ afpcaa_form.afpcaa_dob }}</div>
+                  <div class="col-md-6"><label>Place of Birth:</label>{{ afpcaa_form.afpcaa_pob }}</div>
+                  <div class="col-md-6"><label>Date of Death:</label>{{ afpcaa_form.afpcaa_dod }}</div>
+                  <div class="col-md-6"><label>Civil Status:</label>{{ afpcaa_form.afpcaa_civil_status }}</div>
+                  <div class="col-md-6"><label>Sex:</label>{{ afpcaa_form.afpcaa_sex }}</div>
+                  <div class="col-md-6"><label>Is Solo?:</label>{{ afpcaa_form.is_solo }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Guardian -->
+            <div class="tab-pane fade" id="guardian" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Guardian Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>First Name:</label>{{ guardian_form.guardian_first_name }}</div>
+                  <div class="col-md-6"><label>Last Name:</label>{{ guardian_form.guardian_last_name }}</div>
+                  <div class="col-md-6"><label>Middle Name:</label>{{ guardian_form.guardian_middle_name }}</div>
+                  <div class="col-md-6"><label>Extension Name:</label>{{ guardian_form.guardian_ext_name }}</div>
+                  <div class="col-md-6"><label>Mailing Address:</label>{{ guardian_form.guardian_mailing_address }}</div>
+                  <div class="col-md-6"><label>Provincial Address:</label>{{ guardian_form.guardian_provincial_address }}</div>
+                  <div class="col-md-6"><label>Email:</label>{{ guardian_form.guardian_email }}</div>
+                  <div class="col-md-6"><label>Phone Number:</label>{{ guardian_form.guardian_phone_number }}</div>
+                  <div class="col-md-6"><label>Mobile Number:</label>{{ guardian_form.guardian_cp_number }}</div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- grantee Info -->
+            <div class="tab-pane fade show active" id="grantee" role="tabpanel">
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">Personal Information</div>
                 <div class="card-body row">
@@ -137,12 +183,10 @@
                   <div class="col-md-6"><label>Gender:</label>{{ form.sex }}</div>
                   <div class="col-md-6"><label>Grantee Status:</label>{{ form.grantee_status }}</div>
                 </div>
-              </div>
-            </div>
+                
 
-            <!-- Address -->
-            <div class="tab-pane fade" id="address" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                  <!-- Address -->
+
                 <div class="card-header bg-light font-weight-bold">Address</div>
                 <div class="card-body row">
                   <div class="col-md-6"><label>Region:</label>{{ form.region }}</div>
@@ -155,34 +199,31 @@
                   <div class="col-md-6"><label>Provincial Address:</label>{{ form.provincial_address }}</div>
                   <div class="col-md-6"><label>Zip Code:</label>{{ form.zip_code }}</div>
                 </div>
-              </div>
-            </div>
+          
 
-            <!-- Military Info -->
-            <div class="tab-pane fade" id="military" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                <!-- Military Info -->
+          
                 <div class="card-header bg-light font-weight-bold">Military Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Rank:</label>{{ form.rank }}</div>
+                  <div class="col-md-6"><label>Rank/Title:</label>{{ form.rank }}</div>
                   <div class="col-md-6"><label>Branch of Service:</label>{{ form.bos }}</div>
-                  <div class="col-md-6"><label>AFPCAA:</label>{{ form.grantee_afpcaa }}</div>
                   <div class="col-md-6"><label>AFPCAA Relationship:</label>{{ form.afpcaa_relationship }}</div>
                   <div class="col-md-6"><label>Office:</label>{{ form.office }}</div>
                 </div>
-              </div>
-            </div>
+          
 
-            <!-- Contact Info -->
-            <div class="tab-pane fade" id="contact" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                <!-- Contact Info -->
+            
                 <div class="card-header bg-light font-weight-bold">Contact Information</div>
                 <div class="card-body row">
                   <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}</div>
                   <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}</div>
                   <div class="col-md-6"><label>Email Address:</label>{{ form.grantee_email }}</div>
-                  <div class="col-md-6"><label>Guardian:</label>{{ form.grantee_guardian }}</div>
                 </div>
+
+
               </div>
+
             </div>
 
           </div>
