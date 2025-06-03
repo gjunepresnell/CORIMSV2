@@ -149,9 +149,14 @@ class GranteeCreateView(BSModalCreateView):
         if self.request.POST:
             ctx['afpcaa_form'] = CreateAFPCAAForm(self.request.POST)
             ctx['guardian_form'] = CreateGuardianForm(self.request.POST)
+            ctx['dependent_formset'] = DependentFormSet(self.request.POST, prefix='dependent_afpcaa')
         else:
             ctx['afpcaa_form'] = CreateAFPCAAForm()
             ctx['guardian_form'] = CreateGuardianForm()
+            ctx['dependent_formset'] = DependentFormSet(prefix='dependent_afpcaa')
+        
+
+
         ctx['segment'] = 'grantee'
         ctx['mode'] = 'Create'
         ctx['options'] = get_settings()
@@ -169,10 +174,16 @@ class GranteeCreateView(BSModalCreateView):
         form.instance.municipality = Municipality.objects.get(pk=municipality_id)
         form.instance.barangay = Barangay.objects.get(pk=barangay_id)
 
+        # Set updated_by before saving
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
+
         context = self.get_context_data()
         afpcaa_form = context['afpcaa_form']
         guardian_form = context['guardian_form']
-        if afpcaa_form.is_valid() and guardian_form.is_valid():
+        dependent_formset = context['dependent_formset']
+
+        if afpcaa_form.is_valid() and guardian_form.is_valid() and dependent_formset.is_valid():
             # --- AFPCAA duplicate check ---
             afpcaa_data = afpcaa_form.cleaned_data
             afpcaa_obj = AFPCAA.objects.filter(
@@ -215,13 +226,19 @@ class GranteeCreateView(BSModalCreateView):
             grantee.grantee_guardian = guardian
             grantee.save()
 
+            # Now save the dependent formset
+            with transaction.atomic():
+                self.object = grantee  # for consistency
+                dependent_formset.instance = afpcaa  # <-- set to AFPCAA instance
+                dependent_formset.save()
+
             # Optionally: create GranteeStatusLogs here
             GranteeStatusLogs.objects.create(
-            grantee=grantee,
-            grantee_status=grantee.grantee_status,
-            updated_by=self.request.user if self.request.user.is_authenticated else None,
-            remarks="Newly Created Grantee"
-)
+                grantee=grantee,
+                grantee_status=grantee.grantee_status,
+                updated_by=self.request.user if self.request.user.is_authenticated else None,
+                remarks="Newly Created Grantee"
+            )
 
             return super().form_valid(form)
         else:
@@ -241,6 +258,7 @@ def granteerecords(request, unique_id):
         'uri': 'view_activity',
         'options': get_settings(),
         'granteeprofile': granteeprofile,  # ✅ Correct key for use in the template
+        'grantee_status_list': GranteeStatus.objects.all(),
     }
     return render(request, template, context)
 
@@ -302,7 +320,7 @@ class StatusHistoryListAjaxDatatableView(AjaxDatatableView):
     #     queryset = self.model.objects.filter(profile__unique_id=self.kwargs.get('unique_id'))
     #     return queryset
 
-    
+
 
 class GranteeUpdateView(BSModalUpdateView):
     model = GranteeProfile
@@ -336,6 +354,10 @@ class GranteeUpdateView(BSModalUpdateView):
         afpcaa_form = context['afpcaa_form']
         guardian_form = context['guardian_form']
         grantee = self.get_object()
+
+        # Set updated_by before saving
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
 
         old_status = grantee.grantee_status_id  # Save old status
         # response = super().form_valid(form)  # This saves the new status
@@ -508,6 +530,10 @@ class AFPCAACreateView(BSModalCreateView):
         context = self.get_context_data()
         dependent_formset = context['dependent_formset']
 
+        # Set updated_by before saving
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
+
         if form.is_valid() and dependent_formset.is_valid():
             with transaction.atomic():
                 self.object = form.save()  # ✅ Save AFPCAA instance first
@@ -558,6 +584,10 @@ class AFPCAAUpdateView(BSModalUpdateView):
   def form_valid(self, form):
     context = self.get_context_data()
     dependent_formset = context['dependent_formset']
+
+    # Set updated_by before saving
+    if self.request.user.is_authenticated:
+        form.instance.updated_by = self.request.user
 
     if dependent_formset.is_valid():
         with transaction.atomic():
@@ -802,3 +832,25 @@ def generate_pdf_grantee_profile(request, unique_id):
 
     return response
 
+# ---------------Approval of Grantee Status----------------
+def change_grantee_status(request, unique_id):
+    grantee = get_object_or_404(GranteeProfile, unique_id=unique_id)
+    if request.method == "POST":
+        status_id = request.POST.get("grantee_status")
+        if status_id:
+            from .models import GranteeStatus, GranteeStatusLogs
+            new_status = GranteeStatus.objects.get(pk=status_id)
+            if grantee.grantee_status != new_status:
+                grantee.grantee_status = new_status
+                grantee.save()
+                # Log the change
+                GranteeStatusLogs.objects.create(
+                    grantee=grantee,
+                    grantee_status=new_status,
+                    updated_by=request.user if request.user.is_authenticated else None,
+                    remarks="Changed via profile view"
+                )
+                messages.success(request, "Grantee status updated.")
+    return redirect('view-grantee', unique_id=unique_id)   
+
+#-------------------------------------------------------------------------
