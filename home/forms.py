@@ -244,4 +244,48 @@ class ProfileUserChangePassForm(BSModalModelForm, UserCreationForm):
         model = User
         fields = ['password1', 'password2']
 
+# User Management
+class CreateUserForm2(UserCreationForm):
+  username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  email = forms.EmailField(label='Email', max_length=254, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  password1 = forms.CharField(label='Password', max_length=128, widget=forms.PasswordInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  password2 = forms.CharField(label='Confirm Password', max_length=128, widget=forms.PasswordInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  is_active = forms.BooleanField(label='Is active?', widget=forms.CheckboxInput(attrs={'class': 'form-check-input ms-auto',}), required=False)
+  first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  
+  def clean_username(self):
+    username = self.cleaned_data['username']
+    return username
+  
+  def clean_password(self):
+    password1 = self.cleaned_data['password']
+    return password1
+  
+  class Meta:
+    model = User
+    fields = ['username', 'email', 'first_name', 'last_name', 'password1', 'password2', 'is_active', ]
 
+class UpdateUserForm(UserChangeForm):
+  username = forms.CharField(label='Username', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'readonly': True,}), required=True)
+  email = forms.EmailField(label='Email', max_length=254, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'readonly': True,}), required=True)
+  is_active = forms.BooleanField(label='Is active?', widget=forms.CheckboxInput(attrs={'class': 'form-check-input ms-auto',}), required=False)
+  first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  
+  class Meta:
+    model = User
+    fields = ['username', 'email', 'first_name', 'last_name', 'is_active', ]
+
+class ProfileForm(forms.ModelForm):
+  middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  afpsn = forms.CharField(label='AFPSN', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="Branch of Service", widget=forms.Select(attrs={'class':'form-control form-control-lg select2', 'style': 'width:100%;', }), required=True)
+  office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  role = forms.ModelChoiceField(queryset=Role.objects.all(), label="Role", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  
+  class Meta:
+    model = Profile
+    fields = ['middle_name', 'ext_name', 'afpsn', 'rank', 'bos', 'picture', 'office', 'role', ]
