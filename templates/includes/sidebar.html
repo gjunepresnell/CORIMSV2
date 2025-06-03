@@ -159,6 +159,45 @@
         </a>
       </li>
 
+      <!-- Detailed Reports  -->
+      <li class="nav-item">
+        <a data-bs-toggle="collapse" data-bs-target="#nav-grantees" href="#"
+          class="nav-link text-dark {% active_link 'grantee || grantee ' 'show' %}"
+          aria-controls="nav-grantees" role="button"
+          aria-expanded="false">
+          <i class="material-symbols-rounded opacity-5">account_box</i>
+          <span class="nav-link-text text-dark ms-1">Detailed Reports</span>
+        </a>
+
+        <!-- Grantee Dropdown -->
+        <div class="collapse {% active_link 'grantee || grantee ' 'show' %}"
+          id="nav-grantees">
+          <ul class="nav">
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'application' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'application' %}">
+                  <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
+                  <span class="sidenav-normal ms-1">Application Form</span>
+              </a>
+            </li>
+            
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'grantee' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'grantee' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
+                <span class="sidenav-normal ms-1">Grantee Profile</span>
+              </a>
+            </li>
+
+            <!--<li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'guardian' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'guardian' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">guardian</i></span>
+                <span class="sidenav-normal ms-1">Guardian Management</span>
+              </a>
+            </li>-->
+
+          </ul>
+        </div>
+      </li>
+
       <!-- Administration Dropdown -->
       <li class="nav-item">
         <a data-bs-toggle="collapse" data-bs-target="#nav-administration" href="#"
