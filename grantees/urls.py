@@ -9,6 +9,8 @@ urlpatterns = [
     path('grantee/update/<uuid:unique_id>/', views.GranteeUpdateView.as_view(), name="update-grantee"),
     path('grantee/view/<uuid:unique_id>/', views.granteerecords, name="view-grantee"),
     path('grantee/view/<str:unique_id>/all/', views.ApplicationListAjaxDatatableView.as_view(), name="view-grantee-applications"),
+    path('grantee/history/<uuid:unique_id>/', views.granteehistory, name="view-grantee-history"),
+    path('grantee/history/<str:unique_id>/all/', views.StatusHistoryListAjaxDatatableView.as_view(), name="view-grantee-status-history"),
     path('grantee/delete/<uuid:unique_id>/', views.GranteeDeleteView.as_view(), name="delete-grantee"),
 
     path('afpcaa/', views.afpcaa, name="afpcaa"),

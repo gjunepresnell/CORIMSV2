@@ -145,30 +145,91 @@ class GranteeCreateView(BSModalCreateView):
     success_url = reverse_lazy('grantee')
 
     def get_context_data(self, **kwargs):
-      ctx = super(GranteeCreateView, self).get_context_data(**kwargs)
-      ctx['segment'] = 'grantee'
-      ctx['mode'] = 'Create'
-      ctx['options'] = get_settings()
-      return ctx
-
+        ctx = super().get_context_data(**kwargs)
+        if self.request.POST:
+            ctx['afpcaa_form'] = CreateAFPCAAForm(self.request.POST)
+            ctx['guardian_form'] = CreateGuardianForm(self.request.POST)
+        else:
+            ctx['afpcaa_form'] = CreateAFPCAAForm()
+            ctx['guardian_form'] = CreateGuardianForm()
+        ctx['segment'] = 'grantee'
+        ctx['mode'] = 'Create'
+        ctx['options'] = get_settings()
+        return ctx
     
 
     def form_valid(self, form):
-      region_id = self.request.POST.get("region")
-      province_id = self.request.POST.get("province")
-      municipality_id = self.request.POST.get("municipality")
-      barangay_id = self.request.POST.get("barangay")
+        region_id = self.request.POST.get("region")
+        province_id = self.request.POST.get("province")
+        municipality_id = self.request.POST.get("municipality")
+        barangay_id = self.request.POST.get("barangay")
 
-      form.instance.region = Region.objects.get(pk=region_id)
-      form.instance.province = Province.objects.get(pk=province_id)
-      form.instance.municipality = Municipality.objects.get(pk=municipality_id)
-      form.instance.barangay = Barangay.objects.get(pk=barangay_id)
+        form.instance.region = Region.objects.get(pk=region_id)
+        form.instance.province = Province.objects.get(pk=province_id)
+        form.instance.municipality = Municipality.objects.get(pk=municipality_id)
+        form.instance.barangay = Barangay.objects.get(pk=barangay_id)
 
-      return super().form_valid(form)
+        context = self.get_context_data()
+        afpcaa_form = context['afpcaa_form']
+        guardian_form = context['guardian_form']
+        if afpcaa_form.is_valid() and guardian_form.is_valid():
+            # --- AFPCAA duplicate check ---
+            afpcaa_data = afpcaa_form.cleaned_data
+            afpcaa_obj = AFPCAA.objects.filter(
+                afpcaa_first_name=afpcaa_data['afpcaa_first_name'],
+                afpcaa_last_name=afpcaa_data['afpcaa_last_name'],
+                afpcaa_middle_name=afpcaa_data.get('afpcaa_middle_name')
+            ).first()
+            if not afpcaa_obj:
+                afpcaa = afpcaa_form.save(commit=False)
+                # grantee_profile will be set below
+            else:
+                afpcaa = afpcaa_obj
+
+            # --- Guardian duplicate check ---
+            guardian_data = guardian_form.cleaned_data
+            guardian_obj = Guardian.objects.filter(
+                guardian_first_name=guardian_data['guardian_first_name'],
+                guardian_last_name=guardian_data['guardian_last_name'],
+                guardian_middle_name=guardian_data.get('guardian_middle_name')
+            ).first()
+            if not guardian_obj:
+                guardian = guardian_form.save(commit=False)
+            else:
+                guardian = guardian_obj
+
+            # Save GranteeProfile (so it has a PK)
+            grantee = form.save(commit=False)
+            grantee.save()
+
+            # Save AFPCAA if new, and set relation
+            if not afpcaa.pk:
+                afpcaa.grantee_profile = grantee
+                afpcaa.save()
+            # Save Guardian if new
+            if not guardian.pk:
+                guardian.save()
+
+            # Assign to GranteeProfile and save again
+            grantee.grantee_afpcaa = afpcaa
+            grantee.grantee_guardian = guardian
+            grantee.save()
+
+            # Optionally: create GranteeStatusLogs here
+            GranteeStatusLogs.objects.create(
+            grantee=grantee,
+            grantee_status=grantee.grantee_status,
+            updated_by=self.request.user if self.request.user.is_authenticated else None,
+            remarks="Newly Created Grantee"
+)
+
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
 
       
-    def get_success_url(self):
-      return reverse_lazy('grantee')  # Redirect after saving
+def get_success_url(self):
+    return reverse_lazy('grantee')  # Redirect after saving
 
 
 
@@ -207,6 +268,39 @@ class ApplicationListAjaxDatatableView(AjaxDatatableView):
         # queryset = self.model.objects.filter(granteeprofile__unique_id=self.kwargs.get('unique_id'))
         queryset = self.model.objects.filter(profile__unique_id=self.kwargs.get('unique_id'))
         return queryset
+    
+
+def granteehistory(request, unique_id):
+    template = 'pages/grantees/grantee_history.html'
+    granteeprofile = GranteeProfile.objects.get(unique_id=unique_id)
+    context = {
+        'title': 'Grantee Status History',
+        'uri': 'view-grantee-history',
+        'options': get_settings(),
+        'granteeprofile': granteeprofile,  # ✅ Correct key for use in the template
+    }
+    return render(request, template, context)
+
+class StatusHistoryListAjaxDatatableView(AjaxDatatableView):
+    model = GranteeStatusLogs
+    title = 'Grantee Status History List'
+    initial_order = [["id", "asc"]]
+    length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+    search_values_separator = '+'
+
+
+    column_defs = [
+        {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'updated_by', 'visible': True, 'title': 'User Name', 'className': 'text-center', 'searchable': True},
+        {"name": "updated_at", "title": "Date Updated", "orderable": True, "searchable": True},
+        {"name": "grantee_status", "title": "Grantee Status", "orderable": True, "searchable": True},
+        {"name": "remarks", "title": "Remarks", "orderable": True, "searchable": True},
+    ]
+
+    # def get_initial_queryset(self, request=None):
+    #     # queryset = self.model.objects.filter(granteeprofile__unique_id=self.kwargs.get('unique_id'))
+    #     queryset = self.model.objects.filter(profile__unique_id=self.kwargs.get('unique_id'))
+    #     return queryset
 
     
 
@@ -217,16 +311,57 @@ class GranteeUpdateView(BSModalUpdateView):
     success_message = 'Grantee has been successfully updated.'
     success_url = reverse_lazy('grantee')
 
-
     def get_object(self, queryset=None):
-      return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
+        return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('unique_id'))
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        grantee = self.object
+
+        # Pass AFPCAA and Guardian forms with instance if they exist
+        if self.request.POST:
+            ctx['afpcaa_form'] = CreateAFPCAAForm(self.request.POST, instance=grantee.grantee_afpcaa)
+            ctx['guardian_form'] = CreateGuardianForm(self.request.POST, instance=grantee.grantee_guardian)
+        else:
+            ctx['afpcaa_form'] = CreateAFPCAAForm(instance=grantee.grantee_afpcaa)
+            ctx['guardian_form'] = CreateGuardianForm(instance=grantee.grantee_guardian)
+
         ctx['segment'] = 'grantee'
         ctx['mode'] = 'Update'
         ctx['options'] = get_settings()
         return ctx
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        afpcaa_form = context['afpcaa_form']
+        guardian_form = context['guardian_form']
+        grantee = self.get_object()
+
+        old_status = grantee.grantee_status_id  # Save old status
+        # response = super().form_valid(form)  # This saves the new status
+        new_status = self.object.grantee_status_id  # After save
+        if old_status != new_status:
+            GranteeStatusLogs.objects.create(
+                grantee=self.object,
+                grantee_status=self.object.grantee_status,
+                updated_by=self.request.user if self.request.user.is_authenticated else None,
+                remarks="Status changed"
+            )
+       
+        if afpcaa_form.is_valid() and guardian_form.is_valid():
+            # Save AFPCAA and Guardian updates
+            afpcaa = afpcaa_form.save()
+            guardian = guardian_form.save()
+
+            # Assign updated instances to GranteeProfile
+            grantee = form.save(commit=False)
+            grantee.grantee_afpcaa = afpcaa
+            grantee.grantee_guardian = guardian
+            grantee.save()
+
+            return super().form_valid(form)
+        else:
+            return self.form_invalid(form)
 
 
     def get_success_url(self):
