@@ -11,6 +11,19 @@
   </div>
 </div>
 
+<style>
+  .select2-container .select2-selection--single {
+    height: 35px !important;  
+  }
+
+  #avatar-preview {
+    border: 3px solid #000000;
+    border-radius: 8px;
+    padding: 2px;
+    background: #fff;
+  }
+</style>
+
 <div class="content">
   {% for message in messages %}
     <div class="alert alert-{{ message.tags }}">{{ message }}</div>
@@ -126,10 +139,27 @@
           <label>Mobile Number:</label>
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
+
+      {% if request.user.profile.role.role == 'EPA' %}
+        <div class="col-md-6">
+          <label>Grantee Status:</label>
+          <form id="status-form" method="post" action="{% url 'change-grantee-status' granteeprofile.unique_id %}">
+            {% csrf_token %}
+            <select name="grantee_status" class="form-control form-control-sm border border-radius-md select2" style="width:100%;" onchange="this.form.submit()">
+              {% for status in grantee_status_list %}
+                <option value="{{ status.pk }}" {% if status == granteeprofile.grantee_status %}selected{% endif %}>
+                  {{ status }}
+                </option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+      {% else %}
         <div class="col-md-6">
           <label>Grantee Status:</label>
           <p>{{ granteeprofile.grantee_status }}</p>
         </div>
+      {% endif %}
       </div>
 
     
