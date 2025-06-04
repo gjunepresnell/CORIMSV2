@@ -24,10 +24,10 @@ class ApplicationForm(forms.ModelForm):
     course = forms.CharField(label='Course', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
     gwa = forms.DecimalField(label='General Weighted Average', max_digits=4, decimal_places=2, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
     y_e_t_graduate_col = forms.CharField(label='Expected Year to Graduate', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-    status = forms.ModelChoiceField(queryset=AppStatus.objects.all(), label="Application Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    # status = forms.ModelChoiceField(queryset=AppStatus.objects.all(), label="Application Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
     class Meta:
         model = Application
-        fields = ['profile', 'program', 'app_school', 'date_applied', 'date_approved', 'schoolyr_applied', 'schoolyr_approved', 'educ_level', 'educyr_level', 'course', 'gwa', 'y_e_t_graduate_col', 'status']
+        fields = ['profile', 'program', 'app_school', 'date_applied', 'date_approved', 'schoolyr_applied', 'schoolyr_approved', 'educ_level', 'educyr_level', 'course', 'gwa', 'y_e_t_graduate_col']
 
 
 

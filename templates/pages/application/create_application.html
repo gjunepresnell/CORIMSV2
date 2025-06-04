@@ -20,6 +20,19 @@
     {% endif %}
   {% endfor %}
 
+<style>
+    .select2-container .select2-selection--single {
+      height: 35px !important;  
+    }
+
+    #avatar-preview {
+      border: 3px solid #000000;
+      border-radius: 8px;
+      padding: 2px;
+      background: #fff;
+}
+</style>
+
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">
       
@@ -75,7 +88,7 @@
           
           
           <div class="modal-footer">
-            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'application' %}'">Close</button>
             <button type="submit" class="btn btn-primary" form="create_application_form">{{ mode|title }}</button>
           </div>
         
