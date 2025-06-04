@@ -158,7 +158,33 @@
                       {{ dependent_formset.management_form }}
                       {% for form in dependent_formset %}
                         <div class="formset-form border p-3 mb-3 col-12">
-                          {{ form.as_p }}
+                          <div class="row">
+                            <div class="col-md-6">
+                              {{ form.full_name.label_tag }} {{ form.full_name }}
+                              {% if form.full_name.errors %}
+                                <div class="text-danger small">{{ form.full_name.errors.0 }}</div>
+                              {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                              {{ form.dob.label_tag }} {{ form.dob }}
+                              {% if form.dob.errors %}
+                                <div class="text-danger small">{{ form.dob.errors.0 }}</div>
+                              {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                              {{ form.year_level.label_tag }} {{ form.year_level }}
+                              {% if form.year_level.errors %}
+                                <div class="text-danger small">{{ form.year_level.errors.0 }}</div>
+                              {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                              {{ form.educ_program.label_tag }} {{ form.educ_program }}
+                              {% if form.educ_program.errors %}
+                                <div class="text-danger small">{{ form.educ_program.errors.0 }}</div>
+                              {% endif %}
+                            </div>
+                            <!-- Add more fields as needed, always wrapping in col-md-6 -->
+                          </div>
                         </div>
                       {% endfor %}
                     </div>
