@@ -1,9 +1,8 @@
 from django import forms
-from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
-from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from .models import TuitionFee  
+from grantees.models import GranteeProfile  
 
 
 class TuitionFeeForm(forms.ModelForm):
@@ -30,7 +29,7 @@ class TuitionFeeForm(forms.ModelForm):
     bank_name = forms.CharField(label='Bank Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
     acct_number = forms.CharField(label='Account Number', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
     or_number = forms.CharField(label='OR Number', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-    or_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm'}))
+    or_date = forms.DateField(label='OR Date',widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm'}))
     remarks = forms.CharField(label='Remarks', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
     date_booker = forms.DateField(widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm'}))
     payment_order = forms.CharField(label='Payment Order', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
@@ -60,109 +59,75 @@ class TuitionFeeForm(forms.ModelForm):
 
 
 
-# class TuitionFilterForm(forms.Form):
-#     profile = forms.ModelChoiceField(
-#         queryset=GranteeProfile.objects.all(),
-#         label="Grantee",
-#         widget=forms.Select(attrs={
-#             'class': 'form-control form-control-sm select2',
-#             'id': 'id_grantee'
-#         }),
-#         required=False
-#     )
+class TuitionFilterForm(forms.Form):
+    profile = forms.ModelChoiceField(
+        queryset=GranteeProfile.objects.all(),
+        label="Grantee",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_grantee'
+        }),
+        required=False
+    )
 
-#     application = forms.ModelChoiceField(
-#          queryset=Application.objects.all(),
-#         label="Application",
-#         widget=forms.Select(attrs={
-#             'class': 'form-control form-control-sm select2'
-#             'id': 'id_application'
-#         }),
-#         required=False
-#     )
+    application = forms.ModelChoiceField(
+        queryset=Application.objects.all(),
+        label="Application",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_application'
+        }),
+        required=False
+    )
 
-    # date_applied_to = forms.DateField(
-    #     label="To",
-    #     widget=forms.DateInput(attrs={
-    #         'class': 'form-control form-control-sm',
-    #         'type': 'date',
-    #         'id': 'id_date_applied_to'
-    #     }),
-    #     required=False
-    # )
+    tuition_souce = forms.ModelChoiceField(
+        queryset=TuitionSource.objects.all(),
+        label="Tuition Source",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_tuition_souce'
+        }),
+        required=False
+    )
 
-    # date_approved_from = forms.DateField(
-    #     label="Date Approved (From)",
-    #     widget=forms.DateInput(attrs={
-    #         'class': 'form-control form-control-sm',
-    #         'type': 'date',
-    #         'id': 'id_date_approved_from'
-    #     }),
-    #     required=False
-    # )
+    status = forms.ModelChoiceField(
+        queryset=PaymentStatus.objects.all(),
+        label="Payment Status",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_status'
+        }),
+        required=False
+    )
 
-    # date_approved_to = forms.DateField(
-    #     label="To",
-    #     widget=forms.DateInput(attrs={
-    #         'class': 'form-control form-control-sm',
-    #         'type': 'date',
-    #         'id': 'id_date_approved_to'
-    #     }),
-    #     required=False
-    # )
+    date_processed = forms.DateField(
+        label="Date Processed",
+        widget=forms.DateInput(attrs={
+            'class': 'form-control form-control-sm',
+            'type': 'date',
+            'id': 'id_date_processed'
+        }),
+        required=False
+    )
 
-    # program = forms.ModelChoiceField(
-    #     queryset=Program.objects.all(),
-    #     label="Program",
-    #     widget=forms.Select(attrs={
-    #         'class': 'form-control form-control-sm select2',
-    #         'id': 'id_program'
-    #     }),
-    #     required=False
-    # )
+    payment_number = forms.ModelChoiceField(
+        queryset=TuitionFee.objects.values_list('payment_number', flat=True).distinct(),
+        label="Payment Number",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_payment_number'
+        }),
+        required=False
+    )
 
-    # app_school = forms.ModelChoiceField(
-    #     queryset=SchoolList.objects.all(),
-    #     label="School",
-    #     widget=forms.Select(attrs={
-    #         'class': 'form-control form-control-sm select2',
-    #         'id': 'id_app_school'
-    #     }),
-    #     required=False
-    # )
+    account = forms.ModelChoiceField(
+        queryset=EBSOAcct.objects.all(),
+        label="EBSO Account",
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_account'
+        }),
+        required=False
+    )
 
-    # educ_level = forms.ModelChoiceField(
-    #     queryset=EducLevel.objects.all(),
-    #     label="Education Level",
-    #     widget=forms.Select(attrs={
-    #         'class': 'form-control form-control-sm select2',
-    #         'id': 'id_educ_level'
-    #     }),
-    #     required=False
-    # )
-
-    # status = forms.ModelChoiceField(
-    #     queryset=AppStatus.objects.all(),
-    #     label="Status",
-    #     widget=forms.Select(attrs={
-    #         'class': 'form-control form-control-sm select2',
-    #         'id': 'id_status'
-    #     }),
-    #     required=False
-    # )
-
-# class TuitionFeeFilterForm(forms.Form):
-#     application = forms.ModelChoiceField(
-#         queryset=TuitionFee.objects.values_list('application', flat=True).distinct(),
-#         required=False,
-#         label='Application'
-#     )
-#     batch_file = forms.ModelChoiceField(queryset=BatchFile.objects.all(), required=False)
-#     status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), required=False)
-#     account = forms.ModelChoiceField(queryset=EBSOAcct.objects.all(), required=False)
-#     mode = forms.ModelChoiceField(queryset=Mode.objects.all(), required=False)
-
-#     def __init__(self, *args, **kwargs):
-#         super().__init__(*args, **kwargs)
-#         for field in self.fields.values():
-#             field.widget.attrs.update({'class': 'form-control select2'})
+    
