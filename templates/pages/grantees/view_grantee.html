@@ -80,7 +80,9 @@
       <!-- Grantee Info as Labels -->
       <style>
 
-       
+        .select2-container .select2-selection--single {
+              height: 35px !important;  
+            }
 
         .profile-section label {
           font-weight: bold;
@@ -140,7 +142,7 @@
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
 
-      {% if request.user.profile.role.role == 'EPA' %}
+      {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
         <div class="col-md-6">
           <label>Grantee Status:</label>
           <form id="status-form" method="post" action="{% url 'change-grantee-status' granteeprofile.unique_id %}">
