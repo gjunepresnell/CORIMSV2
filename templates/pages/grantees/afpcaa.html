@@ -15,7 +15,7 @@
                 {% endif %}
                 {% endfor %}
 
-
+              
                 <div class="accordion mb-4" id="filterAccordion">
                     <div class="accordion-item">
                     <h2 class="accordion-header" id="filterHeading">
@@ -23,15 +23,29 @@
                         Filter Applications
                         </button>
                     </h2>
+                    <style>
+                      .select2-container .select2-selection--single {
+                        height: 35px !important;  
+                      }
+
+                      #avatar-preview {
+                        border: 3px solid #000000;
+                        border-radius: 8px;
+                        padding: 2px;
+                        background: #fff;
+                      }
+                    </style>
+
                     <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
                         <div class="accordion-body">
                         <form method="get" id="filter-form">
                             <div class="row g-3">
-                            <div class="col-md-4">
+                              <div class="col-md-4">
                                 {{ form.afpcaa.label_tag }} {{ form.afpcaa }}
-                            </div>
-                        
-                            
+                              </div>
+                              <div class="col-md-4">
+                                {{ form.afpcaa_mil_status.label_tag }} {{ form.afpcaa_mil_status }}
+                              </div>
                             </div>
                         </form>
                         </div>
@@ -87,7 +101,15 @@
             const url = `all/?afpcaa=${afpcaaId}`;
             $('#tbl_data').DataTable().ajax.url(url).load();
         });
-  
+
+        // Handle AFPCAA Military Status Filter Change
+        $('#id_afpcaa_mil_status').on('change', function () {
+            const afpcaaId = $('#id_afpcaa').val();
+            const afpcaa_mil_status = $(this).val();
+            const url = `all/?afpcaa=${afpcaaId}&afpcaa_mil_status=${afpcaa_mil_status}`;
+            $('#tbl_data').DataTable().ajax.url(url).load();
+        });
+
     </script>
 
   <script>

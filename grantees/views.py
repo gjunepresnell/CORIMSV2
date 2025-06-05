@@ -83,7 +83,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
@@ -323,10 +323,7 @@ class StatusHistoryListAjaxDatatableView(AjaxDatatableView):
         if grantee_id:
             queryset = queryset.filter(grantee__unique_id=grantee_id)
         return queryset
-    # def get_initial_queryset(self, request=None):
-    #     # queryset = self.model.objects.filter(granteeprofile__unique_id=self.kwargs.get('unique_id'))
-    #     queryset = self.model.objects.filter(profile__unique_id=self.kwargs.get('unique_id'))
-    #     return queryset
+    
 
 
 
@@ -507,6 +504,10 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
     if afpcaa:
         queryset = queryset.filter(id=afpcaa)
     
+    afpcaa_status = self.request.GET.get('afpcaa_mil_status', None)
+    if afpcaa_status:
+        queryset = queryset.filter(afpcaa_mil_status=afpcaa_status)
+
     
     return queryset
 
