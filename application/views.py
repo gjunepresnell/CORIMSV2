@@ -183,6 +183,15 @@ def update_application_status(request, unique_id):
                     application.status = new_status
                     application.save()
 
+                    if new_status.id == 2:  # ID 2 = Approved
+                        try:
+                            new_grantee_status = GranteeStatus.objects.get(grantee_status__iexact="New Grantee")
+                            application.profile.grantee_status = new_grantee_status
+                            application.profile.save()
+                        except GranteeStatus.DoesNotExist:
+                            messages.warning(request, '⚠️ "New Grantee" status not found. Grantee status not updated.')
+
+
                     note = f'Status changed from "{old_status_name}" to "{new_status_name}".'
                     if remarks:
                         note += f" Remarks: {remarks}"
@@ -204,6 +213,36 @@ def update_application_status(request, unique_id):
             messages.error(request, "⚠️ No status selected.")
 
     return HttpResponseRedirect(reverse('view-application', args=[unique_id]))
+
+
+def get_educ_year_levels(request):
+    educ_level_id = request.GET.get('educ_level_id')
+    print("Received educ_level_id:", educ_level_id)
+    choices = []
+
+    if educ_level_id:
+        try:
+            educ_level = EducLevel.objects.get(id=educ_level_id)
+            print("EducLevel name:", educ_level.educ_level)
+            name = educ_level.educ_level.lower().replace(" ", "")
+            if 'elementary' in name:
+                choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
+            elif 'highschool' in name:
+                choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
+            elif 'college' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
+                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
+                           for i in range(1, 7)]
+            elif 'graduate' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
+                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
+            elif 'tech' in name or 'voc' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year', f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
+
+        except EducLevel.DoesNotExist:
+            pass
+
+    return JsonResponse([{'value': val, 'display': disp} for val, disp in choices], safe=False)
 
 
 
@@ -246,7 +285,7 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
         date_approved_from = self.request.GET.get('date_approved_from')
         date_approved_to = self.request.GET.get('date_approved_to')
 
-        # Apply filters
+        
         if profile:
             qs = qs.filter(profile__id=profile)
         if program:
@@ -314,7 +353,7 @@ class ApplicationCreateView(BSModalCreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.POST:
-            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES,prefix='attachment_set')
+            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
         else:
             context['formset'] = AttachmentFormSet(prefix='attachment_set')
         context['segment'] = 'application'
@@ -323,27 +362,23 @@ class ApplicationCreateView(BSModalCreateView):
         return context
 
     def form_valid(self, form):
-      self.object = form.save(commit=False)
-      formset = AttachmentFormSet(
-          self.request.POST,
-          self.request.FILES,
-          prefix='attachment_set'  
-      )
+        self.object = form.save(commit=False)
+        formset = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
 
-      # Set updated_by before saving
-      if self.request.user.is_authenticated:
-        form.instance.updated_by = self.request.user
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
 
+        if formset.is_valid():
+            self.object.save()
+            attachments = formset.save(commit=False)
+            for attachment in attachments:
+                attachment.application = self.object
+                attachment.save()
+            return super().form_valid(form)
+        else:
+            
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
-      if formset.is_valid():
-          self.object.save()  
-          attachments = formset.save(commit=False)
-          for attachment in attachments:
-              attachment.application = self.object
-              attachment.save()
-          return super().form_valid(form)
-      else:
-          return self.form_invalid(form)
 
 
 class ApplicationUpdateView(BSModalUpdateView):
@@ -375,7 +410,7 @@ class ApplicationUpdateView(BSModalUpdateView):
         context = self.get_context_data()
         formset = context['formset']
         
-        # Set updated_by before saving
+        
         if self.request.user.is_authenticated:
             form.instance.updated_by = self.request.user
 
@@ -395,7 +430,7 @@ class ApplicationUpdateView(BSModalUpdateView):
                         note=f'Status changed from "{old_status}" to "{new_status}"'
                     )
                 
-                # Save attachments
+           
                 attachments = formset.save(commit=False)
                 for attachment in attachments:
                     attachment.application = self.object
@@ -408,12 +443,8 @@ class ApplicationUpdateView(BSModalUpdateView):
         return self.form_invalid(form)
 
 
-
-
-
     def get_success_url(self):
-        return reverse_lazy('application')  # Redirect after saving
-
+        return reverse_lazy('application')  
 
 class ApplicationDeleteView(BSModalDeleteView):
   model = Application
@@ -429,7 +460,7 @@ class ApplicationDeleteView(BSModalDeleteView):
       ctx['segment'] = 'Application'
       ctx['mode'] = 'Delete'
       ctx['options'] = get_settings()
-      ctx['object_name'] = self.object.profile  # Or whatever field identifies the Guardian
+      ctx['object_name'] = self.object.profile  
       return ctx
   
 
@@ -446,7 +477,7 @@ class ApplicationHistoryView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['application'] = self.application
         
-        # Add remarks attribute to each log in the queryset
+        
         for log in context['logs']:
             if log.note and "Remarks:" in log.note:
                 parts = log.note.split("Remarks:", 1)

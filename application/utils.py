@@ -7,7 +7,7 @@ def get_changes(old_instance, new_instance, fields=None):
     """
     changes = {}
     if not old_instance:
-        return changes  # No old to compare
+        return changes  
 
     for field in (fields or new_instance._meta.fields):
         field_name = field.name if hasattr(field, 'name') else field

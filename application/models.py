@@ -64,7 +64,7 @@ class Attachment(CommonInfo):
 class ApplicationLog(models.Model):
     application = models.ForeignKey('Application', on_delete=models.CASCADE, related_name='logs')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
-    action = models.CharField(max_length=100)  # e.g., 'created', 'updated', 'deleted', 'status changed'
+    action = models.CharField(max_length=100) 
     timestamp = models.DateTimeField(auto_now_add=True)
     note = models.TextField(blank=True, null=True)
 
