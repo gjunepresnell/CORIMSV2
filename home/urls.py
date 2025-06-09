@@ -8,6 +8,11 @@ urlpatterns = [
   path('index/', views.index, name='index'),
   path('users/', views.users_view, name="users"),
   path('users/all/', views.UserAjaxDatatableView.as_view(), name="view-users"),
+  path('users/create/', views.create_user, name="create-user"),
+  path('users/update/<int:pk>/', views.update_user, name="update-user"),
+  path('users/delete/<int:pk>/', views.UserDeleteView.as_view(), name="delete-user"),
+  path('users/change-password/<int:pk>/', views.change_password_user, name="change-password-user"),
+
   path('ranks/', views.ranks_view, name="ranks"),
   path('ranks/all/', views.RankAjaxDatatableView.as_view(), name="view-ranks"),  
   path('ranks/create/', views.RankCreateView.as_view(), name="create-rank"),

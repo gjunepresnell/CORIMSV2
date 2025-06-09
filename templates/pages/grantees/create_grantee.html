@@ -22,9 +22,13 @@
 
   <div class="card card-{{ options.theme_color }} card-outline">
     <div class="card-body">
-      
       <form id="create_grantee_form" novalidate method="post" action="{% url 'create-grantee' %}" enctype="multipart/form-data">
           {% csrf_token %}
+          {{ form.non_field_errors }}
+          {{ afpcaa_form.non_field_errors }}
+          {{ guardian_form.non_field_errors }}
+
+         
           
           <div id="profile-title">Grantee Profile</div>
           <div id="profile-divider"></div>
@@ -78,95 +82,187 @@
 
           <ul class="nav nav-tabs mb-3" id="granteeTab" role="tablist">
             <li class="nav-item">
-              <a class="nav-link active" id="personal-tab" data-bs-toggle="tab" href="#personal" role="tab">Personal Info</a>
+              <a class="nav-link" id="afpcaa-tab" data-bs-toggle="tab" href="#afpcaa" role="tab">AFPCAA</a>
             </li>
+
             <li class="nav-item">
-              <a class="nav-link" id="address-tab" data-bs-toggle="tab" href="#address" role="tab">Address</a>
+              <a class="nav-link" id="dependents-formset-tab" data-bs-toggle="tab" href="#dependents-formset" role="tab">Dependents</a>
             </li>
+
             <li class="nav-item">
-              <a class="nav-link" id="military-tab" data-bs-toggle="tab" href="#military" role="tab">Military Info</a>
+              <a class="nav-link" id="guardian-tab" data-bs-toggle="tab" href="#guardian" role="tab">Guardian</a>
             </li>
+
             <li class="nav-item">
-              <a class="nav-link" id="contact-tab" data-bs-toggle="tab" href="#contact" role="tab">Contact Info</a>
+              <a class="nav-link active" id="grantee-tab" data-bs-toggle="tab" href="#grantee" role="tab">Grantee Info</a>
             </li>
+          
           </ul>
 
           <!-- Tab content -->
           <div class="tab-content" id="granteeTabContent">
+            
+            <!-- AFPCAA -->
+            <div class="tab-pane fade" id="afpcaa" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">AFPCAA Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_first_name.label }}{% if afpcaa_form.afpcaa_first_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_first_name }}{% if afpcaa_form.afpcaa_first_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_first_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_last_name.label }}{% if afpcaa_form.afpcaa_last_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_last_name }}{% if afpcaa_form.afpcaa_last_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_last_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_middle_name.label }}{% if afpcaa_form.afpcaa_middle_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_middle_name }}{% if afpcaa_form.afpcaa_middle_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_ext_name.label }}{% if afpcaa_form.afpcaa_ext_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_ext_name }}{% if afpcaa_form.afpcaa_ext_name.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_office.label }}{% if afpcaa_form.afpcaa_office.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_office }}{% if afpcaa_form.afpcaa_office.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_office.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_rank.label }}{% if afpcaa_form.afpcaa_rank.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_rank }}{% if afpcaa_form.afpcaa_rank.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_rank.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_bos.label }}{% if afpcaa_form.afpcaa_bos.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_bos }}{% if afpcaa_form.afpcaa_bos.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_bos.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpsn.label }}{% if afpcaa_form.afpsn.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpsn }}{% if afpcaa_form.afpsn.errors %}<div class="text-danger small">{{ afpcaa_form.afpsn.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_mil_status.label }}{% if afpcaa_form.afpcaa_mil_status.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_mil_status }}{% if afpcaa_form.afpcaa_mil_status.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_mil_status.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_classification.label }}{% if afpcaa_form.afpcaa_classification.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_classification }}{% if afpcaa_form.afpcaa_classification.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_classification.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_cp_number.label }}{% if afpcaa_form.afpcaa_cp_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_cp_number }}{% if afpcaa_form.afpcaa_cp_number.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_cp_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_email.label }}{% if afpcaa_form.afpcaa_email.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_email }}{% if afpcaa_form.afpcaa_email.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_email.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_dob.label }}{% if afpcaa_form.afpcaa_dob.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_dob }}{% if afpcaa_form.afpcaa_dob.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_dob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_pob.label }}{% if afpcaa_form.afpcaa_pob.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_pob }}{% if afpcaa_form.afpcaa_pob.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_pob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_dod.label }}{% if afpcaa_form.afpcaa_dod.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_dod }}{% if afpcaa_form.afpcaa_dod.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_dod.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_civil_status.label }}{% if afpcaa_form.afpcaa_civil_status.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_civil_status }}{% if afpcaa_form.afpcaa_civil_status.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_civil_status.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.afpcaa_sex.label }}{% if afpcaa_form.afpcaa_sex.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.afpcaa_sex }}{% if afpcaa_form.afpcaa_sex.errors %}<div class="text-danger small">{{ afpcaa_form.afpcaa_sex.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ afpcaa_form.is_solo.label }}{% if afpcaa_form.is_solo.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ afpcaa_form.is_solo }}{% if afpcaa_form.is_solo.errors %}<div class="text-danger small">{{ afpcaa_form.is_solo.errors.0 }}</div>{% endif %}</div>
+                </div>
+              </div>
+            </div>
 
-            <!-- Personal Info -->
-            <div class="tab-pane fade show active" id="personal" role="tabpanel">
+            <!-- Dependents -->
+            <div class="tab-pane fade" id="dependents-formset" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Dependents</div>
+                  <div class="card-body row" id="formset-container">
+                    {{ dependent_formset.management_form }}
+                    {% for form in dependent_formset %}
+                      <div class="formset-form border p-3 mb-3">
+                        <div class="row">
+                          
+                          <div class="col-md-6">
+                            <label>{{ form.full_name.label }}{% if form.full_name.field.required %}<span style="color:red">*</span>{% endif %}</label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors.0 }}</div>{% endif %}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>{{ form.dob.label }}{% if form.dob.field.required %}<span style="color:red">*</span>{% endif %}</label>
+                            {{ form.dob }}
+                            {% if form.dob.errors %}<div class="text-danger small">{{ form.dob.errors.0 }}</div>{% endif %}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>{{ form.year_level.label }}{% if form.year_level.field.required %}<span style="color:red">*</span>{% endif %}</label>
+                            {{ form.year_level }}
+                            {% if form.year_level.errors %}<div class="text-danger small">{{ form.year_level.errors.0 }}</div>{% endif %}
+                          </div>
+
+                          <div class="col-md-6">
+                            <label>{{ form.educ_program.label }}{% if form.educ_program.field.required %}<span style="color:red">*</span>{% endif %}</label>
+                            {{ form.educ_program }}
+                            {% if form.educ_program.errors %}<div class="text-danger small">{{ form.educ_program.errors.0 }}</div>{% endif %}
+                          </div>
+
+                          <div class="col-12">
+                            {% if form.DELETE %}
+                              <label>Delete:</label> {{ form.DELETE }}
+                            {% endif %}
+                          </div>
+
+                        </div>
+                      </div>
+                    {% endfor %}
+                    <button type="button" class="btn btn-sm btn-secondary" id="add-dependent">Add More</button>
+                  </div>
+              </div>
+            </div>
+
+            <!-- Guardian -->
+            <div class="tab-pane fade" id="guardian" role="tabpanel">
+              <div class="card mb-3 border border-secondary">
+                <div class="card-header bg-light font-weight-bold">Guardian Information</div>
+                <div class="card-body row">
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_first_name.label }}{% if guardian_form.guardian_first_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_first_name }}{% if guardian_form.guardian_first_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_first_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_last_name.label }}{% if guardian_form.guardian_last_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_last_name }}{% if guardian_form.guardian_last_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_last_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_middle_name.label }}{% if guardian_form.guardian_middle_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_middle_name }}{% if guardian_form.guardian_middle_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_ext_name.label }}{% if guardian_form.guardian_ext_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_ext_name }}{% if guardian_form.guardian_ext_name.errors %}<div class="text-danger small">{{ guardian_form.guardian_ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_mailing_address.label }}{% if guardian_form.guardian_mailing_address.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_mailing_address }}{% if guardian_form.guardian_mailing_address.errors %}<div class="text-danger small">{{ guardian_form.guardian_mailing_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_provincial_address.label }}{% if guardian_form.guardian_provincial_address.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_provincial_address }}{% if guardian_form.guardian_provincial_address.errors %}<div class="text-danger small">{{ guardian_form.guardian_provincial_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_email.label }}{% if guardian_form.guardian_email.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_email }}{% if guardian_form.guardian_email.errors %}<div class="text-danger small">{{ guardian_form.guardian_email.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_phone_number.label }}{% if guardian_form.guardian_phone_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_phone_number }}{% if guardian_form.guardian_phone_number.errors %}<div class="text-danger small">{{ guardian_form.guardian_phone_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ guardian_form.guardian_cp_number.label }}{% if guardian_form.guardian_cp_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ guardian_form.guardian_cp_number }}{% if guardian_form.guardian_cp_number.errors %}<div class="text-danger small">{{ guardian_form.guardian_cp_number.errors.0 }}</div>{% endif %}</div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- grantee Info -->
+            <div class="tab-pane fade show active" id="grantee" role="tabpanel">
               <div class="card mb-3 border border-secondary">
                 <div class="card-header bg-light font-weight-bold">Personal Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>First Name:</label>{{ form.firstname }}</div>
-                  <div class="col-md-6"><label>Middle Name:</label>{{ form.middle_name }}</div>
-                  <div class="col-md-6"><label>Last Name:</label>{{ form.lastname }}</div>
-                  <div class="col-md-6"><label>Extension Name:</label>{{ form.ext_name }}</div>
-                  <div class="col-md-6"><label>Date of Birth:</label>{{ form.dob }}</div>
-                  <div class="col-md-6"><label>Place of Birth:</label>{{ form.pob }}</div>
-                  <div class="col-md-6"><label>Religion:</label>{{ form.religion }}</div>
-                  <div class="col-md-6"><label>Civil Status:</label>{{ form.civil_status }}</div>
-                  <div class="col-md-6"><label>Gender:</label>{{ form.sex }}</div>
-                  <div class="col-md-6"><label>Grantee Status:</label>{{ form.grantee_status }}</div>
-                </div>
-              </div>
-            </div>
+                  <div class="col-md-6"><label>{{ form.firstname.label }}{% if form.firstname.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.firstname }}{% if form.firstname.errors %}<div class="text-danger small">{{ form.firstname.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.middle_name.label }}{% if form.middle_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.middle_name }}{% if form.middle_name.errors %}<div class="text-danger small">{{ form.middle_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.lastname.label }}{% if form.lastname.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.lastname }}{% if form.lastname.errors %}<div class="text-danger small">{{ form.lastname.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.ext_name.label }}{% if form.ext_name.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.ext_name }}{% if form.ext_name.errors %}<div class="text-danger small">{{ form.ext_name.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.dob.label }}{% if form.dob.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.dob }}{% if form.dob.errors %}<div class="text-danger small">{{ form.dob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.pob.label }}{% if form.pob.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.pob }}{% if form.pob.errors %}<div class="text-danger small">{{ form.pob.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.religion.label }}{% if form.religion.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.religion }}{% if form.religion.errors %}<div class="text-danger small">{{ form.religion.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.sex.label }}{% if form.sex.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.sex }}{% if form.sex.errors %}<div class="text-danger small">{{ form.sex.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.civil_status.label }}{% if form.civil_status.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.civil_status }}{% if form.civil_status.errors %}<div class="text-danger small">{{ form.civil_status.errors.0 }}</div>{% endif %}</div>
 
-            <!-- Address -->
-            <div class="tab-pane fade" id="address" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                </div>
+                
+
+                  <!-- Address -->
+
                 <div class="card-header bg-light font-weight-bold">Address</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Region:</label>{{ form.region }}</div>
-                  <div class="col-md-6"><label>Province:</label>{{ form.province }}</div>
-                  <div class="col-md-6"><label>Municipality:</label>{{ form.municipality }}</div>
-                  <div class="col-md-6"><label>Barangay:</label>{{ form.barangay }}</div>
-                  <div class="col-md-6"><label>House Number:</label>{{ form.house_number }}</div>
-                  <div class="col-md-6"><label>Street:</label>{{ form.street }}</div>
-                  <div class="col-md-6"><label>Mailing Address:</label>{{ form.mailing_address }}</div>
-                  <div class="col-md-6"><label>Provincial Address:</label>{{ form.provincial_address }}</div>
-                  <div class="col-md-6"><label>Zip Code:</label>{{ form.zip_code }}</div>
+                
+                  <div class="col-md-6"><label>{{ form.region.label }}{% if form.region.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.region }}{% if form.region.errors %}<div class="text-danger small">{{ form.region.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.province.label }}{% if form.province.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.province }}{% if form.province.errors %}<div class="text-danger small">{{ form.province.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.municipality.label }}{% if form.municipality.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.municipality }}{% if form.municipality.errors %}<div class="text-danger small">{{ form.municipality.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.barangay.label }}{% if form.barangay.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.barangay }}{% if form.barangay.errors %}<div class="text-danger small">{{ form.barangay.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.house_number.label }}{% if form.house_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.house_number }}{% if form.house_number.errors %}<div class="text-danger small">{{ form.house_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.street.label }}{% if form.street.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.street }}{% if form.street.errors %}<div class="text-danger small">{{ form.street.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.mailing_address.label }}{% if form.mailing_address.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.mailing_address }}{% if form.mailing_address.errors %}<div class="text-danger small">{{ form.mailing_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.provincial_address.label }}{% if form.provincial_address.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.provincial_address }}{% if form.provincial_address.errors %}<div class="text-danger small">{{ form.provincial_address.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.zip_code.label }}{% if form.zip_code.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.zip_code }}{% if form.zip_code.errors %}<div class="text-danger small">{{ form.zip_code.errors.0 }}</div>{% endif %}</div>
                 </div>
-              </div>
-            </div>
+          
 
-            <!-- Military Info -->
-            <div class="tab-pane fade" id="military" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                <!-- Military Info -->
+          
                 <div class="card-header bg-light font-weight-bold">Military Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Rank:</label>{{ form.rank }}</div>
-                  <div class="col-md-6"><label>Branch of Service:</label>{{ form.bos }}</div>
-                  <div class="col-md-6"><label>AFPCAA:</label>{{ form.grantee_afpcaa }}</div>
-                  <div class="col-md-6"><label>AFPCAA Relationship:</label>{{ form.afpcaa_relationship }}</div>
-                  <div class="col-md-6"><label>Office:</label>{{ form.office }}</div>
+                  <div class="col-md-6"><label>{{ form.rank.label }}{% if form.rank.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.rank }}{% if form.rank.errors %}<div class="text-danger small">{{ form.rank.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.bos.label }}{% if form.bos.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.bos }}{% if form.bos.errors %}<div class="text-danger small">{{ form.bos.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.afpcaa_relationship.label }}{% if form.afpcaa_relationship.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.afpcaa_relationship }}{% if form.afpcaa_relationship.errors %}<div class="text-danger small">{{ form.afpcaa_relationship.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.office.label }}{% if form.office.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.office }}{% if form.office.errors %}<div class="text-danger small">{{ form.office.errors.0 }}</div>{% endif %}</div>
                 </div>
-              </div>
-            </div>
 
-            <!-- Contact Info -->
-            <div class="tab-pane fade" id="contact" role="tabpanel">
-              <div class="card mb-3 border border-secondary">
+                <!-- Contact Info -->
+
                 <div class="card-header bg-light font-weight-bold">Contact Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}</div>
-                  <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}</div>
-                  <div class="col-md-6"><label>Email Address:</label>{{ form.grantee_email }}</div>
-                  <div class="col-md-6"><label>Guardian:</label>{{ form.grantee_guardian }}</div>
-
+                  <div class="col-md-6"><label>{{ form.phone_number.label }}{% if form.phone_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.phone_number }}{% if form.phone_number.errors %}<div class="text-danger small">{{ form.phone_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.cp_number.label }}{% if form.cp_number.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.cp_number }}{% if form.cp_number.errors %}<div class="text-danger small">{{ form.cp_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6"><label>{{ form.grantee_email.label }}{% if form.grantee_email.field.required %}<span style="color:red">*</span>{% endif %}</label>{{ form.grantee_email }}{% if form.grantee_email.errors %}<div class="text-danger small">{{ form.grantee_email.errors.0 }}</div>{% endif %}</div>
                 </div>
+
+
               </div>
+
             </div>
 
           </div>
-
 
 
           <div class="modal-footer">
             <button type="button" class="btn btn-default" onclick="window.location.href='{% url 'grantee' %}'">Close</button>
             <button type="submit" class="btn btn-primary" form="create_grantee_form">{{ mode|title }}</button>
           </div>
+        
           
       </form>
     </div>
@@ -181,6 +277,65 @@
 
 
 {% block extra_js %}
+
+
+<script>
+  $(document).on('submit', '#create_grantee_form', function (e) {
+          e.preventDefault();
+          const form = this; 
+
+          Swal.fire({
+            title: 'Are you sure?',
+            text: 'Would you like to proceed?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Proceed!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true
+          }).then((result) => {
+            if (result.isConfirmed) {
+              form.submit(); 
+            }
+          });
+        });
+
+</script>
+
+{% comment %} // EVenlistener to Dependents {% endcomment %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const addButton = document.getElementById('add-dependent');
+  const container = document.getElementById('formset-container');
+  const totalForms = document.getElementById('id_dependent_afpcaa-TOTAL_FORMS');
+
+  if (!addButton || !container || !totalForms) {
+    return;
+  }
+
+  addButton.addEventListener('click', function () {
+    const currentFormCount = parseInt(totalForms.value);
+    const formCopyTarget = container.querySelector('.formset-form');
+    const newForm = formCopyTarget.cloneNode(true);
+
+    // Clear values and update name/id attributes
+    newForm.querySelectorAll('input, select').forEach(function (input) {
+      if (input.name) input.name = input.name.replace(/-\d+-/, `-${currentFormCount}-`);
+      if (input.id) input.id = input.id.replace(/-\d+-/, `-${currentFormCount}-`);
+      if (input.type !== 'hidden') input.value = '';
+    });
+
+    // Remove any previous Select2 containers
+    newForm.querySelectorAll('.select2-container').forEach(el => el.remove());
+
+    // Insert the new form before the add button
+    container.insertBefore(newForm, addButton);
+    totalForms.value = currentFormCount + 1;
+
+    // Re-initialize Select2 on any select elements in the new form
+    $(newForm).find('select.select2').select2();
+  });
+});
+</script>
 
 <script>
 document.getElementById('create_grantee_form').addEventListener('submit', function(event) {
@@ -370,5 +525,13 @@ document.getElementById('create_grantee_form').addEventListener('submit', functi
   });
   </script>
 
-  
+<script>
+window.addEventListener('pageshow', function(event) {
+if (event.persisted) {
+  // If coming from bfcache, reload the page to re-initialize JS
+  window.location.reload();
+}
+});
+</script>
+{{ block.super }}
 {% endblock %}

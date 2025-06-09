@@ -23,9 +23,23 @@
             <div class="accordion-item">
               <h2 class="accordion-header" id="filterHeading">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-                  Filter Applications
+                  Filter Options
                 </button>
               </h2>
+
+              <style>
+                .select2-container .select2-selection--single {
+                  height: 35px !important;  
+                }
+
+                #avatar-preview {
+                  border: 3px solid #000000;
+                  border-radius: 8px;
+                  padding: 2px;
+                  background: #fff;
+                }
+              </style>
+
               <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
                 <div class="accordion-body">
                   <form method="get" id="filter-form">
@@ -87,6 +101,15 @@
    });
   </script>
 
+<script>
+window.addEventListener('pageshow', function(event) {
+if (event.persisted) {
+  // If coming from bfcache, reload the page to re-initialize JS
+  window.location.reload();
+}
+});
+</script>
+{{ block.super }}
 
 
  <script>

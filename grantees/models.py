@@ -53,7 +53,7 @@ class GranteeProfile(CommonInfo):
   provincial_address = models.CharField(verbose_name='Provincial Address', max_length=100, default=None, null=True, blank=True, )
   phone_number = models.CharField(verbose_name='Phone Number', max_length=20, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='granteeprofile_updatedby', )
-  grantee_status = models.ForeignKey(GranteeStatus, verbose_name='Grantee Status', default=None, null=True, blank=True, related_name='profile_grantee_status', on_delete=models.RESTRICT, )
+  grantee_status = models.ForeignKey(GranteeStatus, verbose_name='Grantee Status', default='3', null=True, blank=True, related_name='profile_grantee_status', on_delete=models.RESTRICT, )
 
   def __str__(self):
     full_name = ""  # Renamed variable to avoid conflicts with the built-in `str`
@@ -93,35 +93,34 @@ class GranteeProfile(CommonInfo):
     ordering = ('created_at', )
     unique_together = ('firstname', 'lastname', 'middle_name', )
 
-class Classification(CommonInfo):
-  CLASSIFICATIONS = (
-    ('Officer', 'Officer'),
-    ('EP', 'EP'),
-    ('CAFGUAA', 'CAFGUAA'),
-    ('Cadet', 'Cadet'),
-    ('CHR', 'CHR'),
-  )
-  afpcaa_classification = models.CharField('Classification', max_length=20, null=False, blank=False, )
-  is_active = models.BooleanField(verbose_name='Is Active?', default=True )
+class GranteeStatusLogs(CommonInfo):
+  grantee = models.ForeignKey(GranteeProfile, null=False, default=1, on_delete=models.CASCADE)
+  grantee_status = models.ForeignKey(GranteeStatus, null=False, default=1, on_delete=models.CASCADE)
+  remarks = models.CharField(verbose_name='Remarks', max_length=255, default=None, null=True, blank=True, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_classification', )
   
   def __str__(self):
-    return f"{self.afpcaa_classification}"
-  
+    return f"{self.grantee_status}"
+
   class Meta:
-    verbose_name = "Classification"
-    verbose_name_plural = "Classifications"
+    verbose_name = "Grantee Status Log"
+    verbose_name_plural = "Grantee Status Logs"
     ordering = ('created_at', )
 
-class AFPCAA(CommonInfo):
+class AFPCAA(models.Model):
+  grantee_profile = models.ForeignKey(
+        GranteeProfile,
+        on_delete=models.CASCADE,
+        related_name='afpcaa_set'
+    )
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_first_name = models.CharField('First Name', max_length=150, null=False, blank=False, )
   afpcaa_last_name = models.CharField('Last Name', max_length=150, null=False, blank=False, )
   afpcaa_middle_name = models.CharField('Middle Name', max_length=100, default=None, null=True, blank=True, )
   afpcaa_ext_name = models.CharField('Extension Name', max_length=100, default=None, null=True, blank=True, )
-  afpcaa_office = models.ForeignKey('home.Office', verbose_name='Office', default=None, null=True, blank=True, related_name='afpcaa_office', on_delete=models.SET_NULL, )
-  afpcaa_rank = models.ForeignKey('home.Rank', verbose_name='Rank', default=None, null=True, blank=True, related_name='afpcaa_rank', on_delete=models.SET_NULL, )
-  afpcaa_bos = models.ForeignKey('home.BOS', verbose_name='BOS', default=None, null=True, blank=True, related_name='afpcaa_bos', on_delete=models.SET_NULL, )
+  afpcaa_office = models.ForeignKey('home.Office', verbose_name='Office', default=None, null=True, blank=False, related_name='afpcaa_office', on_delete=models.SET_NULL, )
+  afpcaa_rank = models.ForeignKey('home.Rank', verbose_name='Rank', default=None, null=True, blank=False, related_name='afpcaa_rank', on_delete=models.SET_NULL, )
+  afpcaa_bos = models.ForeignKey('home.BOS', verbose_name='BOS', default=None, null=True, blank=False, related_name='afpcaa_bos', on_delete=models.SET_NULL, )
   afpsn = models.CharField(verbose_name='AFPSN', max_length=20, default=None, null=True, blank=True, )
   afpcaa_mil_status = models.ForeignKey('home.MilStatus', verbose_name='Military Status', default=None, null=True, blank=True, related_name='afpcaa_mil_status', on_delete=models.SET_NULL, )
   afpcaa_classification = models.ForeignKey(AFPCAAClassification, verbose_name='Classification', default=None, null=True, blank=True, related_name='afpcaa_classification_class', on_delete=models.CASCADE, )
@@ -173,12 +172,12 @@ class AFPCAA(CommonInfo):
   class Meta:
     verbose_name = "AFPCAA Member"
     verbose_name_plural = "AFPCAA Members"
-    ordering = ('created_at', )
+    # ordering = ('created_at', )
 
 class Dependent(CommonInfo):
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_member = models.ForeignKey(AFPCAA, verbose_name='AFP/CAA Member', default=None, null=True, blank=True, related_name='dependent_afpcaa', on_delete=models.CASCADE, )
-  full_name = models.CharField('Full Name', max_length=255, null=False, blank=False, )
+  full_name = models.CharField('Full Name', max_length=255, default=None, null=True, blank=True, )
   dob = models.DateField(verbose_name='Date of Birth', default=None, null=True, blank=True, )
   year_level = models.CharField(verbose_name='Year Level', max_length=255, default=None, null=True, blank=True, )
   educ_program = models.ForeignKey(Program, verbose_name='Educational Program', default=None, null=True, blank=True, related_name='dependent_program', on_delete=models.RESTRICT, )

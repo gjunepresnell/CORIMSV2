@@ -1,3 +1,4 @@
+import datetime
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.http import HttpResponse
@@ -8,12 +9,24 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.contrib import messages
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from ajax_datatable.views import AjaxDatatableView
 from bootstrap_modal_forms.generic import (
   BSModalCreateView,
   BSModalUpdateView,
   BSModalDeleteView
 )
+from django.db.models import Avg
+from grantees.models import *
+from application.models import *
+from tuition.models import *
+
+def is_ajax(meta):
+  if 'HTTP_X_REQUESTED_WITH' not in meta:
+    return False
+  if meta['HTTP_X_REQUESTED_WITH'] == 'XMLHttpRequest':
+    return True
+  return False
 
 # Create your views here.
 
@@ -44,9 +57,111 @@ def user_logout_view(request):
 # @allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
 def index(request):
   template = 'pages/index.html'
+
+  #Dashboard Statistics
+  new_count = GranteeProfile.objects.filter(grantee_status__grantee_status__icontains="New Grantee").count()
+  continuing_count = GranteeProfile.objects.filter(grantee_status__grantee_status__icontains="Continuing Grantee").count()
+  active_grantees = new_count + continuing_count
+
+  pending_app = Application.objects.filter(status__app_status__icontains="Pending").count()
+  doc_pending_review = Application.objects.filter(status__app_status__icontains="Document Pending Review").count()
+  # total_grantees = GranteeProfile.objects.count()
+
+  #Dashboard Summary
+  current_year = datetime.datetime.now().year
+  current_sy = f"{current_year}-{current_year + 1}"
+  prev_sy = f"{current_year - 1}-{current_year}"
+
+  prev_sy_grantees = Application.objects.filter(schoolyr_approved=prev_sy).count()
+  present_sy_continuing_grantees = Application.objects.filter(schoolyr_approved=current_sy).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Continuing Grantee")).count()
+
+  retention_rate = round(prev_sy_grantees / present_sy_continuing_grantees * 100) if present_sy_continuing_grantees > 0 else 0
+
+  college_graduates = Application.objects.filter( profile__grantee_status__grantee_status__iexact="Graduated",
+    educ_level__educ_level__iexact="College").count()
+  expected_college_grads = Application.objects.filter(educ_level__educ_level__icontains = "College").filter(educyr_level__in=['4th Year', '5th Year']).count()
+
+  graduation_rate = round(college_graduates / expected_college_grads * 100) if expected_college_grads > 0 else 0
+
+  terminated_grantees_current_year = Application.objects.filter(schoolyr_approved=current_sy, profile__grantee_status__grantee_status__icontains="Disconnected/Terminated").count()
+  total_grantees_current_year = Application.objects.filter( schoolyr_approved=current_sy).count()
+
+  termination_rate = round(terminated_grantees_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
+
+  complete_docs_current_year = Application.objects.filter(
+    schoolyr_approved=current_sy, status__app_status__icontains="Complete").values('profile').distinct().count()
+
+  doc_compliance_rate = round(complete_docs_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
+
+  ave_gwa_current_year = round(Application.objects.filter(schoolyr_approved=current_sy).aggregate(avg_gwa=Avg('gwa'))['avg_gwa'] or 0
+  )
+
+  grantees_complete_requirements_current_year = Application.objects.filter(schoolyr_approved=current_sy, status__app_status__icontains="Complete").values('profile').distinct().count()
+
+  percent_delivered_educbenefit_grants = round(grantees_complete_requirements_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
+
+  # For Bar Graph
+  programs = []
+  active_count = []
+  graduated_count = []
+  terminated_count = []
+  prog_count = []
+
+  #For doughnut Program
+  app_programs = Application.objects.distinct('program')
+  for app in app_programs:
+    count_new = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="New Grantee")).count()
+    count_cont = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Continuing Grantee")).count()
+    active_total = count_new + count_cont
+
+    graduated_total = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Graduated")).count()
+    terminated_total = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Disconnected/Terminated")).count()
+
+    prog_total = Application.objects.filter(program=app.program).count()
+
+    programs.append(str(app.program)) 
+    active_count.append(active_total)
+    graduated_count.append(graduated_total)
+    terminated_count.append(terminated_total)
+    prog_count.append(prog_total)
+
+  #For Doughnut educational level
+  educlvl_count = []
+  educ_lvl = []
+
+  app_educ_lvl = Application.objects.distinct('educ_level')
+  for edu in app_educ_lvl:
+    educlvl_total = Application.objects.filter(educ_level=edu.educ_level).count()
+
+    educ_lvl.append(str(edu.educ_level))
+    educlvl_count.append(educlvl_total)
+
   context = {
     'segment' : 'Home',
     'options': get_settings(),
+    'total_grantees': total_grantees_current_year,
+    'active_grantees': active_grantees,
+    'pending_app': pending_app,
+    'programs': programs,
+    'active_count': active_count,
+    'graduated_count': graduated_count,
+    'terminated_count': terminated_count,
+    'prog_count': prog_count,
+    'educ_lvl': educ_lvl,
+    'educlvl_count': educlvl_count,
+    'retention_rate': retention_rate,
+    'graduation_rate': graduation_rate,
+    'termination_rate': termination_rate,
+    'doc_compliance_rate': doc_compliance_rate,
+    'ave_gwa_current_year': ave_gwa_current_year,
+    'percent_delivered_educbenefit_grants': percent_delivered_educbenefit_grants,
+    # 'college_graduates': college_graduates,
+    # 'expected_college_grads': expected_college_grads,
+    # 'prev_sy_grantees': prev_sy_grantees,
+    # 'present_sy_continuing_grantees': present_sy_continuing_grantees,
+    # 'current_sy': current_sy,
+    # 'prev_sy': prev_sy,
+    'doc_pending_review': doc_pending_review,
   }
   return render(request, template, context)
 
@@ -54,15 +169,14 @@ def index(request):
 @login_required(login_url='login')
 # @allowed_users(allowed_roles=['Super Administrator'])
 def users_view(request):
-  template = 'pages/users/users.html'
-  user = User.objects.all()
+  template = 'layouts/table-modal-lg.html'
   context = {
     'segment' : 'Users',
     'uri' : 'users',
     'options': get_settings(),
-    'users': user,
   }
   return render(request, template, context)
+
 
 class UserAjaxDatatableView(AjaxDatatableView):
   model = Profile
@@ -87,8 +201,109 @@ class UserAjaxDatatableView(AjaxDatatableView):
   
   def customize_row(self, row, obj):
     row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
-    row['tools'] = '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"><i class="fas fa-sliders-h"></i></button><div class="dropdown-menu"><a href="#" class="dropdown-item py-2 bs-modal update-data" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a><a href="#" class="dropdown-item py-2 bs-modal change-password-data" data-form-url="change-password/%s/"><i class="fas fa-key"></i> Change Password</a><div class="dropdown-divider"></div><a href="#" class="dropdown-item py-2 text-danger bs-modal delete-data" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></div>' % (obj.user.id, obj.user.id, obj.user.id)
+    # row['tools'] = '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"><i class="fas fa-sliders-h"></i></button><div class="dropdown-menu"><a href="#" class="dropdown-item py-2 bs-modal update-data" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a><a href="#" class="dropdown-item py-2 bs-modal change-password-data" data-form-url="change-password/%s/"><i class="fas fa-key"></i> Change Password</a><div class="dropdown-divider"></div><a href="#" class="dropdown-item py-2 text-danger bs-modal delete-data" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></div>' % (obj.user.id, obj.user.id, obj.user.id)
+    row['tools'] = '<div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item bs-modal update-data" href="#" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a></li><li><a class="dropdown-item bs-modal change-password-data" href="#" data-form-url="change-password/%s/"><i class="fas fa-key"></i> Change Password</a></li><li><a class="dropdown-item text-danger bs-modal delete-data" href="#" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></li></ul></div>' % (obj.user.id, obj.user.id, obj.user.id)
     return
+  
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['System Administrator'])
+def create_user(request):
+  template = 'pages/users/form_user.html'
+  form = CreateUserForm2()
+  profileForm = ProfileForm()
+  
+  if request.method == 'POST':
+    form = CreateUserForm2(request.POST)
+    profileForm = ProfileForm(request.POST, request.FILES)
+    if form.is_valid() and profileForm.is_valid():
+      if not is_ajax(request.META):
+        user = form.save()
+        user_object = User.objects.get(pk=user.id)
+        
+        profile = Profile.objects.get(user=int(user.id))
+        profileForm = ProfileForm(request.POST, request.FILES, instance=profile)
+        p = profileForm.save(commit=False)
+        p.user_id = user.id
+        p.save()
+      messages.success(request, 'User details was successfully added!')
+      return redirect('users')
+    else:
+      messages.error(request, 'Please correct the error.')
+  context = {
+    'options': get_settings(),
+    'form' : form,
+    'profileForm' : profileForm,
+    'segment' : 'User',
+    'mode' : 'Create',    
+  }
+  return render(request, template, context)
+
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['System Administrator'])
+def update_user(request, pk):
+  template = 'pages/users/form_user.html'
+  user = User.objects.get(id=pk)
+  form = UpdateUserForm(instance=user)
+  profile = Profile.objects.get(user=int(user.id))
+  profileForm = ProfileForm(instance=profile)
+  
+  if request.method == 'POST':
+    form = UpdateUserForm(request.POST, instance=user)
+    profileForm = ProfileForm(request.POST, request.FILES, instance=profile)
+    if form.is_valid() and profileForm.is_valid():
+      if not is_ajax(request.META):
+        form.save()
+        profileForm.save()
+      messages.success(request, 'User details was successfully updated!')
+      return redirect('users')
+    else:
+      messages.error(request, 'Please correct the error.')
+  context = {
+    'options': get_settings(),
+    'form' : form,
+    'profileForm' : profileForm,
+    'segment' : 'User',
+    'mode' : 'Update',    
+  }
+  return render(request, template, context)
+  
+class UserDeleteView(BSModalDeleteView):
+  model = User
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'User was successfully deleted.'
+  success_url = reverse_lazy('users')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(UserDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'User'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.profile
+    return ctx
+
+@login_required(login_url='login')
+# @allowed_users(allowed_groups=['System Administrator'])
+def change_password_user(request, pk):
+  template = 'pages/users/change-password.html'
+ 
+  user = User.objects.get(id=pk)
+  form = SetPasswordForm(user=user)
+  if request.method == 'POST':
+    form = SetPasswordForm(user=user, data=request.POST)
+    if form.is_valid():
+      if not is_ajax(request.META):
+        form.save()
+      messages.success(request, 'Password successfully updated!')
+      return redirect('users')
+    else:
+      messages.error(request, 'Please correct the error below.')
+  context = {
+    'options': get_settings(),
+    'form' : form,
+    'segment' : 'User',
+    'mode' : 'Change Password',    
+  }
+  return render(request, template, context)
 
 # Rank Management
 @login_required(login_url='login')
@@ -585,6 +800,8 @@ class AFPCAAClassificationUpdateView(BSModalUpdateView):
     ctx['mode'] = 'Update'
     ctx['options'] = get_settings()
     return ctx
+  
+
   
 class AFPCAAClassificationDeleteView(BSModalDeleteView):
   model = AFPCAAClassification
