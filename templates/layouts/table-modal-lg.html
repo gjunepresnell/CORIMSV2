@@ -75,31 +75,32 @@
           scrollX: false
         }, {},
       );
-        $.each($('[name="message[]"]'), function () {
+
+      $.each($('[name="message[]"]'), function () {
         Toast.fire({
           icon: $(this).data('tags'),
           title: $(this).val(),
         });
-      })
-    });
+      })      
 
       $(document).on('submit', '#form-data', function (e) {
-          e.preventDefault();
-          const form = this; 
+        e.preventDefault();
+        const form = this; 
 
-          Swal.fire({
-            title: 'Are you sure?',
-            text: 'Would you like to proceed?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Proceed!',
-            cancelButtonText: 'No, cancel!',
-            reverseButtons: true
-          }).then((result) => {
-            if (result.isConfirmed) {
-              form.submit(); 
-            }
-          });
+        Swal.fire({
+          title: 'Are you sure?',
+          text: 'Would you like to proceed?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Proceed!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true
+        }).then((result) => {
+          if (result.isConfirmed) {
+            form.submit(); 
+          }
         });
+      });
+    });
   </script>
 {% endblock extra_js %}
