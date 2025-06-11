@@ -801,6 +801,8 @@ class AFPCAAClassificationUpdateView(BSModalUpdateView):
     ctx['options'] = get_settings()
     return ctx
   
+
+  
 class AFPCAAClassificationDeleteView(BSModalDeleteView):
   model = AFPCAAClassification
   template_name = 'layouts/form-data-delete.html'

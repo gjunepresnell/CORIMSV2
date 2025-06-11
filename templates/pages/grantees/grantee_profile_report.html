@@ -116,52 +116,70 @@
             }
         </style>
 
-        <div class="application-form">
-            <div class="form-section-title">Grantee Profile Information</div>
+        
+        <!-- Grantee Info -->
+        <div style="margin: 10px auto 0; width: 100%;">
+            <div class="form-section-title">Grantee Information</div>
+            <table>
+                <tr>
+                    <td class="label" colspan="2">AREA:</td>
+                    <td colspan="4">{{ grantee.region }}</td>
+                    <td rowspan="6">
+                        <div class="photo-box">
+                            {% if grantee_photo_base64 %}
+                                <img src="data:image/png;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            {% else %}
+                                <p>No photo uploaded.</p>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">1. NAME OF APPLICANT:</td>
+                    <td colspan="4">{{ grantee.fullname }}</td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">2. AFP/CAA MEMBER:</td>
+                    <td colspan="4">{{ grantee.grantee_afpcaa }}</td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">3. RELATIONSHIP TO AFP/CAA MEMBER:</td>
+                    <td colspan="4">{{ grantee.afpcaa_relationship }}</td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">4. GUARDIAN:</td>
+                    <td colspan="4">{{ grantee.grantee_guardian }}</td>
+                </tr>
+                <tr>
+                    <td class="label" colspan="2">5. CURRENT MAILING ADDRESS:</td>
+                    <td colspan="4">{{grantee.house_number}}{{ grantee.street }}, {{ grantee.barangay }}, {{ grantee.city_municipality }}, {{ grantee.province }}</td>
+                </tr>
+                <tr>
+                    <td class="label">6. Cellphone Number:</td>
+                    <td>{{ grantee.cp_number }}</td>
+                    <td class="label">7. Phone Number:</td>
+                    <td>{{ grantee.phone_number }}</td>
+                    <td class="label">8. Email:</td>
+                    <td colspan="2">{{ grantee.grantee_email }}</td>
+                </tr>
+                <tr>
+                    <td class="label">9. DATE OF BIRTH:</td>
+                    <td>{{ grantee.dob }}</td>
+                    <td class="label">10. PLACE OF BIRTH:</td>
+                    <td>{{ grantee.pob }}</td>
+                    <td class="label">11. RELIGION:</td>
+                    <td colspan="2">{{ grantee.religion }}</td>
+                </tr>
+                <tr>
+                    <td class="label">12. SEX:</td>
+                    <td>{{ grantee.sex }}</td>
+                    <td class="label">13. CIVIL STATUS:</td>
+                    <td>{{ grantee.civil_status }}</td>
+                    <td class="label">14. GRANTEE STATUS:</td>
+                    <td colspan="2">{{ grantee.grantee_status }}</td>
+                </tr>
+        </table>
 
-            <div class="form-photo">
-                {% if grantee_photo_base64 %}
-                    <img src="data:image/jpeg;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo">
-                {% else %}
-                    <span>No Photo</span>
-                {% endif %}
-            </div>
-
-            <table class="form-table">
-                <tr>
-                    <td><span class="form-label">Rank:</span> <span class="form-data">{{ grantee.rank }}</span></td>
-                    <td><span class="form-label">Last Name:</span> <span class="form-data">{{ grantee.lastname }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">First Name:</span> <span class="form-data">{{ grantee.firstname }}</span></td>
-                    <td><span class="form-label">Middle Name:</span> <span class="form-data">{{ grantee.middle_name }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">Suffix:</span> <span class="form-data">{{ grantee.suffix }}</span></td>
-                    <td><span class="form-label">Branch of Service:</span> <span class="form-data">{{ grantee.bos }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">Birth Date:</span> <span class="form-data">{{ grantee.dob }}</span></td>
-                    <td><span class="form-label">Sex:</span> <span class="form-data">{{ grantee.sex }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">AFPCAA:</span> <span class="form-data">{{ grantee.grantee_afpcaa }}</span></td>
-                    <td><span class="form-label">Guardian:</span> <span class="form-data">{{ grantee.grantee_guardian }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">Region:</span> <span class="form-data">{{ grantee.region.name }}</span></td>
-                    <td><span class="form-label">Province:</span> <span class="form-data">{{ grantee.province.name }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">Municipality:</span> <span class="form-data">{{ grantee.municipality.name }}</span></td>
-                    <td><span class="form-label">Barangay:</span> <span class="form-data">{{ grantee.barangay.name }}</span></td>
-                </tr>
-                <tr>
-                    <td><span class="form-label">Phone Number:</span> <span class="form-data">{{ grantee.phone_number }}</span></td>
-                    <td><span class="form-label">Mobile Number:</span> <span class="form-data">{{ grantee.cp_number }}</span></td>
-                </tr>
-            </table>
-        </div>
 
         <div style="margin: 40px auto 0; width: 100%;">
             <div class="form-section-title">List of Applications</div>
