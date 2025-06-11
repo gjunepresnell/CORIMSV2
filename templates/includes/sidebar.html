@@ -1,5 +1,6 @@
 {% load i18n static admin_material %}
 {% load active_link_tags %}
+{% load custom_filters %}
 
 <aside style="z-index: 1;"
   class="sidenav navbar navbar-vertical navbar-expand-xs border-radius-lg fixed-start ms-2 bg-white my-2 ps"
@@ -80,12 +81,14 @@
       </li>
       
       <!-- Stipend Management  -->
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="#">
+        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
           <i class="material-symbols-rounded opacity-5">credit_card</i>
           <span class="nav-link-text ms-1">Stipend Management</span>
         </a>
       </li>
+      {% endif %}
 
       <!-- Finance Dropdown -->
       <li class="nav-item">
