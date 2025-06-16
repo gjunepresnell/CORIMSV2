@@ -87,7 +87,6 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
-    {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     

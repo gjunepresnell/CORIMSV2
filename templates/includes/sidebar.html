@@ -114,7 +114,9 @@
           <span class="nav-link-text ms-1">Application Forms</span>
         </a>
       </li>
-
+      
+      <!-- Tuition Fee Management  -->
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
         <a
           class="nav-link {% active_link 'tuition' 'bg-gradient-dark text-white' 'text-dark' %}"
@@ -124,6 +126,7 @@
           <span class="nav-link-text ms-1">Tuition Fee Management</span>
         </a>
       </li>
+      {% endif %}
 
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
