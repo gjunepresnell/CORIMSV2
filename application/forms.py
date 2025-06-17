@@ -166,20 +166,31 @@ class ApplicationForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
 
-        self.fields['profile'].queryset = GranteeProfile.objects.filter(
-            grantee_status__grantee_status__in=[ "Graduate", "Inactive"]
+        # Get the instance profile (even if it's not in the default filter)
+        selected_profile = self.instance.profile if self.instance and self.instance.pk else None
+
+        # Filter only for specific grantee statuses
+        queryset = GranteeProfile.objects.filter(
+            grantee_status__grantee_status__in=["Graduate", "Inactive"]
         )
+
+        # If editing and the selected profile is not in the filtered queryset, include it manually
+        if selected_profile and selected_profile not in queryset:
+            queryset = GranteeProfile.objects.filter(pk=selected_profile.pk) | queryset
+
+        self.fields['profile'].queryset = queryset
+
 
         educ_level_id = None
 
-        # Check POST data if form is bound
+      
         if self.is_bound:
             educ_level_id = self.data.get('educ_level')
-        # Or check initial data (e.g., when editing)
+        
         elif 'educ_level' in self.initial:
             educ_level_id = self.initial.get('educ_level')
 
-        # Default empty choices
+        
         choices = []
 
         if educ_level_id:
