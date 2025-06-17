@@ -4,7 +4,7 @@ from .views import *
 
 urlpatterns = [
     path('application/', views.application, name="application"),
-    path('application/all/',views.ApplicationAjaxDatatableView.as_view(), name="view-application"), 
+    path('application/all/',views.ApplicationAjaxDatatableView.as_view(), name="application-ajax"), 
     path('application/create/', views.ApplicationCreateView.as_view(), name='create-application'),
     path('application/view/<uuid:unique_id>/', views.viewApplicationRecord, name='view-application'), 
     
