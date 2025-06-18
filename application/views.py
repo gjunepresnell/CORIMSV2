@@ -255,14 +255,14 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
     search_values_separator = '+'
 
     column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'id', 'visible': True, 'title': 'Application ID','orderable': True},
     {'name': 'profile', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
     {"name": "program", "title": "Program", "orderable": True, "searchable": True},
     {"name": "app_school", "title": "School", "orderable": True, "searchable": True},
     {"name": "date_applied", "title": "Date Applied", "orderable": True, "searchable": True},
     {"name": "schoolyr_applied", "title": "School Year Applied", "orderable": True, "searchable": True},
-    {"name": "course", "title": "Course", "orderable": True, "searchable": True},
-    {"name": "schoolyr_approved", "title": "School Year Approved", "orderable": True, "searchable": True},
+    # {"name": "course", "title": "Course", "orderable": True, "searchable": True},
+    # {"name": "schoolyr_approved", "title": "School Year Approved", "orderable": True, "searchable": True},
     {"name": "status", "title": "Status", "orderable": True, "searchable": True},
     {"name": "tools", "title": "Actions", "orderable": False, "searchable": False,},
     ]

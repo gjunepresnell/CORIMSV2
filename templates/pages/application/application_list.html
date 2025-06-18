@@ -213,11 +213,21 @@
         $('#tbl_data'),
         "{% url 'application-ajax' %}",
 
+        
+
         {
           processing: false,
           autoWidth: false,
           full_row_select: false,
-          scrollX: false
+          scrollX: false,
+
+           // Add this block to center specific columns
+          columnDefs: [
+            {
+              targets: 0,  // Replace 0 with correct column index if needed
+              className: 'text-center'
+            }
+          ]
           
         },
         {
