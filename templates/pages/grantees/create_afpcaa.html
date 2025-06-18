@@ -250,7 +250,27 @@ document.getElementById('create_afpcaa_form').addEventListener('submit', functio
   return isValid;
 });
 </script>
+<script>
+  $(document).on('submit', '#create_afpcaa_form', function (e) {
+          e.preventDefault();
+          const form = this; 
 
+          Swal.fire({
+            title: 'Are you sure?',
+            text: 'Would you like to proceed?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Proceed!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true
+          }).then((result) => {
+            if (result.isConfirmed) {
+              form.submit(); 
+            }
+          });
+        });
+
+</script>
 
 {% comment %} // EVenlistener to Dependents {% endcomment %}
 <script>

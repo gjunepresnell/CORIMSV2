@@ -177,7 +177,7 @@ class AFPCAA(models.Model):
 class Dependent(CommonInfo):
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_member = models.ForeignKey(AFPCAA, verbose_name='AFP/CAA Member', default=None, null=True, blank=True, related_name='dependent_afpcaa', on_delete=models.CASCADE, )
-  full_name = models.CharField('Full Name', max_length=255, null=False, blank=False, )
+  full_name = models.CharField('Full Name', max_length=255, default=None, null=True, blank=True, )
   dob = models.DateField(verbose_name='Date of Birth', default=None, null=True, blank=True, )
   year_level = models.CharField(verbose_name='Year Level', max_length=255, default=None, null=True, blank=True, )
   educ_program = models.ForeignKey(Program, verbose_name='Educational Program', default=None, null=True, blank=True, related_name='dependent_program', on_delete=models.RESTRICT, )

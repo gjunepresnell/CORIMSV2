@@ -23,9 +23,23 @@
             <div class="accordion-item">
               <h2 class="accordion-header" id="filterHeading">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-                  Filter Applications
+                  Filter Options
                 </button>
               </h2>
+
+              <style>
+                .select2-container .select2-selection--single {
+                  height: 35px !important;  
+                }
+
+                #avatar-preview {
+                  border: 3px solid #000000;
+                  border-radius: 8px;
+                  padding: 2px;
+                  background: #fff;
+                }
+              </style>
+
               <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
                 <div class="accordion-body">
                   <form method="get" id="filter-form">
@@ -53,8 +67,7 @@
                 <div class="btn-group float-end" id="tbl-toolbar">
                   
                   <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
-                    <i class="fas fa-eraser me-1"></i> Clear Filter
-                   </button>
+                    <i class="fas fa-eraser me-1"></i> Clear Filter</button>
                   <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-grantee' %}'">
                     <i class="material-symbols-rounded">add</i> Add New
                   </button>
