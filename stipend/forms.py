@@ -13,6 +13,11 @@ class EPAStipendForm(BSModalModelForm):
   amount = forms.FloatField(label='Amount', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=True)
   amount_words = forms.CharField(label='Amount in Words', max_length=250, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=True)
   
+  def __init__(self, *args, **kwargs):
+    grantee_uuid = kwargs.pop('grantee_uuid', None)
+    super().__init__(*args, **kwargs)
+    self.fields['application'].queryset = Application.objects.filter(profile__unique_id=grantee_uuid)
+  
   class Meta:
     model = Stipend
     fields = ['application', 'batch_file', 'mode_payment', 'stipend_source', 'date_processed', 'period_covered', 'amount', 'amount_words',]
@@ -44,7 +49,7 @@ class StipendUpdateForm(BSModalModelForm):
   
   class Meta:
     model = Stipend
-    fields = ['debit1', 'debit2', 'credit1', 'credit2', 'ebso_acct', 'payment_number', 'addressee', 'position', 'dems_number', 'bank_name', 'acct_number', 'or_number', 'or_date', 'date_booker', 'payment_order', 'date_accountant', 'dv_number', 'check_number', 'opns_manager', 'accountant', 'chief', 'remarks', 'payment_status', ]
+    fields = ['debit1', 'debit2', 'credit1', 'credit2', 'ebso_acct', 'payment_number', 'addressee', 'position', 'dems_number', 'bank_name', 'acct_number', 'or_number', 'or_date', 'date_booker', 'payment_order', 'date_accountant', 'dv_number', 'check_number', 'opns_manager', 'accountant', 'chief', 'payment_status', 'remarks', ]
     
 class StipendStatusForm(BSModalModelForm):
   payment_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Payment Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
