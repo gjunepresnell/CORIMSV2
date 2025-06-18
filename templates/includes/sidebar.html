@@ -118,15 +118,13 @@
       <!-- Tuition Fee Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a
-          class="nav-link {% active_link 'tuition' 'bg-gradient-dark text-white' 'text-dark' %}"
-          href="{% url 'tuition' %}"
-        >
+        <a class="nav-link {% active_link 'grantees-tuition' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-tuition' %}">
           <i class="material-symbols-rounded opacity-5">payments</i>
-          <span class="nav-link-text ms-1">Tuition Fee Management</span>
+          <span class="nav-link-text ms-1">Tuition Management</span>
         </a>
       </li>
       {% endif %}
+
 
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
