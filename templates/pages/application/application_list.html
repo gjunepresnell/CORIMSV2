@@ -211,7 +211,8 @@
 
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
-        "all/",
+        "{% url 'application-ajax' %}",
+
         {
           processing: false,
           autoWidth: false,
@@ -272,7 +273,7 @@
           if (val) params.append(key, val);
         });
 
-        return "all/?" + params.toString();
+        return "{% url 'application-ajax' %}?" + params.toString();
       }
 
       $('#filter-form select, #filter-form input').on('change', function () {
