@@ -18,7 +18,7 @@
         <div class="col-12">
           <div class="card">
             <div class="card-body">
-              <table class="table align-items-center mb-0" id="tbl_data">
+              <table class="table align-items-center mb-0" id="tbl_data" style="max-width: 100%; width: 100%;">
               </table>
             </div>
           </div>
@@ -51,14 +51,11 @@
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
         $(".update-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url") });
+          $(this).modalForm({ formURL: $(this).data("form-url"), });
         });
 
         $(".delete-data").each(function () {
           $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
-        });
-        $(".change-password-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url")});
         });
       });
 
@@ -67,9 +64,10 @@
         "{% url 'view-grantees-stipends' %}",
         {
           processing: false,
-          autoWidth: false,
+          autoWidth: true,
           full_row_select: false,
-          scrollX: false
+          scrollX: false,
+          responsive: true,
         }, {},
       );
         $.each($('[name="message[]"]'), function () {

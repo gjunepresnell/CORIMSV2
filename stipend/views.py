@@ -49,10 +49,10 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True, 'max_length': 40,},
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'max_length': 40, },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
+    {'name': 'fulladdress','title': 'Full Address', 'searchable': True, 'max_length': 70, },
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
@@ -64,9 +64,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
       afpcaa = obj.grantee_afpcaa
-      row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
-    else:
-      row['grantee_afpcaa'] = "N/A"
+      row['grantee_afpcaa'] = str(afpcaa)
 
     stipend_url = reverse('grantee-stipends', kwargs={'grantee_uuid': obj.unique_id})
     view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
@@ -148,11 +146,17 @@ class StipendsAjaxDatatableView(AjaxDatatableView):
       if obj.payment_status.status != 'Paid':
         update_url = reverse('update-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
         delete_url = reverse('delete-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+        # row['tools'] = (
+        #   f'<div class="btn-group">'
+        #   f'<a href="#" type="button" class="btn btn-sm btn-info mb-0 update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a>'
+        #   f'<a href="#" type="button" class="btn btn-sm btn-outline-danger mb-0 delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a>'
+        #   f'</div>'
+        # )
         row['tools'] = (
-          f'<div class="btn-group">'
-          f'<a href="#" type="button" class="btn btn-sm btn-info mb-0 update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a>'
-          f'<a href="#" type="button" class="btn btn-sm btn-outline-danger mb-0 delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a>'
-          f'</div>'
+          f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a></li>'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+          f'</ul></div>'
         )
       else:
         row['tools'] = ''
@@ -167,6 +171,11 @@ class StipendCreateView(BSModalCreateView):
   model = Stipend
   template_name = 'layouts/form-data.html'
   form_class = EPAStipendForm
+  
+  def get_form_kwargs(self):
+    kwargs = super(StipendCreateView, self).get_form_kwargs()
+    kwargs['grantee_uuid'] = self.kwargs.get('grantee_uuid')
+    return kwargs
   
   def form_valid(self, form):
     form.instance.payment_status = PaymentStatus.objects.get(status='Pending')
@@ -183,7 +192,8 @@ class StipendCreateView(BSModalCreateView):
 
 class StipendUpdateView(BSModalUpdateView):
   model = Stipend
-  template_name = 'layouts/form-data.html'
+  # template_name = 'layouts/form-data.html'
+  template_name = 'pages/stipends/form-data.html'
   form_class = StipendUpdateForm
   
   def form_valid(self, form):
