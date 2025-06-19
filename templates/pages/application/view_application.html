@@ -1,146 +1,195 @@
+{% extends 'layouts/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
-<head>
-    <title>AFPEBSO Application Form</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
+{% block extrastyle %}
+<!-- Bootstrap CDN -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    @page {
+        size: A4;
+        margin: 0.4in 0.2in 0.4in;
+
+        @frame footer_page_number {
+            -pdf-frame-content: footer_page_number;
+            bottom: 0px;
+            height: 20px;
+            margin: 0in 0.2in 0in;
+        }
+
+        @frame footer_content {
+            -pdf-frame-content: footer_content;
+            bottom: 10px;
+            height: 20px;
+            margin: 0in 0.2in 0in;
+        }
+
+        @frame header_content {
+            -pdf-frame-content: header_content;
+            top: 20px;
+            height: 20px;
+            margin: 0in 0.2in 0in;
+        }
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .header {
+        text-align: center;
+        font-size: 12px;
+        font-style: italic;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+    }
+
+    th {
+        font-size: 14px;
+        border: 1px solid #000;
+        padding-top: 5px;
+        background-color: #83cceb;
+    }
+
+    td {
+        border: 1px solid #000;
+        padding: 5px;
+        vertical-align: top;
+    }
+
+    .label {
+        font-weight: bold;
+        background: #f2f2f2;
+        width: 160px;
+    }
+
+    .photo-box {
+        width: 150px;
+        height: 180px;
+        border: 1px solid #000;
+        text-align: center;
+        font-size: 12px;
+        margin: auto;
+        line-height: 1.2em;
+    }
+
+    .section-title {
+        background: #ddd;
+        font-weight: bold;
+        padding: 5px;
+        text-align: center;
+        border: 1px solid #000;
+    }
+
+    .controls {
+        margin-bottom: 15px;
+    }
+
+    .attachments {
+        margin-top: 20px;
+    }
+
+    .attachments h3 {
+        margin-bottom: 5px;
+    }
+
+    .attachments ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .attachments li {
+        margin-bottom: 3px;
+    }
+
+    .print-only {
+        display: none !important;
+    }
+
+    @media print {
+        .controls,
+        .attachments,
+        .no-print {
+            display: none !important;
+        }
+
+        .print-section {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .print-only {
+            display: block !important;
+        }
+
         @page {
             size: A4;
-            margin:0.4in 0.2in 0.4in;
-
-            @frame footer_page_number {
-                -pdf-frame-content: footer_page_number;
-                bottom: 0px;
-                height: 20px;
-                margin: 0in 0.2in 0in;
-            }
-
-            @frame footer_content {
-                -pdf-frame-content: footer_content;
-                bottom: 10px;
-                height: 20px;
-                margin: 0in 0.2in 0in;
-            }
-
-            @frame header_content {
-                -pdf-frame-content: header_content;
-                top: 20px;
-                height: 20px;
-                margin: 0in 0.2in 0in;
-            }
+            margin: 10mm;
         }
 
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-            margin: 0;
-        }
-
-        .header {
-            text-align: center;
-            font-size: 12px;
-            font-style: italic;
+        html, body {
+            font-size: 10px;
+            line-height: 1.3;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 15px;
         }
 
-        th {
-            font-size: 14px;
-            border: 1px solid #000;
-            padding-top: 5px;
-            background-color: #83cceb;
+        td, th {
+            padding: 3px 5px;
+            font-size: 11px;
         }
 
-        td {
-            border: 1px solid #000;
-            padding: 5px;
-            vertical-align: top;
-        }
 
-        .label {
-            font-weight: bold;
-            background: #f2f2f2;
-            width: 160px;
-        }
-
-        .photo-box {
-            width: 150px;
-            height: 180px;
-            border: 1px solid #000;
-            text-align: center;
-            font-size: 12px;
-            margin: auto;
-            line-height: 1.2em;
-        }
-
-        .section-title {
-            background: #ddd;
-            font-weight: bold;
-            padding: 5px;
-            text-align: center;
-            border: 1px solid #000;
-        }
-
-        .controls {
-            margin-bottom: 15px;
-        }
-
-        .attachments {
-            margin-top: 20px;
-        }
-
-        .attachments h3 {
-            margin-bottom: 5px;
-        }
-
-        .attachments ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .attachments li {
-            margin-bottom: 3px;
-        }
-
-        @media print {
-            .controls,
-            .attachments {
-                display: none !important;
-            }
-
-            @page {
-                size: A4 portrait;
-                margin: 10mm;
-            }
-
-            html, body {
-                height: 100%;
-                margin: 0;
-            }
-            hr {
+        hr {
             page-break-after: avoid;
             border: 1px solid black;
             margin-top: 40px;
         }
-            
+        .photo-box {
+            width: 100px;
+            height: 120px;
+            border: 1px solid #000;
         }
-    </style>    
-</head>
-<body>
 
+        .page-break {
+            display: block;
+            page-break-before: always;
+            break-before: page;
+            height: 0;
+        }
+        .signature-block {
+            display: block;
+            margin: 0;
+            padding-top: 40px;
+        }
+
+
+
+
+
+    }
+</style>
+{% endblock %}
+
+    
+{% block content %}
 <!-- Header Content for PDF -->
-<div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+<div id="header_content" class="print-only" style="text-align: center; font-style: italic; font-size: 11px;">
     AFP Vision 2028: A World-class Armed Forces, Source of National Pride
 </div>
 
 <!-- Header Logos and Titles -->
-<div class="header-container" style="text-align: center;">
+<div class="header-container print-only" >
+
     <table style="width: 100%; border-collapse: collapse;">
         <tr>
             {% if image_afp_base64 %}
@@ -172,9 +221,10 @@
     <button onclick="window.print()" style="padding:6px 12px; font-size:14px; margin-right:8px;">
         🖨️ Print Application Form
     </button>
-    <button onclick="window.history.back()" style="padding:6px 12px; font-size:14px;">
+    <button onclick="location.href='{% url 'application' %}'" style="padding:6px 12px; font-size:14px;">
         ❌ Close
     </button>
+
 </div>
 
 <!-- ✅ Flash messages -->
@@ -377,33 +427,38 @@
     </ul>
 </div>
 
+<div class="page-break print-only">
+    <div class="signature-block  ">
+        <hr style="margin-top: 40px; border: 1px solid black;">
+        <div style="margin-top: 40px; font-size: 13px;">
+            <p style="text-align: justify; line-height: 1.6;">
+                It is understood that the information supplied above are true and correct to the best of my
+                knowledge. Any false entry herein shall be a ground for the disqualification and/or termination of the
+                educational benefit grant.
+            </p>
 
-<!-- Declaration and Signatures -->
-<hr style="margin-top: 40px; border: 1px solid black;">
-<div style="margin-top: 40px; font-size: 13px;">
-    <p style="text-align: justify; line-height: 1.6;">
-        It is understood that the information supplied above are true and correct to the best of my
-        knowledge. Any false entry herein shall be a ground for the disqualification and/or termination of the
-        educational benefit grant.
-    </p>
+            <br><br>
 
-    <br><br>
-
-    <table style="width: 100%; margin-top: 30px;">
-        <tr>
-            <td style="width: 50%; text-align: center;">
-                ________________________________<br>
-                SIGNATURE OF APPLICANT<br>
-                <span style="font-style: italic;">(Over Printed Name)</span>
-            </td>
-            <td style="width: 50%; text-align: center;">
-                ________________________________<br>
-                SIGNATURE OF AFP/CAA MEMBER OR GUARDIAN<br>
-                <span style="font-style: italic;">(Over Printed Name)</span>
-            </td>
-        </tr>
-    </table>
+            <table style="width: 100%; margin-top: 30px;">
+                <tr>
+                    <td style="width: 50%; text-align: center;">
+                        ________________________________<br>
+                        SIGNATURE OF APPLICANT<br>
+                        <span style="font-style: italic;">(Over Printed Name)</span>
+                    </td>
+                    <td style="width: 50%; text-align: center;">
+                        ________________________________<br>
+                        SIGNATURE OF AFP/CAA MEMBER OR GUARDIAN<br>
+                        <span style="font-style: italic;">(Over Printed Name)</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
 </div>
+
+
+
 
 <div class="modal fade" id="remarksModal" tabindex="-1" role="dialog" aria-labelledby="remarksModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
@@ -421,6 +476,7 @@
     </div>
   </div>
 </div>
+{% endblock %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -456,6 +512,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 </script>
+
+
 
 
 

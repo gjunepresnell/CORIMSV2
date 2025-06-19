@@ -370,14 +370,25 @@ class ApplicationCreateView(BSModalCreateView):
 
         if formset.is_valid():
             self.object.save()
+
+            # ✅ Corrected
+            ApplicationLog.objects.create(
+                application=self.object,
+                user=self.request.user,
+                action="Created",
+                note=f"Initial status: {self.object.status.app_status}" if self.object.status.app_status else "Initial status: None"
+            )
+
+
             attachments = formset.save(commit=False)
             for attachment in attachments:
                 attachment.application = self.object
                 attachment.save()
+
             return super().form_valid(form)
         else:
-            
             return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
 
 
 

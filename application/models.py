@@ -16,6 +16,10 @@ class CommonInfo(models.Model):
   class Meta:
     abstract = True
 
+    
+def get_pending_status():
+    return AppStatus.objects.get(app_status="Pending").pk
+
 
 class Application(CommonInfo):
     unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
@@ -33,7 +37,7 @@ class Application(CommonInfo):
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
-    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="level", on_delete=models.RESTRICT,)
+    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="level", on_delete=models.RESTRICT, default=get_pending_status )
 
     def __str__(self):
         return f"Application {self.id} - {self.status}"
