@@ -95,11 +95,15 @@
               <label>User Role</label>
               <div id="user-role-list" class="form-control form-control-sm">
                 <div>
-                  {% if profile.role %}
-                    <span>{{ profile.role.name }}</span>
-                  {% else %}
-                    <span>No role found</span>
-                  {% endif %}
+                  {% if profile %}
+                    {% if profile.role %}
+                        {{ profile.role.role }}
+                    {% else %}
+                        <p>No role found</p>
+                    {% endif %}
+                {% else %}
+                    <p>No profile found</p>
+                {% endif %}
                 </div>
               </div>
             </div>

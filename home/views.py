@@ -1217,23 +1217,25 @@ def profile(request):
         'options': get_settings(),
         'form' : form,
         'profileForm' : profileForm,
+        'profile': profile,
+        'role': profile.role,
   
       }
       messages.error(request, 'Please correct the error below.')
   else:
-    profile = Profile.objects.get(user=int(uid))
+    profile = Profile.objects.filter(user=uid).first()
     if profile:
-      profileForm = UpdateMyProfileForm(instance=profile)
+        profileForm = UpdateMyProfileForm(instance=profile)
     else:
-      profileForm = UpdateMyProfileForm()
+        profileForm = UpdateMyProfileForm()
     context = {
-      'title' : 'Profile',
-      'uri' : 'profile',
-      'options': get_settings(),
-      'form' : form,
-      'profileForm' : profileForm,
-      
-    }
+    'title': 'Profile',
+    'uri': 'profile',
+    'options': get_settings(),
+    'form': form,
+    'profileForm': profileForm,
+    'profile': profile,
+  }
   
   return render(request, template, context)
 

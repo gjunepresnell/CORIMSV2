@@ -114,7 +114,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
         afpcaa = obj.grantee_afpcaa
-        row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
+        row['grantee_afpcaa'] = str(afpcaa)
     else:
         row['grantee_afpcaa'] = "N/A"
 

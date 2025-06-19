@@ -142,12 +142,12 @@
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
 
-        <div class="col-md-6">
+        {% comment %} <div class="col-md-6">
           <label>Grantee Status:</label>
           <p>{{ granteeprofile.grantee_status }}</p>
-        </div>
+        </div> {% endcomment %}
 
-      {% comment %} {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
+      {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
         <div class="col-md-6">
           <label>Grantee Status:</label>
           <form id="status-form" method="post" action="{% url 'change-grantee-status' granteeprofile.unique_id %}">
@@ -167,7 +167,7 @@
           <p>{{ granteeprofile.grantee_status }}</p>
         </div>
       {% endif %}
-      </div> {% endcomment %}
+      </div> 
 
     
 
