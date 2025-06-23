@@ -5,6 +5,10 @@ from django.shortcuts import render, redirect
 from .models import *
 from .forms import *
 from django import forms
+import base64
+import os
+from django.conf import settings
+from django.views.decorators.http import require_POST
 
 from home.functions import *
 from django.contrib import messages
@@ -38,15 +42,26 @@ from ph_geography.models import PhilippineGeography
 from ph_geography.models import Municipality, Province, Barangay, Region
 from .models import *
 from django.urls import reverse
+from django.http import HttpResponseForbidden
+
+from django.views.generic import ListView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from .models import Application, ApplicationLog
+from django.utils.timezone import now
+from .utils import get_changes
+from django.db import transaction
+from .models import Application, AppStatus, ApplicationLog
+
+
 
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
 def application(request):
-    form = ApplicationFilterForm(request.GET or None)  # For filtering
-    application_form = ApplicationForm(request.POST or None)  # For creating a new application
+    form = ApplicationFilterForm(request.GET or None)  
+    application_form = ApplicationForm(request.POST or None)  
 
     if application_form.is_valid():
-        # Handle form submission for creating a new application
+       
         application_form.save()
         messages.success(request, "Application created successfully.")
 
@@ -61,19 +76,175 @@ def application(request):
     }
     return render(request, template, context)
 
-def viewApplicationRecord(request, unique_id):
+def viewApplicationRecord(request, unique_id): 
     template = 'pages/application/view_application.html'
-    application =  Application.objects.get(unique_id=unique_id)
+
+    application = get_object_or_404(Application, unique_id=unique_id)
+    profile = application.profile
+    afpcaa = profile.grantee_afpcaa if profile else None
+    guardian = profile.grantee_guardian if profile else None
+    dependents = afpcaa.dependent_afpcaa.all() if afpcaa else None
     attachments = application.attachment_engagement.all()
+    success_message = 'Application Status successfully updated.'
+
+    is_epa = hasattr(request.user, 'profile') and request.user.profile.role.role == 'EPA'
+
+    if request.method == 'POST' and is_epa:
+        # print("POST received")
+        # print("POST received in viewApplicationRecord")
+        # print(f"POST data: {request.POST}")
+        # print(f"User: {request.user} (Authenticated? {request.user.is_authenticated})")
+        new_status_id = request.POST.get('status')
+        print(f"New status ID: {new_status_id}")
+
+        if new_status_id:
+            try:
+                new_status = AppStatus.objects.get(id=new_status_id)
+                print(f"New status: {new_status}")
+
+                if application.status != new_status:
+                    old_status_name = application.status.status_name if application.status else "None"
+                    new_status_name = new_status.status_name
+
+                    application.status = new_status
+                    application.save()
+                    application.refresh_from_db()
+
+                    print("Attempting to create ApplicationLog...")
+                    try:
+                        log = ApplicationLog.objects.create(
+                            application=application,
+                            user=request.user,
+                            action='status changed',
+                            note=f'Status changed from "{old_status_name}" to "{new_status_name}"'
+                        )
+                        print(f"ApplicationLog created with ID: {log.id}")
+                    except Exception as e:
+                        print(f"Error creating ApplicationLog: {e}")
+
+                else:
+                    print("Status unchanged, no log created.")
+
+            except AppStatus.DoesNotExist:
+                print("Invalid status selected.")
+
+
+
+    status_choices = AppStatus.objects.all() if is_epa else None
+
+    def encode_image_base64(image_path):
+        try:
+            with open(image_path, "rb") as image_file:
+                return base64.b64encode(image_file.read()).decode("utf-8")
+        except FileNotFoundError:
+            return None
+
+    image_path_ebso = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_afp.png")
 
     context = {
         'title': 'Application Record',
         'uri': 'view_application',
         'options': get_settings(),
+        'profile': profile,
         'application': application,
         'attachments': attachments,
+        'afpcaa': afpcaa,
+        'guardian': guardian,
+        'dependents': dependents,
+        'image_ebso_base64': encode_image_base64(image_path_ebso),
+        'image_afp_base64': encode_image_base64(image_path_afp),
+        'is_epa': is_epa,
+        'status_choices': status_choices,
     }
+
     return render(request, template, context)
+
+@login_required
+@require_POST
+def update_application_status(request, unique_id):
+    application = get_object_or_404(Application, unique_id=unique_id)
+
+    if not (hasattr(request.user, 'profile') and request.user.profile.role.role == 'EPA'):
+        return HttpResponseForbidden("You are not authorized to update status.")
+
+    if request.method == 'POST':
+        status_id = request.POST.get("status")
+        remarks = request.POST.get("remarks", "").strip()  # get remarks
+
+        if status_id:
+            try:
+                new_status = AppStatus.objects.get(id=status_id)
+
+                if application.status != new_status:
+                    old_status_name = application.status.app_status if application.status else "None"
+                    new_status_name = new_status.app_status
+
+                    application.status = new_status
+                    application.save()
+
+                    if new_status.id == 2:  # ID 2 = Approved
+                        try:
+                            new_grantee_status = GranteeStatus.objects.get(grantee_status__iexact="New Grantee")
+                            application.profile.grantee_status = new_grantee_status
+                            application.profile.save()
+                        except GranteeStatus.DoesNotExist:
+                            messages.warning(request, '⚠️ "New Grantee" status not found. Grantee status not updated.')
+
+
+                    note = f'Status changed from "{old_status_name}" to "{new_status_name}".'
+                    if remarks:
+                        note += f" Remarks: {remarks}"
+
+                    ApplicationLog.objects.create(
+                        application=application,
+                        user=request.user,
+                        action='status changed',
+                        note=note
+                    )
+
+                    messages.success(request, "✅ Application status was successfully updated and logged.")
+                else:
+                    messages.info(request, "Status unchanged, no update performed.")
+
+            except AppStatus.DoesNotExist:
+                messages.error(request, "⚠️ Invalid status selected.")
+        else:
+            messages.error(request, "⚠️ No status selected.")
+
+    return HttpResponseRedirect(reverse('view-application', args=[unique_id]))
+
+
+def get_educ_year_levels(request):
+    educ_level_id = request.GET.get('educ_level_id')
+    print("Received educ_level_id:", educ_level_id)
+    choices = []
+
+    if educ_level_id:
+        try:
+            educ_level = EducLevel.objects.get(id=educ_level_id)
+            print("EducLevel name:", educ_level.educ_level)
+            name = educ_level.educ_level.lower().replace(" ", "")
+            if 'elementary' in name:
+                choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
+            elif 'highschool' in name:
+                choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
+            elif 'college' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
+                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
+                           for i in range(1, 7)]
+            elif 'graduate' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
+                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
+            elif 'tech' in name or 'voc' in name:
+                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year', f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
+
+        except EducLevel.DoesNotExist:
+            pass
+
+    return JsonResponse([{'value': val, 'display': disp} for val, disp in choices], safe=False)
+
+
 
 class ApplicationAjaxDatatableView(AjaxDatatableView):
     model = Application
@@ -114,7 +285,7 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
         date_approved_from = self.request.GET.get('date_approved_from')
         date_approved_to = self.request.GET.get('date_approved_to')
 
-        # Apply filters
+        
         if profile:
             qs = qs.filter(profile__id=profile)
         if program:
@@ -155,6 +326,8 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
         edit_url = reverse('update-application', kwargs={'unique_id': obj.unique_id})
         delete_url = reverse('delete-application', kwargs={'unique_id': obj.unique_id})
         view_url = reverse('view-application', kwargs={'unique_id': obj.unique_id})
+        history_url = reverse('application-history', kwargs={'unique_id': obj.unique_id})
+
 
 
         row['tools'] = (
@@ -165,6 +338,8 @@ class ApplicationAjaxDatatableView(AjaxDatatableView):
             f'<i class="far fa-eye"></i> View</button>'
             f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
             f'<i class="fas fa-trash"></i> Delete</button>'
+             f'<button type="button" class="update-data btn btn-sm btn-outline-secondary mb-0" onclick="window.location.href=\'{history_url}\'">'
+            f'<i class="fas fa-history"></i> History</button>'
             f'</div>'
         )
         return row
@@ -178,7 +353,7 @@ class ApplicationCreateView(BSModalCreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.POST:
-            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES,prefix='attachment_set')
+            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
         else:
             context['formset'] = AttachmentFormSet(prefix='attachment_set')
         context['segment'] = 'application'
@@ -187,22 +362,34 @@ class ApplicationCreateView(BSModalCreateView):
         return context
 
     def form_valid(self, form):
-      self.object = form.save(commit=False)
-      formset = AttachmentFormSet(
-          self.request.POST,
-          self.request.FILES,
-          prefix='attachment_set'  
-      )
+        self.object = form.save(commit=False)
+        formset = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
 
-      if formset.is_valid():
-          self.object.save()  
-          attachments = formset.save(commit=False)
-          for attachment in attachments:
-              attachment.application = self.object
-              attachment.save()
-          return super().form_valid(form)
-      else:
-          return self.form_invalid(form)
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
+
+        if formset.is_valid():
+            self.object.save()
+
+            # ✅ Corrected
+            ApplicationLog.objects.create(
+                application=self.object,
+                user=self.request.user,
+                action="Created",
+                note=f"Initial status: {self.object.status.app_status}" if self.object.status.app_status else "Initial status: None"
+            )
+
+
+            attachments = formset.save(commit=False)
+            for attachment in attachments:
+                attachment.application = self.object
+                attachment.save()
+
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+
 
 
 class ApplicationUpdateView(BSModalUpdateView):
@@ -228,24 +415,47 @@ class ApplicationUpdateView(BSModalUpdateView):
         return ctx
 
     def form_valid(self, form):
+        print("✅ form_valid called")
+        old_instance = Application.objects.get(pk=self.object.pk)
+        
         context = self.get_context_data()
         formset = context['formset']
+        
+        
+        if self.request.user.is_authenticated:
+            form.instance.updated_by = self.request.user
+
+
         if formset.is_valid():
-            self.object = form.save()
-            attachments = formset.save(commit=False)
-            for attachment in attachments:
-                attachment.application = self.object
-                attachment.save()
-            for attachment in formset.deleted_objects:
-                attachment.delete()
+            with transaction.atomic():
+                self.object = form.save()
+                
+                old_status = old_instance.status
+                new_status = self.object.status
+                
+                if old_status != new_status:
+                    ApplicationLog.objects.create(
+                        application=self.object,
+                        user=self.request.user,
+                        action='status changed',
+                        note=f'Status changed from "{old_status}" to "{new_status}"'
+                    )
+                
+           
+                attachments = formset.save(commit=False)
+                for attachment in attachments:
+                    attachment.application = self.object
+                    attachment.save()
+                for attachment in formset.deleted_objects:
+                    attachment.delete()
+            
             return super().form_valid(form)
-        else:
-            return self.form_invalid(form)
+        
+        return self.form_invalid(form)
 
 
     def get_success_url(self):
-        return reverse_lazy('application')  # Redirect after saving
-
+        return reverse_lazy('application')  
 
 class ApplicationDeleteView(BSModalDeleteView):
   model = Application
@@ -261,6 +471,37 @@ class ApplicationDeleteView(BSModalDeleteView):
       ctx['segment'] = 'Application'
       ctx['mode'] = 'Delete'
       ctx['options'] = get_settings()
-      ctx['object_name'] = self.object.profile  # Or whatever field identifies the Guardian
+      ctx['object_name'] = self.object.profile  
       return ctx
+  
+
+class ApplicationHistoryView(LoginRequiredMixin, ListView):
+    model = ApplicationLog
+    template_name = 'pages/application/application_history.html'
+    context_object_name = 'logs'
+
+    def get_queryset(self):
+        self.application = get_object_or_404(Application, unique_id=self.kwargs['unique_id'])
+        return ApplicationLog.objects.filter(application=self.application).order_by('-timestamp')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['application'] = self.application
+        
+        
+        for log in context['logs']:
+            if log.note and "Remarks:" in log.note:
+                parts = log.note.split("Remarks:", 1)
+                log.note_clean = parts[0].strip(" .")  
+                log.remarks = parts[1].strip()
+            else:
+                log.note_clean = log.note
+                log.remarks = None
+
+        context['options'] = get_settings()
+        return context
+
+
+
+
   

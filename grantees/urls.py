@@ -31,4 +31,5 @@ urlpatterns = [
     path('ajax/load-barangays/', views.load_barangays, name='load_barangays'),
 
     path('generate-grantee-profile/<str:unique_id>/', views.generate_pdf_grantee_profile, name='generate-grantee-profile'),
+    path('grantee/<uuid:unique_id>/change-status/', views.change_grantee_status, name='change-grantee-status'),
 ]

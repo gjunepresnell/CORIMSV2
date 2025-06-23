@@ -65,7 +65,7 @@ INSTALLED_APPS = [
     "ph_geography",
     "application",
     "tuition",
-    
+    "stipend",
 
 ]
 

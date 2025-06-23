@@ -16,12 +16,16 @@ class CommonInfo(models.Model):
   class Meta:
     abstract = True
 
+    
+def get_pending_status():
+    return AppStatus.objects.get(app_status="Pending").pk
+
 
 class Application(CommonInfo):
     unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
     id = models.AutoField(primary_key=True)
     updated_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="applications_updated")
-    profile = models.ForeignKey(GranteeProfile,verbose_name='Grantee Profile',default=None,  null=False, related_name='granteeprofile', on_delete=models.RESTRICT,)
+    profile = models.ForeignKey(GranteeProfile,verbose_name='Grantee Profile',default=None,  null=False, related_name='granteeprofile', on_delete=models.RESTRICT, blank=False)
     program = models.ForeignKey(Program, verbose_name='Program ', default=None,null=False, related_name='program', on_delete=models.RESTRICT,)
     app_school = models.ForeignKey(SchoolList, verbose_name='School ', default=None,related_name='school', on_delete=models.RESTRICT,)
     date_applied = models.DateField(null=False, blank=False)
@@ -33,7 +37,7 @@ class Application(CommonInfo):
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
-    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="level", on_delete=models.RESTRICT,)
+    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="level", on_delete=models.RESTRICT, default=get_pending_status )
 
     def __str__(self):
         return f"Application {self.id} - {self.status}"
@@ -59,3 +63,14 @@ class Attachment(CommonInfo):
     verbose_name = "Attachment"
     verbose_name_plural = "Attachments"
     ordering = ('created_at', )
+
+
+class ApplicationLog(models.Model):
+    application = models.ForeignKey('Application', on_delete=models.CASCADE, related_name='logs')
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    action = models.CharField(max_length=100) 
+    timestamp = models.DateTimeField(auto_now_add=True)
+    note = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.timestamp}: {self.user} {self.action} application {self.application.id}"
