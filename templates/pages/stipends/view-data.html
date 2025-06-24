@@ -1,0 +1,122 @@
+{% load finance_filter %}
+
+<div class="modal-header bg-gradient-primary">
+  <h5 class="modal-title text-white">View Details</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+  <div class="row px-3">
+    <div class="col-12 p-2 rounded shadow-sm mt-2 text-center">
+      <h2 class="font-weight-normal">{{ stipend.amount|local_currency }}</h2>
+      <span class="badge rounded-pill bg-secondary">{{ stipend.mode_payment }}</span>&nbsp;
+      <span class="badge rounded-pill bg-{{ stipend.get_color_status }}">{{ stipend.payment_status }}</span>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Batch File</small>
+      <h5 class="font-weight-normal">{% if stipend.batch_file %}{{ stipend.batch_file }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Stipend Source</small>
+      <h5 class="font-weight-normal">{% if stipend.stipend_source %}{{ stipend.stipend_source }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Processed</small>
+      <h5 class="font-weight-normal">{% if stipend.date_processed %}{{ stipend.date_processed|date:"d M Y" }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Payment Number</small>
+      <h5 class="font-weight-normal">{% if stipend.payment_number %}{{ stipend.payment_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Period Covered</small>
+      <h5 class="font-weight-normal">{% if stipend.period_covered %}{{ stipend.period_covered }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">OR Number</small>
+      <h5 class="font-weight-normal">{% if stipend.or_number %}{{ stipend.or_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">OR Date</small>
+      <h5 class="font-weight-normal">{% if stipend.or_date %}{{ stipend.or_date|date:"d M Y" }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Debit Card 1</small>
+      <h5 class="font-weight-normal">{% if stipend.debit1 %}{{ stipend.debit1 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Debit Card 2</small>
+      <h5 class="font-weight-normal">{% if stipend.debit2 %}{{ stipend.debit2 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Credit Card 1</small>
+      <h5 class="font-weight-normal">{% if stipend.credit1 %}{{ stipend.credit1 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Credit Card 1</small>
+      <h5 class="font-weight-normal">{% if stipend.credit2 %}{{ stipend.credit2 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">EBSO Acct #</small>
+      <h5 class="font-weight-normal">{% if stipend.ebso_acct %}{{ stipend.ebso_acct }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">DV Number</small>
+      <h5 class="font-weight-normal">{% if stipend.dv_number %}{{ stipend.dv_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Check Number</small>
+      <h5 class="font-weight-normal">{% if stipend.check_number %}{{ stipend.check_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Bank Name</small>
+      <h5 class="font-weight-normal">{% if stipend.bank_name %}{{ stipend.bank_name }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Account Number</small>
+      <h5 class="font-weight-normal">{% if stipend.acct_number %}{{ stipend.acct_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Payment Order</small>
+      <h5 class="font-weight-normal">{% if stipend.payment_order %}{{ stipend.payment_order }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Addressee</small>
+      <h5 class="font-weight-normal">{% if stipend.addressee %}{{ stipend.addressee }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Position</small>
+      <h5 class="font-weight-normal">{% if stipend.position %}{{ stipend.position }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Dems Number</small>
+      <h5 class="font-weight-normal">{% if stipend.dems_number %}{{ stipend.dems_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Booker</small>
+      <h5 class="font-weight-normal">{% if stipend.date_booker %}{{ stipend.date_booker }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Accountant</small>
+      <h5 class="font-weight-normal">{% if stipend.date_accountant %}{{ stipend.date_accountant }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Opns Manager</small>
+      <h5 class="font-weight-normal">{% if stipend.opns_manager %}{{ stipend.opns_manager }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Accountant</small>
+      <h5 class="font-weight-normal">{% if stipend.accountant %}{{ stipend.accountant }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Chief</small>
+      <h5 class="font-weight-normal">{% if stipend.chief %}{{ stipend.chief }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Remarks</small>
+      <h5 class="font-weight-normal">{% if stipend.remarks %}{{ stipend.remarks }}{% else %}-{% endif %}</h5>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+</div>

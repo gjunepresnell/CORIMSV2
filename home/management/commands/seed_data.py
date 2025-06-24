@@ -1,17 +1,18 @@
 from django.core.management.base import BaseCommand
 from home.models import *
+from finance.models import *
 class Command(BaseCommand):
     help = 'Seed the database with dummy data'
 
     def handle(self, *args, **kwargs):
 
-
+        # Office Categories
         categories = ['Command', 'Personal Staff', 'Special Staff', 'Coordinating Staff', 'AFPWSSUs', 'UCs', 'MS','Corps']
         category_instances = {}
         for category in categories:
             category_instances[category], _ = OfficeCategory.objects.get_or_create(category=category)
 
-
+        # Offices
         offices_data = [
             {'office': 'PA', 'office_name': None, 'office_category': 'MS', 'program': '1'},
             {'office': 'PAF', 'office_name': None, 'office_category': 'MS', 'program': '2'},
@@ -82,8 +83,6 @@ class Command(BaseCommand):
             {'office': 'ISAFP', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
             {'office': 'PMA', 'office_name': None, 'office_category': 'AFPWSSUs', 'program': '4'},
         ]
-
-        # Create Offices
         for office_data in offices_data:
             office_category_instance = category_instances[office_data['office_category']]
             Office.objects.update_or_create(
@@ -95,7 +94,7 @@ class Command(BaseCommand):
                 }
             )
 
-        # Define Ranks Data
+        # Ranks
         rows = [
             {'rank':'GEN', 'rank_full':'General', 'grade':'10', 'type':'Officer'},
             {'rank':'ADM', 'rank_full':'Admiral', 'grade':'10', 'type':'Officer'},
@@ -147,15 +146,13 @@ class Command(BaseCommand):
             {'rank':'AF', 'rank_full':'Apprentice Fireman', 'grade':'1', 'type':'EP'},
             {'rank':'Mr', 'rank_full':'Mister', 'grade':'1', 'type':'CHR'},
             {'rank':'Ms', 'rank_full':'Miss', 'grade':'1', 'type':'CHR'},
-        ]
-        
-        # Create or get Rank objects
+        ]        
         for row in rows:
             obj, created = Rank.objects.update_or_create(
                 rank=row['rank'], defaults=row
             )
             
-        # Create BOS
+        # BOS
         rows = [
             {'bos':'PA', 'ms':'PA'},
             {'bos':'PN', 'ms':'PN'},
@@ -171,13 +168,12 @@ class Command(BaseCommand):
             {'bos':'PROF', 'ms':'TAS'},
             {'bos':'CHR', 'ms':'CHR'},
         ]
-        
         for row in rows:
             obj, created = BOS.objects.update_or_create(
                 bos=row['bos'], defaults=row
             )
             
-        # Create Roles
+        # Roles
         rows = [
                 {'role': 'Applicant'},
                 {'role': 'Grantee'},
@@ -188,24 +184,21 @@ class Command(BaseCommand):
                 {'role': 'Finance'},
                 {'role': 'Super Administrator'},
         ]
-        
         for row in rows:
             obj, created = Role.objects.update_or_create(
                 role=row['role'], defaults=row
             )
 
-
+        # Options
         rows = [
             {'app_name':'AFPEBSO Grantee Information Management System', 'app_brand':'AFPEBSO GIMS', 'app_description':'', 'app_logo':'logo/default-logo.png', 'theme':'dark', 'theme_color':'navy', 'upload_max_size':'5120'},
         ]
-
-        # Create Options
         for row in rows:
             obj, created = Option.objects.update_or_create(
                 app_brand=row['app_brand'], defaults=row
             )
 
-
+        # Programs
         rows = [
             {"program_name": "PD 577", "program_description": "Presidential Decree 577 Program"},
             {"program_name": "RA 6963", "program_description": "Republic Act 6963 Program"},
@@ -232,12 +225,12 @@ class Command(BaseCommand):
             {"program_name": "HERO", "program_description": "Hero Assistance Program"},
             {"program_name": "MBAI (MOA)", "program_description": "MBAI Program under Memorandum of Agreement"},
         ]
-
         for row in rows:
             obj, created = Program.objects.update_or_create(
                 program_name=row['program_name'], defaults=row
             )
 
+        # Mil Status
         rows = [
                 {'mil_status': 'Kia/CDD-B'},
                 {'mil_status': 'LOD'},
@@ -248,25 +241,24 @@ class Command(BaseCommand):
                 {'mil_status': 'AFP Civilian HR'},
                 {'mil_status': 'AFP Retired'},
         ]
-
         for row in rows:
             obj, created = MilStatus.objects.update_or_create(
                 mil_status=row['mil_status'], defaults=row
             )
 
-        # Create AFPCAA Classification
+        # AFPCAA Classification
         rows = [
                 {'afpcaa_classification': 'Officer'},
                 {'afpcaa_classification': 'Enlisted Personnel'},
                 {'afpcaa_classification': 'CAFGUAA'},
         ]
-
         for row in rows:
             obj, created = AFPCAAClassification.objects.update_or_create(
                 afpcaa_classification=row['afpcaa_classification'], defaults=row
             )
+        
 
-               # Create Educ Level
+        # Educ Level
         rows = [
                 {'educ_level': 'Elementary'},
                 {'educ_level': 'High School'},
@@ -278,8 +270,8 @@ class Command(BaseCommand):
             obj, created = EducLevel.objects.update_or_create(
                 educ_level=row['educ_level'], defaults=row
             )
-
-                # Create App Status
+        
+        # Application Status
         rows = [
                 {'app_status': 'Pending'},
                 {'app_status': 'Complete Requirements'},
@@ -287,13 +279,12 @@ class Command(BaseCommand):
                 {'app_status': 'Cancelled'},
                 {'app_status': 'Disqualified'},
         ]
-
         for row in rows:
             obj, created = AppStatus.objects.update_or_create(
                 app_status=row['app_status'], defaults=row
             )
 
-        # Create Grantee Status
+        # Grantee Status
         rows = [
                 {'grantee_status': 'New Grantee'},
                 {'grantee_status': 'Continuing Grantee'},
@@ -301,26 +292,25 @@ class Command(BaseCommand):
                 {'grantee_status': 'Graduated'},
                 {'grantee_status': 'Disconnected/Terminated'},
         ]
-
         for row in rows:
             obj, created = GranteeStatus.objects.update_or_create(
                 grantee_status=row['grantee_status'], defaults=row
             )
 
-        # Create Tuition/Stipend Status
+        # Tuition/Stipend Status
         rows = [
                 {'ts_status': 'Pending'},
                 {'ts_status': 'On Process'},
                 {'ts_status': 'Paid'},
+                {'ts_status': 'Approved'},
 
         ]
-
         for row in rows:
             obj, created = TSStatus.objects.update_or_create(
                 ts_status=row['ts_status'], defaults=row
             )
 
-        # Create School List
+        # School List
         rows = [
             {'school_list': 'Asia Pacific College', 'school_address': '3 Humabon Palace, Magallanes, Makati City ', 'school_category': 'Private'},
             {'school_list': 'Assumption College', 'school_address': 'San Lorenzo Drive, San Lorenzo Village, Makati City', 'school_category': 'Private'},
@@ -574,11 +564,22 @@ class Command(BaseCommand):
             {'school_list': 'Ateneo Graduate School of Business', 'school_address': '', 'school_category': 'Private'},
             {'school_list': 'Center for Industrial Technology & Enterprise, Inc', 'school_address': '', 'school_category': 'Private'},
         ]
-
         for row in rows:
             obj, created = SchoolList.objects.update_or_create(
                 school_list=row['school_list'], defaults=row
             )
+                
+        # Payment Status
+        rows = [
+                {'status': 'Pending'},
+                {'status': 'On Process'},
+                {'status': 'Paid'},
+                {'status': 'Approved'},
 
+        ]
+        for row in rows:
+            obj, created = PaymentStatus.objects.update_or_create(
+                status=row['status'], defaults=row
+            )
             
         self.stdout.write(self.style.SUCCESS('Successfully seeded the database with data'))

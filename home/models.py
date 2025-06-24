@@ -4,7 +4,7 @@
 # """
 
 from django.db import models
-from django.utils import timezone
+
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 import uuid
@@ -148,6 +148,20 @@ class Profile(CommonInfo):
     ordering = ('created_at', )
 
 class Option(CommonInfo):
+  sy_month = (
+    ('January', 'January'),
+    ('February', 'February'),
+    ('March', 'March'),
+    ('April', 'April'),
+    ('May', 'May'),
+    ('June', 'June'),
+    ('July', 'July'),
+    ('August', 'August'),
+    ('September', 'September'),
+    ('October', 'October'),
+    ('November', 'November'),
+    ('December', 'December'),
+  )
   app_name = models.CharField('Application Name', max_length=255, default='App Name', null=False, blank=False, )
   app_brand = models.CharField('Application Brand', max_length=100, default='App Brand', null=False, blank=False, )
   app_description = models.TextField('Application Description', default=None, null=True, blank=True, )
@@ -156,6 +170,8 @@ class Option(CommonInfo):
   theme_color = models.CharField('Theme Color', max_length=100, default='navy', null=False, blank=False, )
   upload_max_size = models.IntegerField('Upload Max Size', default=0, null=False, blank=False, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_option', )
+  start_month = models.CharField(verbose_name='Start Month', null=True, blank=True, choices=sy_month, )
+  end_month = models.CharField(verbose_name='End Month', null=True, blank=True, choices=sy_month, )
   
   def __str__(self):
     return self.app_brand

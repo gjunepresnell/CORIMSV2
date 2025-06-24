@@ -8,3 +8,6 @@ def get_settings():
 
 def groups_str(groups):
   return ', '.join([group.name for group in groups])
+
+def format_currency(amount):
+    return '₱{:,.2f}'.format(amount)

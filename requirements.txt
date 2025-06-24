@@ -1,8 +1,8 @@
 django==5.1.6
 gunicorn==21.2.0
 whitenoise==6.6.0
-python-dotenv==1.0.1
-django-admin-material-dashboard==1.0.21
+python-dotenv
+django-admin-material-dashboard
 django-active-link==0.2.2
 django-google-fonts==0.0.3
 fontawesome-free==5.15.4
@@ -11,3 +11,5 @@ django-bootstrap-modal-forms==3.0.5
 pillow==11.1.0
 django-ajax-datatable==4.5.0
 django-ph-geography==1.0.0
+openpyxl
+xhtml2pdf

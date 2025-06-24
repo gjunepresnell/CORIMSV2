@@ -211,7 +211,8 @@
 
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
-        "all/",
+        "{% url 'application-ajax' %}",
+
         {
           processing: false,
           autoWidth: false,
@@ -272,7 +273,7 @@
           if (val) params.append(key, val);
         });
 
-        return "all/?" + params.toString();
+        return "{% url 'application-ajax' %}?" + params.toString();
       }
 
       $('#filter-form select, #filter-form input').on('change', function () {
@@ -280,6 +281,15 @@
         $('#tbl_data').DataTable().ajax.url(newUrl).load();
       });
     </script>
+    <script>
+    window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+    // If coming from bfcache, reload the page to re-initialize JS
+    window.location.reload();
+    }
+    });
+    </script>
+    {{ block.super }}
 
     <!-- ----------/ -->
 
