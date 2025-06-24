@@ -49,10 +49,10 @@ class TuitionGranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 40, 'className': 'text-center', 'searchable': True},
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA','max_length': 40, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
+    {'name': 'fulladdress','title': 'Full Address','max_length': 70, 'searchable': True},
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
@@ -113,7 +113,7 @@ class TuitionsAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'date_processed', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'stipend_source', 'foreign_field': 'stipend_source__stipend_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
+    {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
     {'name': 'or_number', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
@@ -167,6 +167,12 @@ class TuitionCreateView(BSModalCreateView):
   model = TuitionFee
   template_name = 'layouts/form-data.html'
   form_class = EPATuitionForm
+  
+
+  def get_form_kwargs(self):
+    kwargs = super(TuitionCreateView, self).get_form_kwargs()
+    kwargs['grantee_uuid'] = self.kwargs.get('grantee_uuid')
+    return kwargs
   
   def form_valid(self, form):
     form.instance.payment_status = PaymentStatus.objects.get(status='Pending')
