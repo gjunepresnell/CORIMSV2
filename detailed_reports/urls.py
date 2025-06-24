@@ -3,6 +3,21 @@ from . import views
 #from .views import load_provinces, load_municipalities, load_barangays
 
 urlpatterns = [
+    
+    path('approval/', views.approval, name="approval"),
+    path('approval/all/',views.ApprovalAjaxDatatableView.as_view(), name="view-approval"),
+
+    #path('application/', views.application, name="application"),
+    #display filtered grantees search results in table format
+    #path('application/all/',views.ApplicationAjaxDatatableView.as_view(), name="view-application"), 
+    #path('application/create/', views.ApplicationCreateView.as_view(), name='create-application'),
+    #Click View Button
+    #path('application/view/<uuid:unique_id>/', views.viewApplicationRecord, name='view-application'), 
+    
+  
+    #path('application/update/<uuid:unique_id>/', views.ApplicationUpdateView.as_view(), name="update-application"),
+    #path('application/delete_application/<uuid:unique_id>/', views.ApplicationDeleteView.as_view(), name='delete-application'),
+
     #path('grantee/', views.grantee, name="grantee"),
     #path('grantee/all/', views.GranteeAjaxDatatableView.as_view(), name="view-grantee"),
     #path('grantee/create/', views.GranteeCreateView.as_view(), name="create-grantee"),

@@ -164,7 +164,7 @@
       <!-- Detailed Reports  -->
       <li class="nav-item">
         <a data-bs-toggle="collapse" data-bs-target="#nav-grantees" href="#"
-          class="nav-link text-dark {% active_link 'grantee || grantee ' 'show' %}"
+          class="nav-link text-dark {% active_link 'application || grantee || dv ' 'show' %}"
           aria-controls="nav-grantees" role="button"
           aria-expanded="false">
           <i class="material-symbols-rounded opacity-5">account_box</i>
@@ -172,7 +172,7 @@
         </a>
 
         <!-- Grantee Dropdown -->
-        <div class="collapse {% active_link 'grantee || grantee ' 'show' %}"
+        <div class="collapse {% active_link 'application || grantee || dv ' 'show' %}"
           id="nav-grantees">
           <ul class="nav">
             <li class="nav-item ps-2">
@@ -189,12 +189,12 @@
               </a>
             </li>
 
-            <!--<li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'guardian' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'guardian' %}">
-                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">guardian</i></span>
-                <span class="sidenav-normal ms-1">Guardian Management</span>
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'dv' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'dv' %}">
+                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">Description</i></span>
+                <span class="sidenav-normal ms-1">Disbursement Voucher</span>
               </a>
-            </li>-->
+            </li>
 
           </ul>
         </div>
