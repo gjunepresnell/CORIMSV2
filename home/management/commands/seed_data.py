@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
 from home.models import *
+from finance.models import *
 class Command(BaseCommand):
     help = 'Seed the database with dummy data'
 
@@ -566,6 +567,19 @@ class Command(BaseCommand):
         for row in rows:
             obj, created = SchoolList.objects.update_or_create(
                 school_list=row['school_list'], defaults=row
+            )
+                
+        # Payment Status
+        rows = [
+                {'status': 'Pending'},
+                {'status': 'On Process'},
+                {'status': 'Paid'},
+                {'status': 'Approved'},
+
+        ]
+        for row in rows:
+            obj, created = PaymentStatus.objects.update_or_create(
+                status=row['status'], defaults=row
             )
             
         self.stdout.write(self.style.SUCCESS('Successfully seeded the database with data'))

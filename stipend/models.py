@@ -53,6 +53,14 @@ class Stipend(CommonInfo):
   def __str__(self):
     return f'{self.mode_payment} - {self.payment_status} ({format_currency(self.amount)})'
   
+  def get_color_status(self):
+    if self.payment_status.status == 'Paid':
+      return 'success'
+    elif self.payment_status.status == 'Pending':
+      return 'warning'
+    else:
+      return 'info'
+  
   class Meta:
     verbose_name = "Stipend"
     verbose_name_plural = "Stipends"
