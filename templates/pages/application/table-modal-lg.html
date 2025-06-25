@@ -92,77 +92,97 @@
 {% endblock content %}
 
 {% block extra_js %}
+{{ block.super }}
+
 <script>
   $(document).ready(function () {
+    // Initialize Select2
     $('.select2').select2({
       placeholder: "Choose from the list",
       allowClear: true,
       width: '100%'
     });
 
-    const $table = $('#tbl_data');
-
-    const buildUrl = () => {
-      const grantee = $('#id_grantee').val();
-      const status = $('#id_grantee_status').val();
-      let url = "all/?";
-
-      if (grantee) url += `grantee=${grantee}&`;
-      if (status) url += `grantee_status=${status}`;
-
-      return url;
-    };
-
-    const datatable = AjaxDatatableViewUtils.initialize_table(
-      $table,
-      buildUrl(),
+    // Initialize DataTable
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_data'),
+      "all/",
       {
-        processing: true,
+        processing: false,
         autoWidth: false,
         full_row_select: false,
         scrollX: false,
-        responsive: true,
-        searching: false,           
-        dom: "<'row'<'col-sm-12'tr>>",                
       },
       {}
     );
 
-
-   
-    $table.on('init.dt', function () {
-      setTimeout(function () {
-        $('.dt-search').remove();  // force remove search box
-      }, 100);
+    // Filter by Grantee
+    $('#id_grantee').on('change', function () {
+      const granteeId = $(this).val();
+      const url = `all/?grantee=${granteeId}`;
+      $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
-
-  
-    $('#id_grantee, #id_grantee_status').on('change', function () {
-      $table.DataTable().ajax.url(buildUrl()).load();
+    // Filter by Grantee Status
+    $('#id_grantee_status').on('change', function () {
+      const statusId = $(this).val();
+      const url = `all/?grantee_status=${statusId}`;
+      $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
-   
+    // Clear Filters
     $('#clear-filter').on('click', function () {
-      $('#id_grantee').val('').trigger('change');
-      $('#id_grantee_status').val('').trigger('change');
-      $table.DataTable().ajax.url("all/").load();
+      $('#filter-form')[0].reset();
+      $('#filter-form select').val(null).trigger('change');
+      $('#tbl_data').DataTable().ajax.url("all/").load();
     });
 
+    // DataTable init customization
+    $('#tbl_data').on('initComplete', function () {
+      const $container = $(this).closest('.dt-container');
+      $container.find('.dt-length').append($('#tbl-toolbar'));
+      $container.find('.dt-search').remove();
 
-    $.each($('[name="message[]"]'), function () {
+      const footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>');
+      $container.find('.dt-info').appendTo(footer);
+      $container.find('.dt-paging').appendTo(footer);
+      $(this).after(footer);
+
+      $('.datatable-column-filter-row').remove();
+
+      $("#create-data").modalForm({ formURL: "create/" });
+    });
+
+    // Re-initialize modal forms on table draw
+    $('#tbl_data').on('draw.dt', function () {
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+      $(".delete-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+      });
+    });
+
+    // Bind update-data click handler
+    $(document).on('click', '.update-data', function () {
+      $(this).modalForm({ formURL: $(this).data("form-url") });
+    });
+
+    // Display flash messages with Toast
+    $('[name="message[]"]').each(function () {
       Toast.fire({
         icon: $(this).data('tags'),
         title: $(this).val(),
       });
     });
+  });
 
-   
-    window.addEventListener('pageshow', function (event) {
-      if (event.persisted) {
-        window.location.reload();
-      }
-    });
+  // Reload on back navigation (bfcache)
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
   });
 </script>
 {% endblock extra_js %}
+

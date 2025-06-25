@@ -81,27 +81,3 @@ class ApplicationLog(models.Model):
 
 
 
-# =================Revised code ===========================
-
-
-
-class ApplicationRecord(CommonInfo):
-    unique_id = models.UUIDField(default=uuid4, null=False, unique=True, blank=False)
-    grantee = models.ForeignKey(GranteeProfile, on_delete=models.CASCADE, related_name='application_records')
-    program = models.ForeignKey(Program, on_delete=models.RESTRICT)
-    school = models.ForeignKey(SchoolList, on_delete=models.RESTRICT)
-    date_applied = models.DateField()
-    date_approved = models.DateField(null=True, blank=True)
-
-    schoolyr_applied = models.CharField(max_length=30, null=True, blank=True)
-    schoolyr_approved = models.CharField(max_length=30, null=True, blank=True)
-    educ_level = models.ForeignKey(EducLevel, null=True, blank=True, on_delete=models.RESTRICT)
-    educyr_level = models.CharField(max_length=30, null=True, blank=True)
-    course = models.CharField(max_length=30, null=True, blank=True)
-    gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
-    y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
-    status = models.ForeignKey(AppStatus, null=True, blank=True, on_delete=models.RESTRICT, default=get_pending_status)
-    updated_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
-
-    def __str__(self):
-        return f"{self.grantee} - {self.program} ({self.schoolyr_applied})"
