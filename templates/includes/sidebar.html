@@ -309,7 +309,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-administration"
           href="#"
-          class="nav-link text-dark {% active_link 'users || ranks || offices || bos || roles || programs || military_status || afpcaa_class || educ_level || app_status || grantee_status || ts_status || school_list' %}"
+          class="nav-link text-dark {% active_link 'users || ranks || offices || bos || roles || programs || military_status || afpcaa_class || educ_level || educ_grade_level || app_status || grantee_status || ts_status || school_list' %}"
           aria-controls="nav-administration"
           role="button"
           aria-expanded="false"
@@ -318,7 +318,7 @@
           <span class="nav-link-text text-dark ms-1">Administration</span>
         </a>
         <div
-          class="collapse {% active_link 'users || ranks || offices || bos || roles || programs || military_status || afpcaa_class || educ_level || app_status || grantee_status || ts_status || school_list' 'show' %}"
+          class="collapse {% active_link 'users || ranks || offices || bos || roles || programs || military_status || afpcaa_class || educ_level || educ_grade_level || app_status || grantee_status || ts_status || school_list' 'show' %}"
           id="nav-administration"
         >
           <ul class="nav">
@@ -431,6 +431,18 @@
                 <span class="sidenav-normal ms-1">Educational Level</span>
               </a>
             </li>
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'educ_grade_level' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'educ_grade_level' %}"
+              >
+                <span class="sidenav-mini-icon"
+                  ><i class="material-symbols-rounded opacity-5"
+                    >grade</i
+                  ></span
+                >
+                <span class="sidenav-normal ms-1">Educational Grade Level</span>
+              </a>
             <li class="nav-item ps-2">
               <a
                 class="nav-link {% active_link 'app_status' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"

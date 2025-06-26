@@ -292,3 +292,19 @@ class SchoolList(CommonInfo):
     verbose_name = "School List"
     verbose_name_plural = "School List"
     ordering = ('created_at', )
+
+
+class EducGradeLevel(CommonInfo):
+    educ_level = models.ForeignKey(EducLevel, verbose_name='Educational Level', default=None, null=True, blank=True, related_name='educ_grade_level', on_delete=models.RESTRICT, )
+    educ_grade_level = models.CharField(verbose_name='Educational Grade Level', max_length=50, null=False, blank=False, )
+    semester = models.CharField(verbose_name='Semester', max_length=50, null=True, blank=True, )
+    updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_educ_grade_level', )
+    
+    def __str__(self):
+        return self.educ_grade_level
+    
+    class Meta:
+      verbose_name = "Educational Grade Level"
+      verbose_name_plural = "Educational Grade Levels"
+      ordering = ('created_at', )
+      unique_together = ('educ_level', 'educ_grade_level', 'semester', )
