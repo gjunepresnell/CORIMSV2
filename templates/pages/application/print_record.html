@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Profile Form (PDF)</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 0.4in 0.2in 0.4in;
+
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+        </style>
+    </head>
+    <body>
+        <div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+        </div>
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_afp_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 15px;"><strong>ARMED FORCES OF THE PHILIPPINES</strong></div>
+                        <div style="font-size: 15px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                        <div style="font-size: 10px;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px;">Phones- (02)426-2239 Telefax- (02)912-9606; AFPTEX- (774)8724/6009/6010</div>
+                        <div style="font-size: 12px;">Email: afpebso@gmail.com</div>
+                    </td>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: left; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                </tr>
+            </table>
+        </div>
+
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                max-width: 700px;
+                margin: auto;
+            }
+
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
+
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
+
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
+
+            .form-table td {
+                vertical-align: top;
+            }
+
+            .form-label {
+                font-weight: bold;
+            }
+
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
+
+            .section-title {
+                background: #ddd;
+                font-weight: bold;
+                padding: 5px;
+                text-align: center;
+                border: 1px solid #000;
+            }
+
+            
+
+        </style>
+
+        
+        <!-- Grantee Info -->
+        <div style="margin: 10px auto 0; width: 100%;">
+            <div class="section-title">INFORMATION OF APPLICANT</div>
+            <table>
+            <tr>
+                <td class="label" colspan="2">1. AREA:</td>
+                <td colspan="2">{{ grantee.region }}</td>
+                <td rowspan="6">
+                    <div class="photo-box">
+                        {% if grantee_photo_base64 %}
+                                <img src="data:image/png;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        {% else %}
+                            <p>No photo uploaded.</p>
+                        {% endif %}
+                </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="label" colspan="2">2. NAME OF APPLICANT:</td>
+                <td colspan="2">{{ application.profile }}</td>
+            </tr>
+            <tr>
+                <td class="label" colspan="2">3. RELATIONSHIP TO AFP/CAA MEMBER:</td>
+                <td colspan="2">{{ grantee.afpcaa_relationship }}</td>
+            </tr>
+            <tr>
+                <td class="label" colspan="2">4. CURRENT MAILING ADDRESS:</td>
+                <td colspan="2">{{grantee.house_number}}{{ grantee.street }}, {{ grantee.barangay }}, {{ grantee.city_municipality }}, {{ grantee.province }}</td>
+            </tr>
+            <tr>
+                <td class="label">Cellphone Number:</td>
+                <td>{{ grantee.cp_number }}</td>
+                <td class="label">Email:</td>
+                <td>{{ grantee.grantee_email }}</td>
+            </tr>
+            <tr>
+                <td class="label">5. DATE OF BIRTH:</td>
+                <td>{{ grantee.dob }}</td>
+                <td class="label">6. PLACE OF BIRTH:</td>
+                <td>{{ grantee.pob }}</td>
+            </tr>
+            <tr>
+                <td class="label">7. SEX:</td>
+                <td>{{ grantee.sex }}</td>
+                <td class="label">8. CIVIL STATUS:</td>
+                <td>{{ grantee.civil_status }}</td>
+            </tr>
+            <tr>
+                <td class="label">9. RELIGION:</td>
+                <td colspan="4">{{ grantee.religion }}</td>
+            </tr>
+            <tr>
+                <td class="label">10. SCHOOL INTENDED TO ENROLL IN:</td>
+                <td colspan="4">{{ application.app_school }}</td>
+            </tr>
+            <tr>
+                <td class="label">11. SCHOOL ADDRESS:</td>
+                <td colspan="4">{{ application.app_school.address|default:"N/A" }}</td>
+            </tr>
+            <tr>
+                <td class="label">12. EDUCATIONAL LEVEL:</td>
+                <td>{{ application.educ_level }}</td>
+                <td class="label">13. YEAR LEVEL:</td>
+                <td colspan="2">{{ application.educyr_level }}</td>
+            </tr>
+            <tr>
+                <td class="label">14. COURSE:</td>
+                <td colspan="4">{{ application.course }}</td>
+            </tr>
+        </table>
+
+        <!-- AFP/CAA Member Info -->
+        <div class="section-title">INFORMATION OF AFP / CAA MEMBER</div>
+        <table>
+            <tr>
+                <td class="label">1. AFP / CAA MEMBER:</td>
+                <td colspan="3">{{ afpcaa.afpcaa_first_name }} {{ afpcaa.afpcaa_middle_name }} {{ afpcaa.afpcaa_last_name }} {{ afpcaa.afpcaa_ext_name }}</td>
+            </tr>
+            <tr>
+                <td class="label">2. MILITARY STATUS:</td>
+                <td colspan="3">{{ afpcaa.afpcaa_mil_status }}</td>
+            </tr>
+            <tr>
+                <td class="label">3. DATE OF DEATH / CDD:</td>
+                <td>{{ afpcaa.afpcaa_dod|default:"N/A" }}</td>
+                <td class="label">4. PRESENT UNIT/ASSIGNMENT:</td>
+                <td>{{ afpcaa.afpcaa_office }}</td>
+            </tr>
+            <tr>
+                <td class="label">5. CURRENT MAILING ADDRESS:</td>
+                <td colspan="3">{{ afpcaa.afp_address|default:"N/A" }}</td>
+            </tr>
+        </table>
+
+        <!-- Legal Dependents -->
+        <div class="section-title">INFORMATION OF LEGAL DEPENDENTS</div>
+        <table>
+            <tr>
+                <td class="label">NAME</td>
+                <td class="label">DATE OF BIRTH</td>
+                <td class="label">YR LEVEL</td>
+                <td class="label">EDUCATIONAL PROGRAM AVAILED</td>
+            </tr>
+            {% for dep in dependents %}
+            <tr>
+                <td>{{ dep.full_name }}</td>
+                <td>{{ dep.dob|date:"F j, Y" }}</td>
+                <td>{{ dep.year_level }}</td>
+                <td>{{ dep.educ_program }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No dependents listed.</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <!-- Guardian Info -->
+        <div class="section-title">INFORMATION OF APPLICANT'S GUARDIAN</div>
+        <table>
+            <tr>
+                <td class="label">1. NAME OF GUARDIAN</td>
+                <td colspan="3">{{ guardian.guardian_first_name }} {{ guardian.guardian_middle_name }} {{ guardian.guardian_last_name }} {{ guardian.guardian_ext_name }}</td>
+            </tr>
+            <tr>
+                <td class="label">3. CURRENT MAILING ADDRESS:</td>
+                <td>{{ guardian.guardian_mailing_address }}</td>
+                <td class="label">4. PROVINCIAL ADDRESS:</td>
+                <td>{{ guardian.guardian_provincial_address }}</td>
+            </tr>
+            <tr>
+                <td class="label">5. EMAIL ADDRESS:</td>
+                <td>{{ guardian.guardian_email }}</td>
+                <td class="label">6. CELLPHONE NUMBER:</td>
+                <td>{{ guardian.guardian_cp_number }}</td>
+            </tr>
+        </table>
+
+
+        <div class="page-break print-only">
+            <div class="signature-block  ">
+                
+                <div style="margin-top: 40px; font-size: 13px;">
+                    
+                    <table style="width: 100%; margin-top: 30px;">
+                        <tr>
+                            <td style="width: 50%; text-align: center;">
+                                ________________________________<br>
+                                SIGNATURE OF APPLICANT<br>
+                                <span style="font-style: italic;">(Over Printed Name)</span>
+                            </td>
+                            <td style="width: 50%; text-align: center;">
+                                ________________________________<br>
+                                SIGNATURE OF AFP/CAA MEMBER OR GUARDIAN<br>
+                                <span style="font-style: italic;">(Over Printed Name)</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div id="footer_page_number" style="text-align: right; font-style: italic; font-size: 10px;">
+            Page <pdf:pagenumber> of <pdf:pagecount>
+        </div>
+
+        <div id="footer_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Core Values: Honor, Service, Patriotism
+        </div>
+        
+    </body>
+</html>

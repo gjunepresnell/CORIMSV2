@@ -1,0 +1,188 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+
+<div class="container-fluid py-2">
+  <div class="row">
+    <div class="ms-3">
+      <h3 class="mb-0 h4 font-weight-bolder">
+        {{ segment|title }}
+        <small class="font-weight-normal h5 ms-1">Grantee Information</small>
+      </h3>
+    </div>
+
+    {% for message in messages %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags|default:'info' }}">
+    {% endfor %}
+
+    <!-- ✅ Filter Accordion -->
+    <div class="accordion mb-4" id="filterAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="filterHeading">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+            Filter Options
+          </button>
+        </h2>
+
+        <style>
+          .select2-container .select2-selection--single {
+            height: 35px !important;
+          }
+
+          #avatar-preview {
+            border: 3px solid #000000;
+            border-radius: 8px;
+            padding: 2px;
+            background: #fff;
+          }
+        </style>
+
+        <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading"
+          data-bs-parent="#filterAccordion">
+          <div class="accordion-body">
+            <form method="get" id="filter-form">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  {{ form.grantee.label_tag }} {{ form.grantee }}
+                </div>
+                <div class="col-md-4">
+                  {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                  <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button" style="margin-bottom: 6px;">
+                    <i class="fas fa-eraser me-1"></i> Clear Filter
+                  </button>
+                </div>
+
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ✅ End Filter Accordion -->
+
+    <!-- ✅ Table -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card card-{{ options.theme_color }} card-outline">
+          <div class="card-body table-responsive">
+            <div class="table-responsive p-0">
+              <table class="table align-items-center mb-0" id="tbl_data"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ Modal -->
+    <div class="modal fade" tabindex="-1" role="dialog" id="modal">
+      <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content"></div>
+      </div>
+    </div>
+
+    {% include "includes/footer.html" %}
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+{{ block.super }}
+
+<script>
+  $(document).ready(function () {
+    // Initialize Select2
+    $('.select2').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+      width: '100%'
+    });
+
+    // Initialize DataTable
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_data'),
+      "all/",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false,
+      },
+      {}
+    );
+
+    // Filter by Grantee
+    $('#id_grantee').on('change', function () {
+      const granteeId = $(this).val();
+      const url = `all/?grantee=${granteeId}`;
+      $('#tbl_data').DataTable().ajax.url(url).load();
+    });
+
+    // Filter by Grantee Status
+    $('#id_grantee_status').on('change', function () {
+      const statusId = $(this).val();
+      const url = `all/?grantee_status=${statusId}`;
+      $('#tbl_data').DataTable().ajax.url(url).load();
+    });
+
+    // Clear Filters
+    $('#clear-filter').on('click', function () {
+      $('#filter-form')[0].reset();
+      $('#filter-form select').val(null).trigger('change');
+      $('#tbl_data').DataTable().ajax.url("all/").load();
+    });
+
+    // DataTable init customization
+    $('#tbl_data').on('initComplete', function () {
+      const $container = $(this).closest('.dt-container');
+      $container.find('.dt-length').append($('#tbl-toolbar'));
+      $container.find('.dt-search').remove();
+
+      const footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>');
+      $container.find('.dt-info').appendTo(footer);
+      $container.find('.dt-paging').appendTo(footer);
+      $(this).after(footer);
+
+      $('.datatable-column-filter-row').remove();
+
+      $("#create-data").modalForm({ formURL: "create/" });
+    });
+
+    // Re-initialize modal forms on table draw
+    $('#tbl_data').on('draw.dt', function () {
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+      $(".delete-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+      });
+    });
+
+    // Bind update-data click handler
+    $(document).on('click', '.update-data', function () {
+      $(this).modalForm({ formURL: $(this).data("form-url") });
+    });
+
+    // Display flash messages with Toast
+    $('[name="message[]"]').each(function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val(),
+      });
+    });
+  });
+
+  // Reload on back navigation (bfcache)
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+</script>
+{% endblock extra_js %}
+
