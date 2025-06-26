@@ -175,7 +175,7 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
     return row
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
+#@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def educ_records(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
     application = Application.objects.filter(profile=grantee).order_by('-created_at').first()

@@ -54,7 +54,7 @@ def user_logout_view(request):
 
 # User Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
+@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
 def index(request):
   template = 'pages/index.html'
 
@@ -167,7 +167,7 @@ def index(request):
 
 # User Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def users_view(request):
   template = 'layouts/table-modal-lg.html'
   context = {
@@ -206,7 +206,7 @@ class UserAjaxDatatableView(AjaxDatatableView):
     return
   
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['System Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def create_user(request):
   template = 'pages/users/form_user.html'
   form = CreateUserForm2()
@@ -239,7 +239,7 @@ def create_user(request):
   return render(request, template, context)
 
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['System Administrator'])
+@allowed_users(allowed_roles=['System Administrator'])
 def update_user(request, pk):
   template = 'pages/users/form_user.html'
   user = User.objects.get(id=pk)
@@ -282,7 +282,7 @@ class UserDeleteView(BSModalDeleteView):
     return ctx
 
 @login_required(login_url='login')
-# @allowed_users(allowed_groups=['System Administrator'])
+@allowed_users(allowed_roles=['System Administrator'])
 def change_password_user(request, pk):
   template = 'pages/users/change-password.html'
  
@@ -307,7 +307,7 @@ def change_password_user(request, pk):
 
 # Rank Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def ranks_view(request):
   template = 'layouts/table.html'
   context = {
@@ -383,7 +383,7 @@ class RankDeleteView(BSModalDeleteView):
   
 # Office Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def offices_view(request):
   template = 'layouts/table.html'
   context = {
@@ -456,7 +456,7 @@ class OfficeDeleteView(BSModalDeleteView):
 
   # Office Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def bos_view(request):
   template = 'layouts/table.html'
   context = {
@@ -529,7 +529,7 @@ class BOSDeleteView(BSModalDeleteView):
 
     # Role Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def roles_view(request):
   template = 'layouts/table.html'
   context = {
@@ -601,7 +601,7 @@ class RoleDeleteView(BSModalDeleteView):
 
     # Program Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def programs_view(request):
   template = 'layouts/table.html'
   context = {
@@ -674,7 +674,7 @@ class ProgramDeleteView(BSModalDeleteView):
 
     # Military Status Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def military_status_view(request):
   template = 'layouts/table.html'
   context = {
@@ -746,7 +746,7 @@ class MilStatusDeleteView(BSModalDeleteView):
 
 # AFPCAA Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def afpcaa_class_view(request):
   template = 'layouts/table.html'
   context = {
@@ -821,7 +821,7 @@ class AFPCAAClassificationDeleteView(BSModalDeleteView):
 
 # Educational Level Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def educ_level_view(request):
   template = 'layouts/table.html'
   context = {
@@ -893,7 +893,7 @@ class EducLevelDeleteView(BSModalDeleteView):
 
 # Application Status Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def app_status_view(request):
   template = 'layouts/table.html'
   context = {
@@ -965,7 +965,7 @@ class AppStatusDeleteView(BSModalDeleteView):
 
 # Application Status Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def grantee_status_view(request):
   template = 'layouts/table.html'
   context = {
@@ -1038,7 +1038,7 @@ class GranteeStatusDeleteView(BSModalDeleteView):
   
 # TS Status Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def ts_status_view(request):
   template = 'layouts/table.html'
   context = {
@@ -1113,7 +1113,7 @@ class TSStatusDeleteView(BSModalDeleteView):
   
 # School List Management
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def school_list_view(request):
   template = 'layouts/table.html'
   context = {
