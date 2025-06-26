@@ -43,7 +43,7 @@ from django.views.generic.edit import CreateView
 from django.shortcuts import redirect
 from django.db import transaction
 
-from ph_geography.models import Municipality, Province, Barangay, Region # type: ignore
+from ph_geography.models import Municipality, Province, Barangay, Region
 from application.models import Application
 
 from django.urls import reverse
@@ -83,29 +83,27 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 40, 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA','max_length': 40, 'width': '250px' },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True},
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address','max_length': 50, 'searchable': True},
+    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
+    {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
   ]
   
   def get_initial_queryset(self, request=None):
-
     queryset = super().get_initial_queryset(request)
-    
 
     grantee = self.request.GET.get('grantee', None)
-    status = self.request.GET.get('grantee_status', None)
-    
     if grantee:
         queryset = queryset.filter(id=grantee)
+    
+    
+    status = self.request.GET.get('grantee_status', None)
     if status:
         queryset = queryset.filter(grantee_status=status)
-    if grantee and status:
-        queryset = queryset.filter(Q(id=grantee) & Q(grantee_status=status))
 
 
     return queryset
@@ -117,7 +115,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
         afpcaa = obj.grantee_afpcaa
-        row['grantee_afpcaa'] = str(afpcaa)
+        row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
     else:
         row['grantee_afpcaa'] = "N/A"
 
@@ -468,7 +466,7 @@ def afpcaa(request):
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
-    'title' : 'AFP/CAA',
+    'title' : 'AFPCAA',
     'uri' : 'afpcaa',
     'options': get_settings(),
     
@@ -480,7 +478,7 @@ def afpcaa(request):
 
 class AFPCAAAjaxDatatableView(AjaxDatatableView):
   model = AFPCAA
-  title = 'AFP/CAA'
+  title = 'AFPCAA'
   
   initial_order = ["id", "asc"], 
   length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
@@ -489,7 +487,7 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     # AjaxDatatableView.render_row_tools_column_def(),
     {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'afpcaa', 'visible': True, 'title': 'Full Name', 'max_length': 50, 'className': 'text-center', },
+    {'name': 'afpcaa', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
     {'name': 'afpcaa_sex', 'visible': True, 'width': '250px' },
     {'name': 'afpcaa_dob', 'title': 'Date of Birth', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
     {'name': 'afpcaa_cp_number', 'visible': True, 'width': '250px' },
@@ -581,7 +579,7 @@ class AFPCAAUpdateView(BSModalUpdateView):
   model = AFPCAA
   form_class = CreateAFPCAAForm
   template_name = 'pages/grantees/update_afpcaa.html'
-  success_message = 'AFP/CAA has been successfully updated.'
+  success_message = 'AFPCAA has been successfully updated.'
   success_url = reverse_lazy('afpcaa')
   
 
@@ -652,7 +650,7 @@ def get_success_url(self):
 class AFPCAADeleteView(BSModalDeleteView):
     model = AFPCAA
     template_name = 'layouts/form-data-delete.html'  
-    success_message = 'AFP/CAA was successfully deleted.'
+    success_message = 'AFPCAA was successfully deleted.'
     success_url = reverse_lazy('afpcaa')
 
     def get_object(self, queryset=None):
@@ -697,8 +695,8 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     # AjaxDatatableView.render_row_tools_column_def(),
     {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'guardian', 'visible': True, 'title': 'Full Name', 'max_length': 50, 'className': 'text-center', },
-    {'name': 'guardian_mailing_address', 'max_length': 50, 'visible': True, 'width': '250px' },
+    {'name': 'guardian', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
+    {'name': 'guardian_mailing_address', 'visible': True, 'width': '250px' },
     {'name': 'guardian_email', 'title': 'Email', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
     {'name': 'guardian_phone_number', 'visible': True, 'width': '250px' },
     {'name': 'guardian_cp_number', 'visible': True, 'width': '250px' },

@@ -13,13 +13,6 @@ urlpatterns = [
     path('grantee-records/delete/<int:pk>/<uuid:grantee_uuid>/',  views.RecordsDeleteView.as_view(),  name="delete-grantee-records"),
     path('generate-application/<uuid:unique_id>/', views.generate_pdf_application, name='generate-application'),
     path('ajax/get-educ-year-levels/', views.get_educ_year_levels, name='ajax_get_educ_year_levels'),
-    path('application/update/<uuid:unique_id>/', views.ApplicationUpdateView.as_view(), name="update-application"),
-    path('application/delete_application/<uuid:unique_id>/', views.ApplicationDeleteView.as_view(), name='delete-application'),
-    path('application/<uuid:unique_id>/update-status/', views.update_application_status, name='update_application_status'),
-    path('application/<uuid:unique_id>/history/', views.ApplicationHistoryView.as_view(), name='application-history'),
-    path('application/<uuid:unique_id>/history/', ApplicationHistoryView.as_view(), name='application-history'),
-
-
 
 
 ]
