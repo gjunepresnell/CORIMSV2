@@ -95,7 +95,7 @@ def get_educ_year_levels(request):
 
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
+#@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 
 def records(request):
   template = 'pages/application/table-modal-lg.html'
