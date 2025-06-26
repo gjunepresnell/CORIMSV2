@@ -21,6 +21,11 @@ class CommonInfo(models.Model):
 def get_pending_status():
     return AppStatus.objects.get(app_status="Pending").pk
 
+SEMESTER_CHOICES = [
+    ('1st Sem', '1st Sem'),
+    ('2nd Sem', '2nd Sem'),
+    ('3rd Sem', '3rd Sem'),
+]
 
 class Application(CommonInfo):
     unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
@@ -34,6 +39,7 @@ class Application(CommonInfo):
     schoolyr_applied = models.CharField(max_length=30, null=True, blank=True)
     schoolyr_approved = models.CharField(max_length=30, null=True, blank=True)
     educ_level = models.ForeignKey(EducLevel, null=True, blank=True, related_name="level", on_delete=models.RESTRICT,)
+    semester = models.CharField(max_length=20, null=True, blank=True, choices=SEMESTER_CHOICES)
     educyr_level = models.CharField(max_length=30, null=True, blank=True)
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)

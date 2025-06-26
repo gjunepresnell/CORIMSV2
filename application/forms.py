@@ -131,6 +131,18 @@ class ApplicationLimitedForm(forms.ModelForm):
         }),
     )
 
+    semester = forms.ChoiceField(
+        choices=[] + SEMESTER_CHOICES,
+        label="Semester",
+        required=False,
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm border border-radius-md select2',
+            'style': 'width:100%;',
+            'id': 'id_semester',
+        }),
+    )
+
+
     course = forms.CharField(
         label='Course',
         max_length=30,
@@ -169,11 +181,11 @@ class ApplicationLimitedForm(forms.ModelForm):
 
         educ_level_id = None
 
-        # ✅ First priority: If POST, use submitted data
+        
         if self.data.get('educ_level'):
             educ_level_id = self.data.get('educ_level')
         
-        # ✅ Second priority: If editing an instance (GET), use instance value
+       
         elif self.instance and self.instance.educ_level:
             educ_level_id = self.instance.educ_level.id
 

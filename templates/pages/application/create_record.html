@@ -2,10 +2,14 @@
 {% load static %}
 {% block content %}
 <link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <div class="content">
   <div class="container-fluid py-2">
     <div class="row">
+
       <!-- LEFT PANEL: Grantee Info -->
       <div class="col-md-4">
         <div class="ms-3">
@@ -13,11 +17,7 @@
         </div>
 
         {% for message in messages %}
-          {% if message.tags == 'error' %}
-            <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
-          {% else %}
-            <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
-          {% endif %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
         {% endfor %}
 
         <div class="card mt-3">
@@ -40,13 +40,13 @@
             <ul class="list-group">
               <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong class="text-dark">Full Name:</strong>&nbsp; {{ grantee }}</li>
               {% if grantee.cp_number %}
-              <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Mobile:</strong> &nbsp;{{ grantee.cp_number }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Mobile:</strong>&nbsp;{{ grantee.cp_number }}</li>
               {% endif %}
               {% if grantee.grantee_email %}
-              <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Email:</strong> &nbsp;{{ grantee.grantee_email }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Email:</strong>&nbsp;{{ grantee.grantee_email }}</li>
               {% endif %}
               {% if grantee.dob %}
-              <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Date of Birth:</strong> &nbsp;{{ grantee.dob }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Date of Birth:</strong>&nbsp;{{ grantee.dob }}</li>
               {% endif %}
             </ul>
           </div>
@@ -76,43 +76,59 @@
                   action="{% url 'create-grantee-records' grantee_uuid=grantee.unique_id %}"
                   enctype="multipart/form-data">
               {% csrf_token %}
+
+              <!-- Education Section -->
+              <div class="row">
+                <!-- Education Level -->
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Education Level <span class="text-danger">*</span></label>
+                    {{ form.educ_level }}
+                  </div>
+                </div>
+
+                <!-- Year Level -->
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Year Level <span class="text-danger">*</span></label>
+                    {{ form.educyr_level }}
+                  </div>
+                </div>
+
+                <!-- Semester -->
+                <div class="col-md-4" id="semester-container" style="display: none;">
+                  <div class="form-group">
+                    <label>Semester</label>
+                    {{ form.semester }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Other Fields -->
               <div class="row">
                 {% for field in form %}
-                  <div class="col-md-6">
-                    <div class="form-group{% if field.errors %} has-error{% endif %}">
-                      <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                        {% if field.field.required %}
-                          <span class="text-danger">*</span>
-                        {% endif %}
-                      </label>
-                      {{ field }}
-                      {% for error in field.errors %}
-                        <small class="text-danger d-block">{{ error }}</small>
-                      {% endfor %}
+                  {% if field.name not in 'educ_level educyr_level semester' %}
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label>{{ field.label }}{% if field.field.required %}<span class="text-danger">*</span>{% endif %}</label>
+                        {{ field }}
+                      </div>
                     </div>
-                  </div>
-
-                  {% if forloop.counter|divisibleby:2 and not forloop.last %}
-                    </div><div class="row">
                   {% endif %}
                 {% endfor %}
               </div>
 
               <!-- Attachments Section -->
               <hr>
-              <h5>Attachments (*pdf file only)</h5>
+              <h5>Attachments (*PDF files only)</h5>
               <div id="attachment-formset">
                 {{ formset.management_form }}
                 {% for form in formset %}
                   <div class="attachment-form border p-2 mb-3">
                     {% for field in form.visible_fields %}
                       <div class="form-group">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <label>{{ field.label }}</label>
                         {{ field }}
-                        {% if field.errors %}
-                          <div class="text-danger">{{ field.errors }}</div>
-                        {% endif %}
                       </div>
                     {% endfor %}
                   </div>
@@ -121,9 +137,9 @@
               <button type="button" class="btn btn-outline-primary btn-sm" id="add-more-attachments">+ Add another attachment</button>
 
               <!-- Footer -->
-              <div class="modal-footer">
+              <div class="mt-4 text-end">
                 <button type="button" class="btn btn-default" onclick="history.back()">Close</button>
-                <button type="submit" class="btn btn-primary" form="create_application_form">{{ mode|title }}</button>
+                <button type="submit" class="btn btn-primary">{{ mode|title }}</button>
               </div>
             </form>
           </div>
@@ -136,39 +152,42 @@
 {% endblock %}
 
 {% block extra_js %}
-
-<!-- Same as your original JavaScript scripts -->
-<!-- Toasts, Select2, Add Attachment logic, etc. remain unchanged -->
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
 <script>
   $(document).ready(function () {
     $('.select2').select2({ placeholder: "Choose from the list", allowClear: true });
 
-    $('#id_educ_level').select2({ placeholder: "Choose Education Level" });
-    $('#id_educyr_level').select2({ placeholder: "Choose Year Level" });
-
+    // Populate year levels when education level changes
     $('#id_educ_level').on('change', function () {
       const selectedId = $(this).val();
       const yearLevelSelect = $('#id_educyr_level');
       yearLevelSelect.empty().append(new Option('Choose from the list', '', false, false));
 
-      if (!selectedId) return;
-
-      fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
-        .then(response => response.json())
-        .then(data => {
-          data.forEach(option => {
-            let newOption = new Option(option.display, option.value, false, false);
-            yearLevelSelect.append(newOption);
+      if (selectedId) {
+        fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
+          .then(response => response.json())
+          .then(data => {
+            data.forEach(option => {
+              const newOption = new Option(option.display, option.value, false, false);
+              yearLevelSelect.append(newOption);
+            });
+            yearLevelSelect.trigger('change');
           });
-          yearLevelSelect.trigger('change');
-        })
-        .catch(error => console.error("Error fetching year levels:", error));
+      }
+
+      toggleSemester();
     });
+
+    function toggleSemester() {
+      const selectedText = $('#id_educ_level option:selected').text().toLowerCase();
+      if (selectedText.includes('college') || selectedText.includes('graduate') || selectedText.includes('tech') || selectedText.includes('voc')) {
+        $('#semester-container').show();
+      } else {
+        $('#semester-container').hide();
+        $('#id_semester').val('').trigger('change');
+      }
+    }
+
+    toggleSemester();
 
     $('#create_application_form').on('submit', function (e) {
       e.preventDefault();
@@ -180,29 +199,27 @@
         showCancelButton: true,
         confirmButtonText: 'Yes, Proceed!',
         cancelButtonText: 'No, cancel!',
-        reverseButtons: true
       }).then((result) => {
         if (result.isConfirmed) form.submit();
       });
     });
 
+    // Add Attachment Form Dynamically
     $('#add-more-attachments').on('click', function () {
-      const totalForms = document.querySelector('#id_attachment_set-TOTAL_FORMS');
-      const container = document.getElementById('attachment-formset');
-      const currentFormCount = parseInt(totalForms.value);
-      const formCopyTarget = container.querySelector('.attachment-form');
-      const newForm = formCopyTarget.cloneNode(true);
+      const totalForms = $('#id_attachment_set-TOTAL_FORMS');
+      const formCount = parseInt(totalForms.val());
+      const formContainer = $('#attachment-formset');
+      const formCopy = formContainer.find('.attachment-form').first().clone(true);
 
-      newForm.querySelectorAll('input').forEach(function (input) {
-        input.name = input.name.replace(/-\d+-/, `-${currentFormCount}-`);
-        input.id = input.id.replace(/-\d+-/, `-${currentFormCount}-`);
-        input.value = '';
+      formCopy.find(':input').each(function () {
+        const name = $(this).attr('name').replace(/-\d+-/, `-${formCount}-`);
+        const id = $(this).attr('id').replace(/-\d+-/, `-${formCount}-`);
+        $(this).attr({ name, id }).val('');
       });
 
-      container.appendChild(newForm);
-      totalForms.value = currentFormCount + 1;
+      formContainer.append(formCopy);
+      totalForms.val(formCount + 1);
     });
   });
 </script>
-
 {% endblock %}
