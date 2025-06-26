@@ -8,6 +8,7 @@ import os
 from home.models import *
 from django.utils.translation import gettext_lazy as _
 from grantees.models import *
+from uuid import uuid4
 
 class CommonInfo(models.Model):
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
@@ -67,13 +68,19 @@ class Attachment(CommonInfo):
 
 class ApplicationLog(models.Model):
     application = models.ForeignKey('Application', on_delete=models.CASCADE, related_name='logs')
+    on_delete=models.CASCADE, 
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
     action = models.CharField(max_length=100) 
     timestamp = models.DateTimeField(auto_now_add=True)
     note = models.TextField(blank=True, null=True)
+  
 
     def __str__(self):
         return f"{self.timestamp}: {self.user} {self.action} application {self.application.id}"
+    
+
+
+
 
 
 class Records(CommonInfo):

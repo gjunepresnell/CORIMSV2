@@ -132,6 +132,10 @@
       });      
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".view-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), modalID: '#modal-xl', });
+        });
+
         $(".update-data").each(function () {
           $(this).modalForm({ formURL: $(this).data("form-url"), modalID: '#modal-xl', });
         });

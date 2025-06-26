@@ -9,11 +9,14 @@ from home.functions import *
 from home.decorators import *
 from grantees.models import *
 from django.contrib import messages
+from django.forms.models import model_to_dict
+from django.core import serializers
 from ajax_datatable.views import AjaxDatatableView
 from bootstrap_modal_forms.generic import (
   BSModalCreateView,
   BSModalUpdateView,
-  BSModalDeleteView
+  BSModalDeleteView,
+  BSModalReadView,
 )
 from django.urls import reverse
 from django.db.models import Sum
@@ -52,7 +55,6 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True, 'max_length': 40,},
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'max_length': 40, },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True, 'max_length': 70, },
     {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
@@ -144,16 +146,12 @@ class StipendsAjaxDatatableView(AjaxDatatableView):
         row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
       
       if obj.payment_status.status != 'Paid':
+        view_url = reverse('view-grantee-stipend', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
         update_url = reverse('update-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
         delete_url = reverse('delete-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        # row['tools'] = (
-        #   f'<div class="btn-group">'
-        #   f'<a href="#" type="button" class="btn btn-sm btn-info mb-0 update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a>'
-        #   f'<a href="#" type="button" class="btn btn-sm btn-outline-danger mb-0 delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a>'
-        #   f'</div>'
-        # )
         row['tools'] = (
           f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
           f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a></li>'
           f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
           f'</ul></div>'
@@ -189,7 +187,19 @@ class StipendCreateView(BSModalCreateView):
     ctx['mode'] = 'Create'
     ctx['options'] = get_settings()
     return ctx
-
+  
+class StipendReadView(BSModalReadView):
+  model = Stipend
+  template_name = 'pages/stipends/view-data.html'
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(StipendReadView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Stipend'
+    # ctx['stipend2'] = serializers.serialize("python", self.object)
+    ctx['mode'] = 'Read'
+    ctx['options'] = get_settings()
+    return ctx
+  
 class StipendUpdateView(BSModalUpdateView):
   model = Stipend
   # template_name = 'layouts/form-data.html'

@@ -15,6 +15,8 @@
     <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
     {% endif %}
     {% endfor %}
+    
+    
     <div class="row mt-2">
       <div class="col-3">
         <div class="card">
@@ -74,19 +76,13 @@
               <div class="col-12">
                 <h5 class="mb-0">Educational Records</h5>
                 <div class="btn-group float-end" id="tbl-toolbar">
-                  <button id="print-grantee" class="btn btn-primary btn-sm w-auto mx-1" style="min-width:130px" type="button"
-                    {% if application.unique_id %}
-                      onclick="window.location.href='{% url 'generate-application' application.unique_id %}'"
-                    {% else %}
-                      disabled
-                    {% endif %}
-                  >
-                    <i class="material-symbols-rounded" style="font-size: 1.5rem;">print</i> Print
-                  </button>
+                  
             
-                  <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-application' %}'">
+                  <button id="create-data" class="btn btn-primary" type="button"
+                        onclick="window.location.href='{% url 'create-grantee-records' grantee.unique_id %}'">
                     <i class="material-symbols-rounded">add</i> Add New
                   </button>
+
                 
                 </div>
               </div>
@@ -110,65 +106,77 @@
   {% endblock content %}
 
   {% block extra_js %}
-  <script>
-    $(document).ready(function () {
-      $('#tbl_data').on('initComplete', function (event, table) {
-        $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
-        $(this).closest('.dt-container').find('.dt-search').remove()
-        var footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>')
-        $(this).closest('.dt-container').find('.dt-info').appendTo(footer)
-        $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
-        $(this).after(footer)
-        .after
-        
-      });      
+<script>
+  $(document).ready(function () {
+    // Footer & Toolbar fix
+    $('#tbl_data').on('initComplete', function (event, table) {
+      const container = $(this).closest('.dt-container');
+      container.find('.dt-length').append($('#tbl-toolbar'));
+      container.find('.dt-search').remove();
 
-      $('#tbl_data').on('draw.dt', function (table, settings) {
-        $(".update-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url") });
-        });
+      const footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>');
+      $('.datatable-column-filter-row').remove();
 
-        $(".delete-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+      container.find('.dt-info').appendTo(footer);
+      container.find('.dt-paging').appendTo(footer);
+      $(this).after(footer);
+    });
+
+    // Modal for Update & Delete
+    $('#tbl_data').on('draw.dt', function () {
+      $(".update-data").each(function () {
+        $(this).modalForm({
+          formURL: $(this).data("form-url")
         });
       });
 
-      AjaxDatatableViewUtils.initialize_table(
-        $('#tbl_data'),
-        "{% url 'view-grantee-records' grantee.unique_id %}",
-        {
-          processing: false,
-          autoWidth: false,
-          full_row_select: false,
-          scrollX: false
-        }, {},
-      );
-      
-      $.each($('[name="message[]"]'), function () {
-        Toast.fire({
-          icon: $(this).data('tags'),
-          title: $(this).val(),
-        });
-      })
-
-      $(document).on('submit', '#form-data', function (e) {
-        e.preventDefault();
-        const form = this; 
-
-        Swal.fire({
-          title: 'Are you sure?',
-          text: 'Would you like to proceed?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Yes, Proceed!',
-          cancelButtonText: 'No, cancel!',
-          reverseButtons: true
-        }).then((result) => {
-          if (result.isConfirmed) {
-            form.submit(); 
-          }
+      $(".delete-data").each(function () {
+        $(this).modalForm({
+          formURL: $(this).data("form-url"),
+          isDeleteForm: true
         });
       });
     });
-  </script>
-  {% endblock extra_js %}
+
+    // Initialize Datatable
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_data'),
+      "{% url 'view-grantee-records' grantee.unique_id %}",
+      {
+        processing: false,
+        autoWidth: false,
+        full_row_select: false,
+        scrollX: false
+      }, {},
+    );
+
+    // Toast Notifications
+    $.each($('[name="message[]"]'), function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val(),
+      });
+    });
+
+    // SweetAlert for form submits
+    $(document).on('submit', '#form-data', function (e) {
+      e.preventDefault();
+      const form = this;
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Would you like to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>
+{% endblock extra_js %}
