@@ -213,16 +213,26 @@
         $('#tbl_data'),
         "{% url 'application-ajax' %}",
 
+        
+
         {
           processing: false,
           autoWidth: false,
           full_row_select: false,
-          scrollX: false
+          scrollX: false,
+
+          
+          columnDefs: [
+            {
+              targets: 0,  
+              className: 'text-center'
+            }
+          ]
           
         },
         {
           extra_data: function () {
-            return $('#filter-form').serializeObject(); // Sends all filters
+            return $('#filter-form').serializeObject(); 
           }
         },
          {},

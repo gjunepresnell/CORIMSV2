@@ -270,6 +270,27 @@ class Command(BaseCommand):
             obj, created = EducLevel.objects.update_or_create(
                 educ_level=row['educ_level'], defaults=row
             )
+
+        # Educ Grade Level
+        grade_levels = [
+            {'educ_level': 'Elementary', 'grades': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6']},
+            {'educ_level': 'High School', 'grades': ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10']},
+            {'educ_level': 'Senior High School', 'grades': ['Grade 11', 'Grade 12']},
+            {'educ_level': 'College', 'grades': ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year']},
+            {'educ_level': 'Graduate School', 'grades': ['Masteral', 'Doctorate']},
+            {'educ_level': 'Tech-Voc', 'grades': ['NC I', 'NC II', 'NC III', 'NC IV']},
+        ]
+        for level in grade_levels:
+            try:
+             educ_level_obj = EducLevel.objects.get(educ_level=level['educ_level'])
+            except EducLevel.DoesNotExist:
+             continue
+            for grade in level['grades']:
+             EducGradeLevel.objects.update_or_create(
+                educ_level=educ_level_obj,
+                educ_grade_level=grade,
+                defaults={'educ_level': educ_level_obj, 'educ_grade_level': grade}
+            )
         
         # Application Status
         rows = [
