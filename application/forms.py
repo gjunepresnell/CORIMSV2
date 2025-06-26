@@ -167,25 +167,43 @@ class ApplicationLimitedForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
 
-        # ✅ If this is a POST and user selected an educ_level, build dynamic choices
-        educ_level_id = self.data.get('educ_level')
+        educ_level_id = None
+
+        # ✅ First priority: If POST, use submitted data
+        if self.data.get('educ_level'):
+            educ_level_id = self.data.get('educ_level')
+        
+        # ✅ Second priority: If editing an instance (GET), use instance value
+        elif self.instance and self.instance.educ_level:
+            educ_level_id = self.instance.educ_level.id
+
         if educ_level_id:
             try:
                 educ_level = EducLevel.objects.get(id=educ_level_id)
                 name = educ_level.educ_level.lower().replace(" ", "")
+
                 if 'elementary' in name:
                     choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
                 elif 'highschool' in name:
                     choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
                 elif 'college' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
-                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
-                            for i in range(1, 7)]
+                    choices = [
+                        (f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
+                        f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
+                        for i in range(1, 7)
+                    ]
                 elif 'graduate' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
-                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
+                    choices = [
+                        (f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
+                        f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year')
+                        for i in range(1, 4)
+                    ]
                 elif 'tech' in name or 'voc' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year', f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
+                    choices = [
+                        (f'{i}st Year' if i == 1 else f'{i}nd Year',
+                        f'{i}st Year' if i == 1 else f'{i}nd Year')
+                        for i in range(1, 3)
+                    ]
                 else:
                     choices = []
 
@@ -193,6 +211,9 @@ class ApplicationLimitedForm(forms.ModelForm):
 
             except EducLevel.DoesNotExist:
                 self.fields['educyr_level'].choices = []
+        else:
+            self.fields['educyr_level'].choices = []
+
 
 
     class Meta:

@@ -153,6 +153,50 @@
 
 {% block extra_js %}
 <script>
+  $(document).ready(function () {
+    // Initialize Select2
+    $('.select2').select2({ 
+      placeholder: "Choose from the list", 
+      allowClear: true, 
+      width: '100%' 
+    });
+
+    $('#id_educ_level').select2({ 
+      placeholder: "Choose Education Level", 
+      allowClear: true, 
+      width: '100%' 
+    });
+
+    $('#id_educyr_level').select2({ 
+      placeholder: "Choose Year Level", 
+      allowClear: true, 
+      width: '100%' 
+    });
+
+    // Handle Year Level Fetching
+    $('#id_educ_level').on('change', function () {
+      const selectedId = $(this).val();
+      const yearLevelSelect = $('#id_educyr_level');
+
+      yearLevelSelect.empty().append(new Option('Choose from the list', '', false, false));
+
+      if (!selectedId) return;
+
+      fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
+        .then(response => response.json())
+        .then(data => {
+          data.forEach(option => {
+            const newOption = new Option(option.display, option.value, false, false);
+            yearLevelSelect.append(newOption);
+          });
+          yearLevelSelect.trigger('change');
+        })
+        .catch(error => console.error("Error fetching year levels:", error));
+    });
+  });
+</script>
+
+<script>
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("add-more-attachments").addEventListener("click", function () {
       const totalForms = document.querySelector('#id_attachment_set-TOTAL_FORMS');
@@ -173,3 +217,4 @@
   });
 </script>
 {% endblock %}
+
