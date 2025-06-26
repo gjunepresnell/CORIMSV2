@@ -1,91 +1,127 @@
-{% extends 'layouts/base.html' %}
-{% load static %}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Profile Form (PDF)</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 0.4in 0.2in 0.4in;
 
-{% block extrastyle %}
-<!-- Bootstrap CDN -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
 
-<style>
-    @page {
-        size: A4;
-        margin: 0.4in 0.2in 0.4in;
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
 
-        @frame footer_page_number {
-            -pdf-frame-content: footer_page_number;
-            bottom: 0px;
-            height: 20px;
-            margin: 0in 0.2in 0in;
-        }
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+        </style>
+    </head>
+    <body>
+        <div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+        </div>
 
-        @frame footer_content {
-            -pdf-frame-content: footer_content;
-            bottom: 10px;
-            height: 20px;
-            margin: 0in 0.2in 0in;
-        }
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_afp_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 15px;"><strong>ARMED FORCES OF THE PHILIPPINES</strong></div>
+                        <div style="font-size: 15px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                        <div style="font-size: 10px;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px;">Phones- (02)426-2239 Telefax- (02)912-9606; AFPTEX- (774)8724/6009/6010</div>
+                        <div style="font-size: 12px;">Email: afpebso@gmail.com</div>
+                    </td>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: left; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                </tr>
+            </table>
+        </div>
 
-        @frame header_content {
-            -pdf-frame-content: header_content;
-            top: 20px;
-            height: 20px;
-            margin: 0in 0.2in 0in;
-        }
-    }
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                max-width: 700px;
+                margin: auto;
+            }
 
-    body {
-        font-family: Arial, sans-serif;
-        font-size: 13px;
-        margin: 0;
-    }
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
 
-    .header {
-        text-align: center;
-        font-size: 12px;
-        font-style: italic;
-    }
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
 
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 15px;
-    }
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
 
-    th {
-        font-size: 14px;
-        border: 1px solid #000;
-        padding-top: 5px;
-        background-color: #83cceb;
-    }
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
 
-    td {
-        border: 1px solid #000;
-        padding: 5px;
-        vertical-align: top;
-    }
+            .form-table td {
+                vertical-align: top;
+            }
 
-    .label {
-        font-weight: bold;
-        background: #f2f2f2;
-        width: 160px;
-    }
+            .form-label {
+                font-weight: bold;
+            }
 
-    .photo-box {
-        width: 150px;
-        height: 180px;
-        border: 1px solid #000;
-        text-align: center;
-        font-size: 12px;
-        margin: auto;
-        line-height: 1.2em;
-    }
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
 
-    .section-title {
-        background: #ddd;
-        font-weight: bold;
-        padding: 5px;
-        text-align: center;
-        border: 1px solid #000;
-    }
+            .section-title {
+                background: #ddd;
+                font-weight: bold;
+                padding: 5px;
+                text-align: center;
+                border: 1px solid #000;
+            }
 
     .controls {
         margin-bottom: 15px;
@@ -113,45 +149,29 @@
     }
 
     @media print {
-        @page {
-            size: A4;
-            margin: 10mm;
-        }
-
-        html, body {
-            font-size: 11px;
-            margin: 0;
-            padding: 0;
-            color: black;
-            background: white;
-            line-height: 1.4;
-        }
-
-        .no-print,
         .controls,
-        .attachments {
+        .attachments,
+        .no-print {
             display: none !important;
+        }
+
+        .print-section {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
 
         .print-only {
             display: block !important;
         }
 
-        .signature-block {
-            display: block !important;
-            page-break-inside: avoid !important;
-            break-inside: avoid !important;
-            margin: 20px auto !important;
-            padding: 10px;
-            width: 100%;
-            color: black;
-            background: white;
+        @page {
+            size: A4;
+            margin: 10mm;
         }
 
-        hr {
-            border: 1px solid black;
-            page-break-after: avoid;
-            margin: 30px 0;
+        html, body {
+            font-size: 10px;
+            line-height: 1.3;
         }
 
         table {
@@ -160,21 +180,39 @@
         }
 
         td, th {
+            padding: 3px 5px;
             font-size: 11px;
+        }
+
+
+        hr {
+            page-break-after: avoid;
+            border: 1px solid black;
+            margin-top: 40px;
+        }
+        .photo-box {
+            width: 100px;
+            height: 120px;
             border: 1px solid #000;
-            padding: 4px;
-            text-align: center;
         }
 
         .page-break {
+            display: block;
             page-break-before: always;
+            break-before: page;
+            height: 0;
         }
+        .signature-block {
+            display: block;
+            margin: 0;
+            padding-top: 40px;
+        }
+
+
+
+
+
     }
-
-
-
-
-
 </style>
 {% endblock %}
 
@@ -342,72 +380,72 @@
     </tr>
 </table>
 
-<!-- AFP/CAA Member Info -->
-<div class="section-title">INFORMATION OF AFP / CAA MEMBER</div>
-<table>
-    <tr>
-        <td class="label">1. AFP / CAA MEMBER:</td>
-        <td colspan="3">{{ afpcaa.afpcaa_first_name }} {{ afpcaa.afpcaa_middle_name }} {{ afpcaa.afpcaa_last_name }} {{ afpcaa.afpcaa_ext_name }}</td>
-    </tr>
-    <tr>
-        <td class="label">2. MILITARY STATUS:</td>
-        <td colspan="3">{{ afpcaa.afpcaa_mil_status }}</td>
-    </tr>
-    <tr>
-        <td class="label">3. DATE OF DEATH / CDD:</td>
-        <td>{{ afpcaa.afpcaa_dod|default:"N/A" }}</td>
-        <td class="label">4. PRESENT UNIT/ASSIGNMENT:</td>
-        <td>{{ afpcaa.afpcaa_office }}</td>
-    </tr>
-    <tr>
-        <td class="label">5. CURRENT MAILING ADDRESS:</td>
-        <td colspan="3">{{ afpcaa.afp_address|default:"N/A" }}</td>
-    </tr>
-</table>
+        <!-- AFP/CAA Member Info -->
+        <div class="section-title">INFORMATION OF AFP / CAA MEMBER</div>
+        <table>
+            <tr>
+                <td class="label">1. AFP / CAA MEMBER:</td>
+                <td colspan="3">{{ afpcaa.afpcaa_first_name }} {{ afpcaa.afpcaa_middle_name }} {{ afpcaa.afpcaa_last_name }} {{ afpcaa.afpcaa_ext_name }}</td>
+            </tr>
+            <tr>
+                <td class="label">2. MILITARY STATUS:</td>
+                <td colspan="3">{{ afpcaa.afpcaa_mil_status }}</td>
+            </tr>
+            <tr>
+                <td class="label">3. DATE OF DEATH / CDD:</td>
+                <td>{{ afpcaa.afpcaa_dod|default:"N/A" }}</td>
+                <td class="label">4. PRESENT UNIT/ASSIGNMENT:</td>
+                <td>{{ afpcaa.afpcaa_office }}</td>
+            </tr>
+            <tr>
+                <td class="label">5. CURRENT MAILING ADDRESS:</td>
+                <td colspan="3">{{ afpcaa.afp_address|default:"N/A" }}</td>
+            </tr>
+        </table>
 
-<!-- Legal Dependents -->
-<div class="section-title">INFORMATION OF LEGAL DEPENDENTS</div>
-<table>
-    <tr>
-        <td class="label">NAME</td>
-        <td class="label">DATE OF BIRTH</td>
-        <td class="label">YR LEVEL</td>
-        <td class="label">EDUCATIONAL PROGRAM AVAILED</td>
-    </tr>
-    {% for dep in dependents %}
-    <tr>
-        <td>{{ dep.full_name }}</td>
-        <td>{{ dep.dob|date:"F j, Y" }}</td>
-        <td>{{ dep.year_level }}</td>
-        <td>{{ dep.educ_program }}</td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="4">No dependents listed.</td>
-    </tr>
-    {% endfor %}
-</table>
+        <!-- Legal Dependents -->
+        <div class="section-title">INFORMATION OF LEGAL DEPENDENTS</div>
+        <table>
+            <tr>
+                <td class="label">NAME</td>
+                <td class="label">DATE OF BIRTH</td>
+                <td class="label">YR LEVEL</td>
+                <td class="label">EDUCATIONAL PROGRAM AVAILED</td>
+            </tr>
+            {% for dep in dependents %}
+            <tr>
+                <td>{{ dep.full_name }}</td>
+                <td>{{ dep.dob|date:"F j, Y" }}</td>
+                <td>{{ dep.year_level }}</td>
+                <td>{{ dep.educ_program }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No dependents listed.</td>
+            </tr>
+            {% endfor %}
+        </table>
 
-<!-- Guardian Info -->
-<div class="section-title">INFORMATION OF APPLICANT'S GUARDIAN</div>
-<table>
-    <tr>
-        <td class="label">1. NAME OF GUARDIAN</td>
-        <td colspan="3">{{ guardian.guardian_first_name }} {{ guardian.guardian_middle_name }} {{ guardian.guardian_last_name }} {{ guardian.guardian_ext_name }}</td>
-    </tr>
-    <tr>
-        <td class="label">3. CURRENT MAILING ADDRESS:</td>
-        <td>{{ guardian.guardian_mailing_address }}</td>
-        <td class="label">4. PROVINCIAL ADDRESS:</td>
-        <td>{{ guardian.guardian_provincial_address }}</td>
-    </tr>
-    <tr>
-        <td class="label">5. EMAIL ADDRESS:</td>
-        <td>{{ guardian.guardian_email }}</td>
-        <td class="label">6. CELLPHONE NUMBER:</td>
-        <td>{{ guardian.guardian_cp_number }}</td>
-    </tr>
-</table>
+        <!-- Guardian Info -->
+        <div class="section-title">INFORMATION OF APPLICANT'S GUARDIAN</div>
+        <table>
+            <tr>
+                <td class="label">1. NAME OF GUARDIAN</td>
+                <td colspan="3">{{ guardian.guardian_first_name }} {{ guardian.guardian_middle_name }} {{ guardian.guardian_last_name }} {{ guardian.guardian_ext_name }}</td>
+            </tr>
+            <tr>
+                <td class="label">3. CURRENT MAILING ADDRESS:</td>
+                <td>{{ guardian.guardian_mailing_address }}</td>
+                <td class="label">4. PROVINCIAL ADDRESS:</td>
+                <td>{{ guardian.guardian_provincial_address }}</td>
+            </tr>
+            <tr>
+                <td class="label">5. EMAIL ADDRESS:</td>
+                <td>{{ guardian.guardian_email }}</td>
+                <td class="label">6. CELLPHONE NUMBER:</td>
+                <td>{{ guardian.guardian_cp_number }}</td>
+            </tr>
+        </table>
 
 <!-- Attachments (Screen Only) -->
 <div class="attachments no-print">
@@ -424,4 +462,97 @@
         {% endfor %}
     </ul>
 </div>
- 
+
+<div class="page-break print-only">
+    <div class="signature-block  ">
+        <hr style="margin-top: 40px; border: 1px solid black;">
+        <div style="margin-top: 40px; font-size: 13px;">
+            <p style="text-align: justify; line-height: 1.6;">
+                It is understood that the information supplied above are true and correct to the best of my
+                knowledge. Any false entry herein shall be a ground for the disqualification and/or termination of the
+                educational benefit grant.
+            </p>
+
+            <br><br>
+
+            <table style="width: 100%; margin-top: 30px;">
+                <tr>
+                    <td style="width: 50%; text-align: center;">
+                        ________________________________<br>
+                        SIGNATURE OF APPLICANT<br>
+                        <span style="font-style: italic;">(Over Printed Name)</span>
+                    </td>
+                    <td style="width: 50%; text-align: center;">
+                        ________________________________<br>
+                        SIGNATURE OF AFP/CAA MEMBER OR GUARDIAN<br>
+                        <span style="font-style: italic;">(Over Printed Name)</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="modal fade" id="remarksModal" tabindex="-1" role="dialog" aria-labelledby="remarksModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="remarksModalLabel">Remarks Required</h5>
+      </div>
+      <div class="modal-body">
+        <label for="remarks-textarea">Please provide remarks for this status:</label>
+        <textarea id="remarks-textarea" class="form-control" rows="4" required></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-submit" class="btn btn-success">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("status-form");
+    const statusSelect = document.getElementById("status");
+    const remarksModal = new bootstrap.Modal(document.getElementById("remarksModal"));
+    const remarksTextarea = document.getElementById("remarks-textarea");
+    const remarksHidden = document.getElementById("remarks-hidden");
+
+    const statusTriggerKeywords = ["disqualified", "incomplete requirements", "cancelled"];
+
+    form.addEventListener("submit", function (e) {
+        const selectedText = statusSelect.options[statusSelect.selectedIndex].text.toLowerCase();
+
+        if (statusTriggerKeywords.some(keyword => selectedText.includes(keyword))) {
+            e.preventDefault(); // Prevent normal submit
+            remarksTextarea.value = ''; // Clear modal field
+            remarksModal.show(); // Show modal
+        }
+    });
+
+    document.getElementById("modal-submit").addEventListener("click", function () {
+        const remarks = remarksTextarea.value.trim();
+        if (!remarks) {
+            alert("Remarks are required for this status.");
+            return;
+        }
+        remarksHidden.value = remarks;
+        remarksModal.hide();
+        form.submit(); // Now submit the form with remarks
+    });
+});
+</script>
+
+
+
+
+
+</body>
+</html>
+    
