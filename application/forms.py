@@ -217,6 +217,34 @@ class ApplicationForm(forms.ModelForm):
 
         self.fields['educyr_level'].choices = choices
 
+
+class RecordForm(forms.ModelForm):
+    class Meta:
+        model = Application
+        fields = [
+            'program',
+            'app_school',
+            'date_applied',
+            'date_approved',
+            'schoolyr_applied',
+            'schoolyr_approved',
+            'educ_level',
+            'educyr_level',
+            'course',
+            'gwa',
+            'y_e_t_graduate_col',
+        ]
+
+
+RecordFormset = inlineformset_factory(
+    GranteeProfile,
+    Application,
+    form=RecordForm,
+    extra=1,
+    can_delete=True
+)
+
+
 class AttachmentForm(forms.ModelForm):
     class Meta:
         model = Attachment

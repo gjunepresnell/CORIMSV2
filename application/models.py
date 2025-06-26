@@ -74,3 +74,32 @@ class ApplicationLog(models.Model):
 
     def __str__(self):
         return f"{self.timestamp}: {self.user} {self.action} application {self.application.id}"
+
+
+class Records(CommonInfo):
+    unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
+    id = models.AutoField(primary_key=True)
+    updated_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="records_updated")
+    profile = models.ForeignKey(GranteeProfile,verbose_name='Grantee Profile',default=None,  null=False, related_name='recordprofile', on_delete=models.RESTRICT, blank=False)
+    program = models.ForeignKey(Program, verbose_name='Program ', default=None,null=False, related_name='recordprogram', on_delete=models.RESTRICT,)
+    app_school = models.ForeignKey(SchoolList, verbose_name='School ', default=None,related_name='recordschool', on_delete=models.RESTRICT,)
+    date_applied = models.DateField(null=False, blank=False)
+    date_approved = models.DateField(null=True, blank=True)
+    schoolyr_applied = models.CharField(max_length=30, null=True, blank=True)
+    schoolyr_approved = models.CharField(max_length=30, null=True, blank=True)
+    educ_level = models.ForeignKey(EducLevel, null=True, blank=True, related_name="recordlevel", on_delete=models.RESTRICT,)
+    educyr_level = models.CharField(max_length=30, null=True, blank=True)
+    course = models.CharField(max_length=30, null=True, blank=True)
+    gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
+    app_status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="recordappstatus", on_delete=models.RESTRICT, default=get_pending_status )
+    rec_status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="recordrecstatuslevel", on_delete=models.RESTRICT )
+    updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_record', )
+  
+    def __str__(self):
+      return f"Record {self.id} - {self.app_status}"
+
+    class Meta:
+      verbose_name = "Record"
+      verbose_name_plural = "Records"
+      ordering = ('created_at', )

@@ -113,7 +113,7 @@ class TuitionsAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'date_processed', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'stipend_source', 'foreign_field': 'stipend_source__stipend_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
+    {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
     {'name': 'or_number', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },

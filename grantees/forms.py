@@ -7,7 +7,7 @@ from django.core.validators import RegexValidator
 from django.forms import inlineformset_factory
 
 from home.models import *
-from ph_geography.models import *
+from ph_geography.models import * # type: ignore
 
 
 class CreateAFPCAAForm(forms.ModelForm):
