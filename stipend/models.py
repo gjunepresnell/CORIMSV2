@@ -13,6 +13,7 @@ class CommonInfo(models.Model):
   class Meta:
     abstract = True
 
+
 class Stipend(CommonInfo):
   uuid = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   application = models.ForeignKey(Application, verbose_name='Application', null=False, blank=False, on_delete=models.CASCADE, related_name='stipend_application', )

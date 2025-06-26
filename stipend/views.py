@@ -69,11 +69,11 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
       row['grantee_afpcaa'] = str(afpcaa)
 
     stipend_url = reverse('grantee-stipends', kwargs={'grantee_uuid': obj.unique_id})
-    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
+    tuition_url = reverse('grantee-tuition', kwargs={'grantee_uuid': obj.unique_id})
 
     row['tools'] = (
       f'<div class="btn-group">'
-      f'<a type="button" class="btn btn-sm btn-outline-secondary mb-0" href="{view_url}"><i class="far fa-eye"></i> Details</a>'
+      f'<a type="button" class="btn btn-sm btn-outline-secondary mb-0" href="{tuition_url}"><i class="far fa-eye"></i> Tuition</a>'
       f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{stipend_url}\'">'
       f'<i class="fas fa-wallet"></i> Stipends</button>'
       f'</div>'

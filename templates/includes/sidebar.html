@@ -51,7 +51,7 @@
           aria-expanded="false"
         >
           <i class="material-symbols-rounded opacity-5">account_box</i>
-          <span class="nav-link-text text-dark ms-1">Grantee Information</span>
+          <span class="nav-link-text text-dark ms-1">Applicant Information</span>
         </a>
 
         <!-- Grantee Dropdown -->
@@ -70,7 +70,7 @@
                     >person_2</i
                   ></span
                 >
-                <span class="sidenav-normal ms-1">Grantee Management</span>
+                <span class="sidenav-normal ms-1">Applicant Management</span>
               </a>
             </li>
 
@@ -84,7 +84,7 @@
                     >person_add</i
                   ></span
                 >
-                <span class="sidenav-normal ms-1">AFPCAA Management</span>
+                <span class="sidenav-normal ms-1">AFP/CAA Management</span>
               </a>
             </li>
 
@@ -105,7 +105,7 @@
         </div>
       </li>
 
-      <li class="nav-item">
+      {% comment %} <li class="nav-item">
         <a
           class="nav-link {% active_link 'application' 'bg-gradient-dark text-white' 'text-dark' %}"
           href="{% url 'grantees-records' %}"
@@ -114,23 +114,25 @@
           <span class="nav-link-text ms-1">Application Forms</span>
         </a>
       </li>
-
+       {% endcomment %}
+       
+      <!-- Records  -->
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a
-          class="nav-link {% active_link 'tuition' 'bg-gradient-dark text-white' 'text-dark' %}"
-          href="{% url 'tuition' %}"
-        >
+        <a class="nav-link {% active_link 'grantees-records' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-records' %}">
           <i class="material-symbols-rounded opacity-5">payments</i>
-          <span class="nav-link-text ms-1">Tuition Fee Management</span>
+          <span class="nav-link-text ms-1">Grantee Records</span>
         </a>
       </li>
+      {% endif %}
+
 
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
+        <a class="nav-link {% active_link 'grantees-stipends' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
           <i class="material-symbols-rounded opacity-5">credit_card</i>
-          <span class="nav-link-text ms-1">Stipend Management</span>
+          <span class="nav-link-text ms-1">Tuition / Stipend Management</span>
         </a>
       </li>
       {% endif %}
