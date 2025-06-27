@@ -145,7 +145,7 @@ def list_of_grantees_report(request):
             pass
 
     # Define table headers and data
-    table_headers = []
+    #table_headers = []
     #table_data = [table_headers]
 
     # Get all grantee statuses with count (0 if unused)

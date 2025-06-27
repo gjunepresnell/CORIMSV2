@@ -891,6 +891,80 @@ class EducLevelDeleteView(BSModalDeleteView):
     return ctx
   
 
+  
+# Educational Grade Level Management
+@login_required(login_url='login')
+# @allowed_users(allowed_roles=['Super Administrator'])
+def educ_grade_level_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Educational Grade Level',
+    'uri' : 'educ_grade_level',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class EducGradeLevelAjaxDatatableView(AjaxDatatableView):
+  model = EducGradeLevel
+  title = 'Educational Grade Level'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'educ_level', 'visible': True, },
+    {'name': 'educ_grade_level', 'visible': True, },
+    {'name': 'semester', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return
+  
+class EducGradeLevelCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = EducGradeLevelModelForm
+  success_message = 'Educational Grade Level Status was successfully created.'
+  success_url = reverse_lazy('educ_level')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EducGradeLevelCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Grade Level'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class EducGradeLevelUpdateView(BSModalUpdateView):
+  model = EducGradeLevel
+  template_name = 'layouts/form-data.html'
+  form_class = EducGradeLevelModelForm
+  success_message = 'Educational Level was successfully updated.'
+  success_url = reverse_lazy('educ_level')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EducGradeLevelUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Level'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class EducGradeLevelDeleteView(BSModalDeleteView):
+  model = EducGradeLevel
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Educational Level was successfully deleted.'
+  success_url = reverse_lazy('educ_level')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EducGradeLevelDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Educational Grade Level'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.educ_level 
+    return ctx
+
 # Application Status Management
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator'])

@@ -156,6 +156,15 @@ class EducLevelModelForm(BSModalModelForm):
     model = EducLevel
     fields = ['educ_level']
 
+class EducGradeLevelModelForm(BSModalModelForm):
+  educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  educ_grade_level = forms.CharField(label='Educational Grade Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  semester = forms.CharField(label='Semester', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}))
+  
+  class Meta:
+    model = EducGradeLevel
+    fields = ['educ_level', 'educ_grade_level', 'semester']
+
 class AppStatusModelForm(BSModalModelForm):
   app_status = forms.CharField(label='Application Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   class Meta:
