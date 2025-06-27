@@ -297,6 +297,8 @@ class GranteesSummaryAjaxDatatableView(AjaxDatatableView):
   
 # ---------------------------------------------------------------- GRANTEES SUMMARY REPORT PDF ---------------------------------------------------------------- #
 def grantees_summary_report(request):
+    # Retrieve report template
+    report_template = request.GET.get('report_template', None)
     # Retrieve query parameters
     start_date_raw = request.GET.get('start_date', None)
     end_date_raw = request.GET.get('end_date', None)
@@ -400,22 +402,27 @@ def grantees_summary_report(request):
     except FileNotFoundError:
         image_ima_base64 = ""
         image_afp_base64 = ""
-
+    
     # Generate pie chart
-    labels = [item['status'] for item in military_status_counts if item['count'] > 0]
-    counts  = [item['count'] for item in military_status_counts if item['count'] > 0]
+    if report_template == "Grantees by Military Status":
+        breakdown_data = [
+            (item['status'], item['count']) for item in military_status_counts if item['count'] > 0
+        ]
+        total_count = total_military_status_count
+    else:
+        breakdown_data = [
+            (item['status'], item['count']) for item in grantee_status_counts if item['count'] > 0
+        ]
+        total_count = total_grantees
 
-    # # Custom color palette (optional: match your sample image)
-    # colors = [
-    #     '#4F81BD',  # KIA/CDD-B
-    #     '#C0504D',  # LOD
-    #     '#9BBB59',  # CDD-NB
-    #     '#8064A2',  # Active Dependent
-    #     '#4BACC6',  # Military Pers
-    #     '#F79646',  # Medal of Valor
-    #     '#A6A6A6',  # AFP CIV HR
-    #     '#843C0C',  # AFP Retired
-    # ]
+    # Unpack labels and counts
+    labels_only = [label for label, count in breakdown_data]
+    counts_only = [count for label, count in breakdown_data]
+
+    # Create a new list that adds "Total" slice
+    half_total = sum(counts_only)
+    labels = ['Total'] + labels_only
+    counts = [half_total] + counts_only  # So total visually equals half the pie
 
     # Slice labels showing count, not percentage
     def make_autopct(values):
@@ -427,7 +434,8 @@ def grantees_summary_report(request):
     
     # Plot
     plt.figure(figsize=(4, 4))
-    wedges, texts, autotexts = plt.pie(
+    fig, ax = plt.subplots(figsize=(4, 4))
+    wedges, texts, autotexts = ax.pie(
         counts,
         labels=None,
         # colors=colors[:len(counts)],
@@ -436,13 +444,13 @@ def grantees_summary_report(request):
         textprops={'fontsize': 9}
     )
 
-    plt.title("NUMBER OF GRANTEES", fontsize=12)
+    ax.set_title("NUMBER OF GRANTEES", fontsize=12)
 
     # Legend below chart
-    plt.legend(wedges, labels, loc='lower center', bbox_to_anchor=(0.5, -0.2),
-            fontsize=8, ncol=2, frameon=False)
+    ax.legend(wedges, labels, loc='lower center', bbox_to_anchor=(0.5, -0.2),
+            fontsize=8, ncol=5, frameon=False)
 
-    plt.axis('equal')  # Equal aspect ratio
+    ax.axis('equal')  # Circle Shape
 
     # Save to BytesIO
     buffer = BytesIO()
@@ -465,15 +473,26 @@ def grantees_summary_report(request):
         'chart_base64': chart_base64,
     }
 
-    template = get_template('pages/reports/granteessummary_report.html')
+    if report_template == "Grantees by Military Status":
+        template = get_template('pages/reports/grantees_summary_mil_status_report.html')
+    else:
+        template = get_template('pages/reports/grantees_summary_status_report.html')
+    
     html = template.render(context)
     response = HttpResponse(content_type='application/pdf')
 
     today = datetime.now().strftime("%d %B %Y")
     if formatted_start_date != "N/A":
-        filename = f"Grantees by Military Status As of ({formatted_start_date} - {today}).pdf"
+        if report_template == 'Grantees by Military Status':
+            filename = f"Grantees by Military Status As of ({formatted_start_date} - {today}).pdf"
+        else:
+            filename = f"Grantees by Status As of ({formatted_start_date} - {today}).pdf"
     else:
-        filename = f"Grantees by Military Status.pdf"
+        if report_template == 'Grantees by Military Status':
+            filename = f"Grantees by Military Status.pdf"
+        else:
+            filename = f"Grantees by Status.pdf"
+
     response['Content-Disposition'] = f'inline; filename="{filename}"'
 
     pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)

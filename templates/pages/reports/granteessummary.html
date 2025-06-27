@@ -375,25 +375,58 @@
           }
 
           // Construct URL with query parameters
-          const url = `/grantees-summary-report/?grantee_status=${grantee_status}&sex=${sex}&region=${region}&province=${province}&municipality=${municipality}&start_date=${start_date}&end_date=${end_date}&mil_status=${mil_status}`;
+          const url = `/grantees-summary-report/?report_template=${encodeURIComponent(report_template)}&grantee_status=${grantee_status}&sex=${sex}&region=${region}&province=${province}&municipality=${municipality}&start_date=${start_date}&end_date=${end_date}&mil_status=${mil_status}`;
+
 
           // Open PDF in a new tab
           window.open(url, '_blank');
         } else if (report_template === 'Grantees by Status') {
-          // === Option 2 selected: placeholder for future logic ===
+          const grantee_status = $('#id_grantee_status').val();
+          const sex = $('#id_sex').val();
+          const region = $('#id_region').val();
+          const province = $('#id_province').val();
+          const municipality = $('#id_municipality').val();
+          const start_date = $('#id_start_date').val();
+          const end_date = $('#id_end_date').val();
+          const mil_status = $('#id_military_status').val();
 
-          /*
-          // Future logic for Option 2 will be inserted here.
-          */
+          // Clear previous error messages
+          $('.help-block').remove();
+          $('#id_start_date, #id_end_date').removeClass('is-invalid');
 
-          console.log("Grantees by Status selected. Future implementation goes here.");
-          Swal.fire({
-            icon: 'info',
-            title: 'Option 2 selected',
-            text: 'Custom print logic for this report template is under development.',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK'
-          });
+          let hasError = false;
+
+          // Validate that start date is earlier than or equal to end date
+          if (start_date && end_date && new Date(start_date) > new Date(end_date)) {
+            $('#id_start_date, #id_end_date').addClass('is-invalid');
+            $('#id_end_date').after('<p class="help-block text-danger">Start date cannot be later than end date.</p>');
+            hasError = true;
+          }
+
+          // If there are validation errors, stop further execution
+          if (hasError) {
+            return;
+          }
+
+          // Check if DataTable has any data
+          let rowCount = $('#tbl_data').DataTable().rows({ search: 'applied' }).count();
+
+          if (rowCount === 0) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'No Data Available',
+              text: 'No records found to export with the selected filters.',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK'
+            });
+            return
+          }
+
+          // Construct URL with query parameters
+          const url = `/grantees-summary-report/?report_template=${encodeURIComponent(report_template)}&grantee_status=${grantee_status}&sex=${sex}&region=${region}&province=${province}&municipality=${municipality}&start_date=${start_date}&end_date=${end_date}&mil_status=${mil_status}`;
+
+          // Open PDF in a new tab
+          window.open(url, '_blank');
         }
       });
 
