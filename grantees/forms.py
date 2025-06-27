@@ -7,7 +7,7 @@ from django.core.validators import RegexValidator
 from django.forms import inlineformset_factory
 
 from home.models import *
-from ph_geography.models import *
+from ph_geography.models import * # type: ignore
 
 
 class CreateAFPCAAForm(forms.ModelForm):
@@ -194,4 +194,3 @@ class DependentForm(forms.ModelForm):
   class Meta:
       model = Dependent
       fields = ['full_name', 'dob', 'year_level', 'educ_program']
-
