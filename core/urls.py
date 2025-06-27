@@ -22,6 +22,7 @@ urlpatterns = [
     path('', include('application.urls')),
     path('', include('tuition.urls')),
     path('', include('stipend.urls')),
+    path('', include('reports.urls')),
 ]
 
 
