@@ -173,7 +173,7 @@ class GranteeProfileForm(forms.ModelForm):
 class GranteeListForm(forms.Form):
   grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee Name Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=True)
   grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
-
+  afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects, label='AFP/CAA', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
 
   
 class AFPCAAListForm(forms.Form):

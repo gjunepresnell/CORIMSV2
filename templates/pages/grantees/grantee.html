@@ -50,7 +50,11 @@
                       <div class="col-md-4">
                         {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
                       </div>
-                      
+
+                      <div class="col-md-4">
+                        {{ form.afpcaa.label_tag }} {{ form.afpcaa }}
+                      </div>
+              
                     </div>
                   </form>
                 </div>
@@ -129,6 +133,14 @@ if (event.persisted) {
     $('#tbl_data').DataTable().ajax.url(url).load();
   });
   
+
+  // Handle Grantee Status Filter Change
+  $('#id_grantee_afpcaa').on('change', function () {
+    const granteeId = $(this).val();
+    const grantee_afpcaa = $('#id_grantee_afpcaa').val();
+    const url = `all/?grantee_afpcaa=${grantee_afpcaa}`;
+    $('#tbl_data').DataTable().ajax.url(url).load();
+  });
   </script>
 
   <script>
