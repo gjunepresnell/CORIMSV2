@@ -140,4 +140,4 @@ GitHub.sublime-settings
 temp/
 
 #ignore all the data in media Logo
-media/logo/
+media/*
