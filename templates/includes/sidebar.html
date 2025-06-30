@@ -128,7 +128,7 @@
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
+        <a class="nav-link {% active_link 'grantees-stipends || grantee-stipends' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
           <i class="material-symbols-rounded opacity-5">credit_card</i>
           <span class="nav-link-text ms-1">Stipend Management</span>
         </a>
