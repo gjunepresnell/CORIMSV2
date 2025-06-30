@@ -50,7 +50,11 @@
                       <div class="col-md-4">
                         {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
                       </div>
-                      
+
+                      <div class="col-md-4">
+                        {{ form.afpcaa.label_tag }} {{ form.afpcaa }}
+                      </div>
+              
                     </div>
                   </form>
                 </div>
@@ -72,7 +76,7 @@
                     <i class="material-symbols-rounded">add</i> Add New
                   </button>
                 </div>
-                <div class="table-responsive p-0">
+                <div>
                   <table class="table align-items-center mb-0" id="tbl_data">
                   </table>
                 </div>
@@ -129,6 +133,14 @@ if (event.persisted) {
     $('#tbl_data').DataTable().ajax.url(url).load();
   });
   
+
+  // Handle Grantee Status Filter Change
+  $('#id_afpcaa').on('change', function () {
+    const granteeId = $(this).val();
+    const grantee_afpcaa = $('#id_grantee_afpcaa').val();
+    const url = `all/?grantee_afpcaa=${granteeId}`;
+    $('#tbl_data').DataTable().ajax.url(url).load();
+  });
   </script>
 
   <script>
@@ -180,11 +192,11 @@ if (event.persisted) {
         "all/",
         {
           processing: false,
-          autoWidth: false,
+          autoWidth: true,
           full_row_select: false,
-          scrollX: false
-          
-          
+          scrollX: false,
+          responsive: true
+
         }, {},
       );
         $.each($('[name="message[]"]'), function () {

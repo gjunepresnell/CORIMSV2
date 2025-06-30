@@ -83,11 +83,10 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 40, 'searchable': True},
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFP/CAA','max_length': 40, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
-    {'name': 'cp_number', 'visible': True, 'width': '250px' },
+    {'name': 'fulladdress','title': 'Full Address','max_length': 50, 'searchable': True},
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
     
@@ -106,6 +105,11 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
         queryset = queryset.filter(grantee_status=status)
 
 
+    afpcaa = self.request.GET.get('grantee_afpcaa', None)
+    if afpcaa:
+        queryset = queryset.filter(grantee_afpcaa=afpcaa)
+
+
     return queryset
 
   
@@ -115,7 +119,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     # Display AFPCAA full name properly
     if obj.grantee_afpcaa:
         afpcaa = obj.grantee_afpcaa
-        row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
+        row['grantee_afpcaa'] = str(afpcaa)
     else:
         row['grantee_afpcaa'] = "N/A"
 
@@ -466,7 +470,7 @@ def afpcaa(request):
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
-    'title' : 'AFPCAA',
+    'title' : 'AFP/CAA',
     'uri' : 'afpcaa',
     'options': get_settings(),
     
