@@ -263,7 +263,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-report ' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -273,15 +273,12 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-report ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
             <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'list-of-grantees' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'list-of-grantees' %}"
-              >
+              <a class="nav-link {% active_link 'list-of-grantees' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'list-of-grantees' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">list</i>
                 </span>
@@ -290,14 +287,38 @@
             </li>
 
             <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'stipend-source' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#"
-              >
+              <a class="nav-link {% active_link 'grantees-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'grantees-summary' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">monitoring</i>
                 </span>
-                <span class="sidenav-normal ms-1">Grantees Report</span>
+                <span class="sidenav-normal ms-1">Grantees Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'applications-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">fact_check</i>
+                </span>
+                <span class="sidenav-normal ms-1">Applications Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'stipend-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">credit_score</i>
+                </span>
+                <span class="sidenav-normal ms-1">Stipend Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'tuitions-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">finance_mode</i>
+                </span>
+                <span class="sidenav-normal ms-1">Tuitions Summary Report</span>
               </a>
             </li>
           </ul>
