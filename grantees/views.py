@@ -84,7 +84,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
     {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 40, 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA','max_length': 40, 'width': '250px' },
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFP/CAA','max_length': 40, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address','max_length': 50, 'searchable': True},
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
@@ -103,6 +103,11 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     status = self.request.GET.get('grantee_status', None)
     if status:
         queryset = queryset.filter(grantee_status=status)
+
+
+    afpcaa = self.request.GET.get('grantee_afpcaa', None)
+    if afpcaa:
+        queryset = queryset.filter(grantee_afpcaa=afpcaa)
 
 
     return queryset
@@ -465,7 +470,7 @@ def afpcaa(request):
   context = {
     'form': form_class,
     'segment' : 'AFPCAA',
-    'title' : 'AFPCAA',
+    'title' : 'AFP/CAA',
     'uri' : 'afpcaa',
     'options': get_settings(),
     
