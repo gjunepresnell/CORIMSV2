@@ -54,7 +54,7 @@ def user_logout_view(request):
 
 # User Management
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
+#@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
 def index(request):
   template = 'pages/index.html'
 

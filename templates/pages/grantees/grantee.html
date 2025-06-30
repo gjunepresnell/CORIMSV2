@@ -135,7 +135,7 @@ if (event.persisted) {
   
 
   // Handle Grantee Status Filter Change
-  $('#id_grantee_afpcaa').on('change', function () {
+  $('#id_afpcaa').on('change', function () {
     const granteeId = $(this).val();
     const grantee_afpcaa = $('#id_grantee_afpcaa').val();
     const url = `all/?grantee_afpcaa=${granteeId}`;

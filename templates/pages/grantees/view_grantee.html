@@ -98,6 +98,20 @@
           background-color: #fdfdfd;
           height: 35px !important;  
         }
+
+        .profile-section p {
+          border: 1px solid #ccc;
+          padding: 8px 10px;
+          border-radius: 4px;
+          background-color: #fdfdfd;
+          min-height: 35px !important;
+          word-break: break-word;
+          white-space: pre-line;
+          /* Remove fixed height to allow auto-resize */
+          height: auto !important;
+          max-width: 100%;
+          overflow-wrap: break-word;
+        }
       </style>
       
       <div class="row profile-section">
@@ -125,14 +139,7 @@
           <label>Gender:</label>
           <p>{{ granteeprofile.sex }}</p>
         </div>
-        <div class="col-md-6">
-          <label>Address:</label>
-          <p>
-            {{ granteeprofile.house_number }} {{ granteeprofile.street }}
-            {{ granteeprofile.barangay }} {{ granteeprofile.municipality }}
-            {{ granteeprofile.province }} {{ granteeprofile.region }}
-          </p>
-        </div>
+        
         <div class="col-md-6">
           <label>Phone Number:</label>
           <p>{{ granteeprofile.phone_number }}</p>
@@ -140,6 +147,11 @@
         <div class="col-md-6">
           <label>Mobile Number:</label>
           <p>{{ granteeprofile.cp_number }}</p>
+        </div>
+
+        <div class="col-md-6">
+          <label>Address:</label>
+          <p>{{ granteeprofile.house_number }} {{ granteeprofile.street }} {{ granteeprofile.barangay }} {{ granteeprofile.municipality }} {{ granteeprofile.province }} {{ granteeprofile.region }} |trim</p>
         </div>
 
         {% comment %} <div class="col-md-6">
@@ -202,6 +214,16 @@
 {% endblock %}
 
 {% block extra_js %}
+
+
+  <script>
+    $(document).ready(function () {
+      $('.select2').select2({
+        placeholder: "Choose from the list",
+        allowClear: true,
+      });
+    });
+  </script>
 
   <script>
   // When the dropdown changes, trigger form submit (which is intercepted by SweetAlert)
@@ -349,9 +371,6 @@
     });
   
   })(jQuery);
-
-
-
 
 </script>
 
