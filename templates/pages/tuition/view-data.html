@@ -1,0 +1,123 @@
+{% load finance_filter %}
+
+<div class="modal-header bg-gradient-primary">
+  <h5 class="modal-title text-white">View Tuition Details</h5>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body">
+  <div class="row px-3">
+    <div class="col-12 p-2 rounded shadow-sm mt-2 text-center">
+      <h2 class="font-weight-normal">{{ tuition.amount|local_currency }}</h2>
+      <span class="badge rounded-pill bg-secondary">{{ tuition.mode_payment }}</span>&nbsp;
+      <span class="badge rounded-pill bg-{{ tuition.get_color_status }}">{{ tuition.payment_status }}</span>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Batch File</small>
+      <h5 class="font-weight-normal">{% if tuition.batch_file %}{{ tuition.batch_file }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Tuitiontuition Source</small>
+      <h5 class="font-weight-normal">{% if tuition.tuition_source %}{{ tuition.tuition_source }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Processed</small>
+      <h5 class="font-weight-normal">{% if tuition.date_processed %}{{ tuition.date_processed|date:"d M Y" }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Payment Number</small>
+      <h5 class="font-weight-normal">{% if tuition.payment_number %}{{ tuition.payment_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Period Covered</small>
+      <h5 class="font-weight-normal">{% if tuition.period_covered %}{{ tuition.period_covered }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">OR Number</small>
+      <h5 class="font-weight-normal">{% if tuition.or_number %}{{ tuition.or_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">OR Date</small>
+      <h5 class="font-weight-normal">{% if tuition.or_date %}{{ tuition.or_date|date:"d M Y" }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Debit Card 1</small>
+      <h5 class="font-weight-normal">{% if tuition.debit1 %}{{ tuition.debit1 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Debit Card 2</small>
+      <h5 class="font-weight-normal">{% if tuition.debit2 %}{{ tuition.debit2 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Credit Card 1</small>
+      <h5 class="font-weight-normal">{% if tuition.credit1 %}{{ tuition.credit1 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Credit Card 1</small>
+      <h5 class="font-weight-normal">{% if tuition.credit2 %}{{ tuition.credit2 }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">EBSO Acct #</small>
+      <h5 class="font-weight-normal">{% if tuition.ebso_acct %}{{ tuition.ebso_acct }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">DV Number</small>
+      <h5 class="font-weight-normal">{% if tuition.dv_number %}{{ tuition.dv_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Check Number</small>
+      <h5 class="font-weight-normal">{% if tuition.check_number %}{{ tuition.check_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Bank Name</small>
+      <h5 class="font-weight-normal">{% if tuition.bank_name %}{{ tuition.bank_name }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Account Number</small>
+      <h5 class="font-weight-normal">{% if tuition.acct_number %}{{ tuition.acct_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Payment Order</small>
+      <h5 class="font-weight-normal">{% if tuition.payment_order %}{{ tuition.payment_order }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Addressee</small>
+      <h5 class="font-weight-normal">{% if tuition.addressee %}{{ tuition.addressee }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Position</small>
+      <h5 class="font-weight-normal">{% if tuition.position %}{{ tuition.position }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Dems Number</small>
+      <h5 class="font-weight-normal">{% if tuition.dems_number %}{{ tuition.dems_number }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Booker</small>
+      <h5 class="font-weight-normal">{% if tuition.date_booker %}{{ tuition.date_booker }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Date Accountant</small>
+      <h5 class="font-weight-normal">{% if tuition.date_accountant %}{{ tuition.date_accountant }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Opns Manager</small>
+      <h5 class="font-weight-normal">{% if tuition.opns_manager %}{{ tuition.opns_manager }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Accountant</small>
+      <h5 class="font-weight-normal">{% if tuition.accountant %}{{ tuition.accountant }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Chief</small>
+      <h5 class="font-weight-normal">{% if tuition.chief %}{{ tuition.chief }}{% else %}-{% endif %}</h5>
+    </div>
+    <div class="col-4 p-2 rounded shadow-sm mt-2">
+      <small class="font-weight-bold text-muted">Remarks</small>
+      <h5 class="font-weight-normal">{% if tuition.remarks %}{{ tuition.remarks }}{% else %}-{% endif %}</h5>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
+</div>
