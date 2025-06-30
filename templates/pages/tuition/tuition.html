@@ -3,93 +3,90 @@
 
 {% block content %}
 <link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+
 <div class="container-fluid py-2">
   <div class="row">
-    <div class="ms-3">
+    <div class="col-12 ms-3">
       <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }}
         <small class="font-weight-normal h5 ms-1">Tuition Information</small>
       </h3>
     </div>
-
-    <div class="content">
-      {% for message in messages %}
-        <input type="hidden" name="message[]" value="{{ message }}" data-tags="{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
-      {% endfor %}
-
-      <!-- Filter Accordion -->
-<div class="accordion mb-3" id="filterAccordion">
-  <div class="accordion-item">
-    <h2 class="accordion-header" id="filterHeading">
-      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-        Filter Tuition Records
-      </button>
-    </h2>
-    <div id="collapseFilter" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
-      <div class="accordion-body">
-        <form method="get" id="filter-form">
-          <div class="row g-3">
-            <div class="col-md-4">
-              {{ form.application.label_tag }} {{ form.application }}
-            </div>
-            <div class="col-md-4">
-              {{ form.tuition_source.label_tag }} {{ form.tuition_source }}
-            </div>
-            <div class="col-md-4">
-              {{ form.status.label_tag }} {{ form.status }}
-            </div>
-            <div class="col-md-4">
-              {{ form.date_processed.label_tag }} {{ form.date_processed }}
-            </div>
-            <div class="col-md-4">
-              {{ form.payment_number.label_tag }} {{ form.payment_number }}
-            </div>
-            <div class="col-md-4">
-              {{ form.account.label_tag }} {{ form.account }}
-            </div>
-            <div class="col-12 d-flex justify-content-end mt-2">
-              <a href="{% url 'tuition' %}" class="btn btn-outline-primary btn-sm">
-                <i class="fas fa-eraser me-1"></i> Clear Filter
-              </a>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
   </div>
-</div>
 
+  <div class="row">
+    <div class="col-12">
+      <div class="content">
 
+        {% for message in messages %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+        {% endfor %}
 
-      <!-- Table -->
-      <div class="row mb-4">
-        <div class="col-12">
-          <div class="card card-{{ options.theme_color|default:'primary' }} card-outline">
-            <div class="card-body">
-
-              <!-- Toolbar -->
-              <div class="btn-group float-end mb-2" id="tbl-toolbar">
-                <button id="create-tuition" class="btn btn-primary type="button">
-                  <i class="material-symbols-rounded">add</i> Add New
-                </button>
+        <!-- Filter Accordion -->
+        <div class="accordion mb-3" id="filterAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="filterHeading">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                Filter Tuition Records
+              </button>
+            </h2>
+            <div id="collapseFilter" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
+              <div class="accordion-body">
+                {% if filter_form %}
+                  <form method="get" id="filter-form">
+                    <div class="row g-3">
+                      <div class="col-md-4">{{ filter_form.application.label_tag }} {{ filter_form.application }}</div>
+                      <div class="col-md-4">{{ filter_form.tuition_source.label_tag }} {{ filter_form.tuition_source }}</div>
+                      <div class="col-md-4">{{ filter_form.status.label_tag }} {{ filter_form.status }}</div>
+                      <div class="col-md-4">{{ filter_form.date_processed.label_tag }} {{ filter_form.date_processed }}</div>
+                      <div class="col-md-4">{{ filter_form.payment_number.label_tag }} {{ filter_form.payment_number }}</div>
+                      <div class="col-md-4">{{ filter_form.account.label_tag }} {{ filter_form.account }}</div>
+                      <div class="col-md-4">{{ filter_form.debit1.label_tag }} {{ filter_form.debit1 }}</div>
+                      <div class="col-md-4">{{ filter_form.debit2.label_tag }} {{ filter_form.debit2 }}</div>
+                      <div class="col-md-4">{{ filter_form.credit1.label_tag }} {{ filter_form.credit1 }}</div>
+                      <div class="col-md-4">{{ filter_form.credit2.label_tag }} {{ filter_form.credit2 }}</div>
+                    </div>
+                  </form>
+                {% else %}
+                  <div class="alert alert-danger">Filter form not found!</div>
+                {% endif %}
+                  <div class="col-12 d-flex justify-content-end mt-2">
+                    <a id="clear-filter" class="btn btn-outline-primary btn-sm">
+                      <i class="fas fa-eraser me-1"></i> Clear Filter
+                    </a>
+                  </div>
               </div>
-              <!-- Data Table -->
-              <div class="table-responsive p-0">
-                <table class="table align-items-center mb-0" id="tbl_data"></table>
-              </div>
-
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Modal -->
-      <div class="modal fade" tabindex="-1" role="dialog" id="modal">
-        <div class="modal-dialog modal-xl" role="document">
-          <div class="modal-content"></div>
+        <!-- Table Section -->
+        <div class="card card-{{ options.theme_color|default:'primary' }} card-outline mb-4">
+          <div class="card-body">
+
+            <!-- Toolbar -->
+            <div class="btn-group float-end mb-2" id="tbl-toolbar">
+              <button id="create-tuition" class="btn btn-primary" type="button">
+                <i class="material-symbols-rounded">add</i> Add New
+              </button>
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-responsive p-0">
+              <table class="table align-items-center mb-0" id="tbl_data"></table>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {% include "includes/footer.html" %}
+        <!-- Modal -->
+        <div class="modal fade" id="modal" tabindex="-1" role="dialog">
+          <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content"></div>
+          </div>
+        </div>
+
+        {% include "includes/footer.html" %}
+
+      </div>
     </div>
   </div>
 </div>
@@ -98,13 +95,12 @@
 {% block extra_js %}
 <script>
   $(document).ready(function () {
-    // Enable Select2
     $('.select2').select2({
       placeholder: "Choose from the list",
       allowClear: true,
+      width: '100%',
     });
 
-    // Display Toast messages
     $('[name="message[]"]').each(function () {
       Toast.fire({
         icon: $(this).data('tags'),
@@ -112,7 +108,6 @@
       });
     });
 
-    // Utility: Serialize form to object
     $.fn.serializeObject = function () {
       var obj = {};
       var arr = this.serializeArray();
@@ -129,7 +124,6 @@
       return obj;
     };
 
-    // DataTable initialization with AjaxDatatableView
     AjaxDatatableViewUtils.initialize_table(
       $('#tbl_data'),
       "all/",
@@ -145,7 +139,6 @@
       }
     );
 
-    // Move toolbar into DataTable DOM structure
     $('#tbl_data').on('init.dt', function () {
       const container = $(this).closest('.dt-container');
       container.find('.dt-length').append($('#tbl-toolbar'));
@@ -157,7 +150,6 @@
       $(this).after(footer);
     });
 
-    // Re-bind modal forms after draw
     $('#tbl_data').on('draw.dt', function () {
       $('.update-data').each(function () {
         $(this).modalForm({ formURL: $(this).data('form-url') });
@@ -168,40 +160,49 @@
       });
     });
 
-    // Redirect to create tuition page on button click
     $('#create-tuition').on('click', function () {
       window.location.href = "{% url 'create-tuition' %}";
     });
 
-    // Filter form submission (optional if using .change trigger)
     $('#filter-form').on('submit', function (e) {
       e.preventDefault();
       $('#tbl_data').DataTable().ajax.reload();
     });
 
-    // Clear filters
     $('#clear-filter').on('click', function () {
       $('#filter-form')[0].reset();
       $('#filter-form select').val(null).trigger('change');
       $('#tbl_data').DataTable().ajax.reload();
     });
 
-    // Auto-filter on change
     $('#filter-form select, #filter-form input').on('change', function () {
       $('#tbl_data').DataTable().ajax.reload();
     });
   });
 
-  $('#tbl_data').on('draw.dt', function () {
-  $('.update-data').each(function () {
-    $(this).modalForm({ formURL: $(this).data('form-url') });
-  });
+    let filterTimeout;
+    $('#filter-form select, #filter-form input').on('change', function () {
+      clearTimeout(filterTimeout);
+      filterTimeout = setTimeout(() => {
+        $('#tbl_data').DataTable().ajax.reload();
+      }, 300);
+    });
 
-  $('.delete-data').each(function () {
-    $(this).modalForm({ formURL: $(this).data('form-url'), isDeleteForm: true });
-  });
+    $('#filter-form').on('keypress', function (e) {
+  if (e.which === 13) {
+    e.preventDefault();
+  }
 });
 
-</script>
+  $('#clear-filter').on('click', function () {
+  $('#filter-form')[0].reset();
+  $('#filter-form select').val(null).trigger('change');
+  $('#filter-form input[type="date"]').val('');
+  $('#tbl_data').DataTable().ajax.reload();
+});
 
+
+
+
+</script>
 {% endblock %}

@@ -142,17 +142,17 @@
           <p>{{ granteeprofile.cp_number }}</p>
         </div>
 
-        <div class="col-md-6">
+        {% comment %} <div class="col-md-6">
           <label>Grantee Status:</label>
           <p>{{ granteeprofile.grantee_status }}</p>
-        </div>
+        </div> {% endcomment %}
 
-      {% comment %} {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
+      {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
         <div class="col-md-6">
           <label>Grantee Status:</label>
           <form id="status-form" method="post" action="{% url 'change-grantee-status' granteeprofile.unique_id %}">
             {% csrf_token %}
-            <select name="grantee_status" class="form-control form-control-sm border border-radius-md select2" style="width:100%;" onchange="this.form.submit()">
+            <select name="grantee_status" class="form-control form-control-sm border border-radius-md select2" style="width:100%;" id="grantee-status-select">
               {% for status in grantee_status_list %}
                 <option value="{{ status.pk }}" {% if status == granteeprofile.grantee_status %}selected{% endif %}>
                   {{ status }}
@@ -167,7 +167,7 @@
           <p>{{ granteeprofile.grantee_status }}</p>
         </div>
       {% endif %}
-      </div> {% endcomment %}
+      </div> 
 
     
 
@@ -202,6 +202,35 @@
 {% endblock %}
 
 {% block extra_js %}
+
+  <script>
+  // When the dropdown changes, trigger form submit (which is intercepted by SweetAlert)
+  $(document).on('change', '#grantee-status-select', function () {
+    $('#status-form').submit();
+  });
+
+  $(document).on('submit', '#status-form', function (e) {
+    e.preventDefault();
+    const form = this; 
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'Would you like to proceed?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Proceed!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit(); 
+      }
+    });
+  });
+</script>
+
+
+
   <script>
     $(document).ready(function () {
       $('#tbl_data').on('initComplete', function (event, table) {

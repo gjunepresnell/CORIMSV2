@@ -1,8 +1,6 @@
-
 {% load i18n static admin_material %}
 {% load active_link_tags %}
 {% load custom_filters %}
-
 
 <aside
   style="z-index: 1"
@@ -115,15 +113,15 @@
         </a>
       </li>
 
+      <!-- Tuition Fee Management  -->
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a
-          class="nav-link {% active_link 'tuition' 'bg-gradient-dark text-white' 'text-dark' %}"
-          href="{% url 'tuition' %}"
-        >
+        <a class="nav-link {% active_link 'grantees-tuition' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-tuition' %}">
           <i class="material-symbols-rounded opacity-5">payments</i>
-          <span class="nav-link-text ms-1">Tuition Fee Management</span>
+          <span class="nav-link-text ms-1">Tuition Management</span>
         </a>
       </li>
+      {% endif %}
 
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
@@ -262,7 +260,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-report ' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -272,14 +270,14 @@
         </a>
 
         <div
-          class="collapse {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-report ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
             <li class="nav-item ps-2">
               <a
-                class="nav-link {% active_link 'grantees-list' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#"
+                class="nav-link {% active_link 'list-of-grantees' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'list-of-grantees' %}"
               >
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">list</i>
