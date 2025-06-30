@@ -138,7 +138,7 @@ if (event.persisted) {
   $('#id_grantee_afpcaa').on('change', function () {
     const granteeId = $(this).val();
     const grantee_afpcaa = $('#id_grantee_afpcaa').val();
-    const url = `all/?grantee_afpcaa=${grantee_afpcaa}`;
+    const url = `all/?grantee_afpcaa=${granteeId}`;
     $('#tbl_data').DataTable().ajax.url(url).load();
   });
   </script>
