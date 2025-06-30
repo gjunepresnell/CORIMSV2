@@ -83,8 +83,8 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 40, 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFP/CAA','max_length': 40, 'width': '250px' },
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name','max_length': 50, 'searchable': True},
+    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFP/CAA','max_length': 50, 'width': '250px' },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address','max_length': 50, 'searchable': True},
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
@@ -127,16 +127,25 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
     view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
 
+
     row['tools'] = (
-        f'<div class="btn-group">'
-        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
-        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{view_url}\'">'
-        f'<i class="far fa-eye"></i> View</button>'
-        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-        f'<i class="fas fa-trash"></i> Delete</button>'
-        f'</div>'
-    )
+          f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{edit_url}\'"><i class="fas fa-eye"></i> Edit</a></li>'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
+          f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+          f'</ul></div>'
+        )
+    
+    # row['tools'] = (
+    #     f'<div class="btn-group">'
+    #     f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
+    #     f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+    #     f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{view_url}\'">'
+    #     f'<i class="far fa-eye"></i> View</button>'
+    #     f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+    #     f'<i class="fas fa-trash"></i> Delete</button>'
+    #     f'</div>'
+    # )
     return row
 
 
@@ -722,6 +731,8 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
     edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
 
+
+    
     row['tools'] = (
         f'<div class="btn-group">'
         f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
