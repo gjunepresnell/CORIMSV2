@@ -187,7 +187,8 @@
         <button id="view-history" class="btn btn-outline-primary btn-sm w-auto mx-1" style="min-width:130px" type="button" onclick="window.location.href='{% url 'view-grantee-history' granteeprofile.unique_id  %}'">
           <i class="material-symbols-rounded"style="font-size: 1.5rem;">history</i> View History
         </button>
-        <button id="print-grantee" class="btn btn-primary btn-sm w-auto mx-1" style="min-width:130px" type="button" onclick="window.location.href='{% url 'generate-grantee-profile' granteeprofile.unique_id %}'">
+        <button id="print-grantee" class="btn btn-primary btn-sm w-auto mx-1" style="min-width:130px" type="button"
+          onclick="window.open('{% url 'generate-grantee-profile' granteeprofile.unique_id %}', '_blank')">
           <i class="material-symbols-rounded" style="font-size: 1.5rem;">print</i> Print
         </button>
       </div>

@@ -22,12 +22,33 @@
           <div class="accordion mb-4" id="filterAccordion">
             <div class="accordion-item">
               <h2 class="accordion-header" id="filterHeading">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                <button style="padding: 1rem;" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                  <span class="material-icons me-2">manage_search</span>
                   Filter Options
                 </button>
               </h2>
 
               <style>
+                .accordion-button {
+                  background-color: #ffffff; /* light blue */
+                  color: #000;
+                  font-size: 14px;
+                }
+
+                .accordion-button:not(.collapsed) {
+                  background-color: #ffffff; /* slightly darker blue when expanded */
+                  color: #000;
+                }
+
+                .accordion-body {
+                  background-color: #FFFFFF; /* Change this to any color you want */
+                  border-radius: 0 0 10px 10px;
+                  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                  border: 0 0 0 1px solid #e5e5e5;
+                  padding: 1rem;
+                }
+
+
                 .select2-container .select2-selection--single {
                   height: 35px !important;  
                 }
