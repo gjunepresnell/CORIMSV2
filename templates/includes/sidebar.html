@@ -262,7 +262,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="nav-link text-dark {% active_link 'grantees-list || grantees-report || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -272,7 +272,7 @@
         </a>
 
         <div
-          class="collapse {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="collapse {% active_link 'grantees-list || grantees-report || approvals' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
@@ -299,48 +299,25 @@
                 <span class="sidenav-normal ms-1">Grantees Report</span>
               </a>
             </li>
+
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'approvals' %}"
+              >
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">list</i>
+                </span>
+                <span class="sidenav-normal ms-1">Approved Forms</span>
+              </a>
+            </li>
+
           </ul>
         </div>
       </li>
 
       <!-- Detailed Reports  -->
-      <li class="nav-item">
-        <a data-bs-toggle="collapse" data-bs-target="#nav-grantees" href="#"
-          class="nav-link text-dark {% active_link 'application || grantee || dv ' 'show' %}"
-          aria-controls="nav-grantees" role="button"
-          aria-expanded="false">
-          <i class="material-symbols-rounded opacity-5">account_box</i>
-          <span class="nav-link-text text-dark ms-1">Detailed Reports</span>
-        </a>
-
-        <!-- Grantee Dropdown -->
-        <div class="collapse {% active_link 'application || grantee || dv ' 'show' %}"
-          id="nav-grantees">
-          <ul class="nav">
-            <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'application' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'application' %}">
-                  <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
-                  <span class="sidenav-normal ms-1">Application Form</span>
-              </a>
-            </li>
-            
-            <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'grantee' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'grantee' %}">
-                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">person_2</i></span>
-                <span class="sidenav-normal ms-1">Grantee Profile</span>
-              </a>
-            </li>
-
-            <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'dv' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'dv' %}">
-                <span class="sidenav-mini-icon"><i class="material-symbols-rounded opacity-5">Description</i></span>
-                <span class="sidenav-normal ms-1">Disbursement Voucher</span>
-              </a>
-            </li>
-
-          </ul>
-        </div>
-      </li>
+      
 
       <!-- Administration Dropdown -->
       <li class="nav-item">

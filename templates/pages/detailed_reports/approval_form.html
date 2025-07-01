@@ -2,141 +2,30 @@
 {% load static %}
 
 {% block content %}
-<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
-
-<style>
-  
-  .select2-container--default .select2-selection--single {
-      height: 30px; 
-      border: 1px solid #ced4da;
-      border-radius: 0.375rem;
-      padding: 0 0.75rem; 
-      display: flex;
-      align-items: center; 
-      
-  }
-
-  .select2-container {
-      width: 100% !important;
-  }
-
-  
-  input[type="date"] {
-      border: 1px solid #ced4da;
-      border-radius: 0.375rem;
-      padding: 0.375rem 0.75rem;
-      height: 30px;
-      width: 100%;
-  }
-</style>
-
-<div class="container-fluid py-2">
-
     <div class="container-fluid py-2">
       <div class="row">
         <div class="ms-3">
-          <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Grantee Application Form</small></h3>
+          <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Administration</small></h3>
         </div>
-      <div class="content">
-          {% for message in messages %}
-          {% if message.tags == 'error' %}
-          <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
-          {% else %}
-          <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
-          {% endif %}
-          {% endfor %}
-
-          <!-- --------------------- FILTER FORM-->
-          
-          <div class="accordion mb-4" id="filterAccordion">
-            <div class="accordion-item">
-              <h2 class="accordion-header" id="filterHeading">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-                  Filter Applications
-                </button>
-              </h2>
-              <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
-                <div class="accordion-body">
-                  <form method="get" id="filter-form">
-                    <div class="row g-3">
-                      <div class="col-md-4">
-                        {{ form.profile.label_tag }} {{ form.profile }}
-                      </div>
-                      <div class="col-md-4">
-                        {{ form.status.label_tag }} {{ form.status }}
-                      </div>
-                      <div class="col-md-4">
-                        {{ form.program.label_tag }} {{ form.program }}
-                      </div>
-                      <div class="col-md-4">
-                        {{ form.app_school.label_tag }} {{ form.app_school }}
-                      </div>
-                      <div class="col-md-4">
-                        {{ form.educ_level.label_tag }} {{ form.educ_level }}
-                      </div>
-          
-                      <!-- Date Applied Range -->
-                      <div class="col-md-4">
-                        <label for="id_date_applied_from">Date Applied:</label>
-                        <div class="d-flex gap-2">
-                          {{ form.date_applied_from }}
-                          <span class="mt-1">—</span>
-                          {{ form.date_applied_to }}
-                        </div>
-                      </div>
-          
-                      <!-- Date Approved Range -->
-                      <div class="col-md-4">
-                        <label for="id_date_approved_from">Date Approved:</label>
-                        <div class="d-flex gap-2">
-                          {{ form.date_approved_from }}
-                          <span class="mt-1">—</span>
-                          {{ form.date_approved_to }}
-                        </div>
-                      </div>
-          
-                        <div class="col-12 d-flex justify-content-end" style="margin-top: 1rem;">
-                          <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
-                            <i class="fas fa-times me-1"></i> Clear Filter
-                          </button>
-                        </div>
-
-
-
-
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-        
-          
-         <!-- ----------------------FILTER FORM  -->
-
-        <div class="row mb-4">
-          <div class="col-12">
-            <div class="card card-{{ options.theme_color }} card-outline">
-              <div class="card-body table-responsive">
-
-                <div class="btn-group float-end" id="tbl-toolbar">
-                  <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-approval' %}'">
-                    <i class="material-symbols-rounded">add</i> Add New
-                  </button>
-                </div>
-                <div class="table-responsive p-0">
-
-                  <table class="table align-items-center mb-0" id="tbl_data">
-                  </table>
-                </div>
-              </div>
+                {% for message in messages %}
+                {% if message.tags == 'error' %}
+                <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+                {% else %}
+                <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+                {% endif %}
+                {% endfor %}
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <table class="table align-items-center mb-0" id="tbl_data" style="max-width: 100%; width: 100%;">
+              </table>
             </div>
           </div>
         </div>
-      </div>  
+      </div>
       <div class="modal fade" tabindex="-1" role="dialog" id="modal">
-        <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-dialog modal-lg" role="document">
           <div class="modal-content"></div>
         </div>
       </div>
@@ -144,19 +33,8 @@
     </div>
   {% endblock content %}
 
-  {% block extra_js %} 
-  
+  {% block extra_js %}  
   <script>
-    $(document).ready(function () {
-       $('.select2').select2({
-         placeholder: "Choose from the list",
-         allowClear: true,
-       });
-     });
- </script>
-
-  <script>
-
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
@@ -165,8 +43,7 @@
         $(this).closest('.dt-container').find('.dt-info').appendTo(footer)
         $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
         $(this).after(footer)
-        $('.datatable-column-filter-row').remove();
-        $('.dataTables_length').append('<div class="float-right"><button id="clear-filter" class="btn btn-outline-primary btn-sm mr-1" type="button" name="button"><i class="nav-icon fas fa-eraser"></i> Clear Filter</button></div>')
+
         $("#create-data").modalForm({
           formURL: "create/"
         });
@@ -174,7 +51,7 @@
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
         $(".update-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url") });
+          $(this).modalForm({ formURL: $(this).data("form-url"), });
         });
 
         $(".delete-data").each(function () {
@@ -182,50 +59,20 @@
         });
       });
 
-
-      $(document).on('click', '.update-data', function () {
-        $(this).modalForm({ formURL: $(this).data("form-url"), });
-      });
-
-      // -------
-      $.fn.serializeObject = function () {
-        var obj = {};
-        var arr = this.serializeArray();
-        $.each(arr, function () {
-          if (obj[this.name] !== undefined) {
-            if (!obj[this.name].push) {
-              obj[this.name] = [obj[this.name]];
-            }
-            obj[this.name].push(this.value || '');
-          } else {
-            obj[this.name] = this.value || '';
-          }
-        });
-        return obj;
-      };
-
-      // -------
-
       
-
-
+      //DEFINE TABLE CONTENTS
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
-        "all/",
+        "{% url 'view-grantees-approvals' %}",
         {
           processing: false,
-          autoWidth: false,
+          autoWidth: true,
           full_row_select: false,
-          scrollX: false
-          
-        },
-        {
-          extra_data: function () {
-            return $('#filter-form').serializeObject(); // Sends all filters
-          }
-        },
-         {},
+          scrollX: false,
+          responsive: true,
+        }, {},
       );
+      
         $.each($('[name="message[]"]'), function () {
         Toast.fire({
           icon: $(this).data('tags'),
@@ -234,53 +81,23 @@
       })
     });
 
-    // Reload table when filter form is submitted
-    $('#filter-form').on('submit', function(e) {
-      e.preventDefault();
-      $('#tbl_data').DataTable().ajax.reload();
-    });
+      $(document).on('submit', '#form-data', function (e) {
+          e.preventDefault();
+          const form = this; 
 
-    $('#clear-filter').on('click', function () {
-      $('#filter-form')[0].reset(); // reset form
-      $('#filter-form select').val(null).trigger('change'); // reset select2
-      $('#tbl_data').DataTable().ajax.reload(); // reload the table
-    });
-
-
-
-    
-    </script>
-<!-- --------/ -->
-    <script>
-      function buildFilterURL() {
-        const params = new URLSearchParams();
-
-        const filters = [
-          ['profile', '#id_grantee'],
-          ['status', '#id_status'],
-          ['program', '#id_program'],
-          ['app_school', '#id_app_school'],
-          ['educ_level', '#id_educ_level'],
-          ['date_applied_from', '#id_date_applied_from'],
-          ['date_applied_to', '#id_date_applied_to'],
-          ['date_approved_from', '#id_date_approved_from'],
-          ['date_approved_to', '#id_date_approved_to'],
-        ];
-
-        filters.forEach(([key, selector]) => {
-          const val = $(selector).val();
-          if (val) params.append(key, val);
+          Swal.fire({
+            title: 'Are you sure?',
+            text: 'Would you like to proceed?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Proceed!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true
+          }).then((result) => {
+            if (result.isConfirmed) {
+              form.submit(); 
+            }
+          });
         });
-
-        return "all/?" + params.toString();
-      }
-
-      $('#filter-form select, #filter-form input').on('change', function () {
-        const newUrl = buildFilterURL();
-        $('#tbl_data').DataTable().ajax.url(newUrl).load();
-      });
-    </script>
-
-    <!-- ----------/ -->
-
+  </script>
 {% endblock extra_js %}
