@@ -73,6 +73,7 @@ import base64
 
 
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def approved_forms(request):
   #template = 'pages/stipends/table-modal-lg.html'
@@ -128,6 +129,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   
 #----------------------------Stipend-------------------------------------------------
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def grantee_stipends(request, grantee_uuid):
   grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
@@ -270,6 +272,7 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
   
 # Print Grantee Stipend PDF
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
 def grantee_stipends_pdf(request, grantee_uuid):
     # Get Application
     try:
@@ -328,6 +331,7 @@ def grantee_stipends_pdf(request, grantee_uuid):
 #----------------- Tuition Fee ------------------------------------
 
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
 def grantee_tuitions(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
     application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
@@ -391,6 +395,7 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
     
 # Print Grantee Tuition PDF
 @login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
 def grantee_tuitions_pdf(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
     application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
