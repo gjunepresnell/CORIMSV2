@@ -5,8 +5,8 @@ from grantees.models import *
 from ph_geography.models import *
 
 class ListOfGranteesFilterForm(forms.Form):
-    start_date = forms.DateField(label='Start Date', widget=forms.DateInput(attrs={'class': 'form-control form-control-xs', 'type': 'date'}), required=True)
-    end_date = forms.DateField(label='End Date', widget=forms.DateInput(attrs={'class': 'form-control form-control-xs', 'type': 'date'}), required=True)
+    start_date = forms.DateField(label='Start Date', widget=forms.DateInput(attrs={'class': 'form-control form-control-xs', 'type': 'date'}), required=False)
+    end_date = forms.DateField(label='End Date', widget=forms.DateInput(attrs={'class': 'form-control form-control-xs', 'type': 'date'}), required=False)
     region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
     province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
     municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
@@ -35,9 +35,12 @@ class ApplicationSummaryFilterForm(forms.Form):
     date_approved = forms.DateField(label="Date Approved",widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm border border-radius-md',}), required=False)
     educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
     #educyr_level = forms.ChoiceField(choices=[], label="Year Level", widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
-    educyr_level = forms.ChoiceField(choices=[], label="Educational Year Level",required=False,widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_educyr_level','style': 'width:100%;',}),)
-    course = forms.ChoiceField(choices=[], label="Course",required=False,widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_course','style': 'width:100%;',}),)
+    educyr_level = forms.ChoiceField(choices=[], label="Educational Year Level",widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_educyr_level','style': 'width:100%;',}), required=False)
+    course = forms.ChoiceField(choices=[], label="Course",widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_course','style': 'width:100%;',}), required=False)
     status = forms.ModelChoiceField(queryset=AppStatus.objects.all(), label="Application Status", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    
+    start_date = forms.DateField(label='Start Date (Date Appoved)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+    end_date = forms.DateField(label='End Date (Date Appoved)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -74,3 +77,14 @@ class ApplicationSummaryFilterForm(forms.Form):
 
             except EducLevel.DoesNotExist:
                 self.fields['educyr_level'].choices = []
+
+class PartnerSchoolsFilterForm(forms.Form):
+    region = forms.ModelChoiceField(queryset=Region.objects.all(), label="Region", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    province = forms.ModelChoiceField(queryset=Province.objects.none(), label="Province", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    SCHOOL_CATEGORY = (
+        ('', '-- S E L E C T --'),
+        ('Public', 'Public'),
+        ('Private', 'Private'),
+    )
+    school_category = forms.ChoiceField(choices = SCHOOL_CATEGORY, label="School Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)

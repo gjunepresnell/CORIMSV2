@@ -262,7 +262,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -272,7 +272,7 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
@@ -318,6 +318,15 @@
                   <i class="material-symbols-rounded opacity-5">finance_mode</i>
                 </span>
                 <span class="sidenav-normal ms-1">Tuitions Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'partner-schools' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'partner-schools' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">two_pager_store</i>
+                </span>
+                <span class="sidenav-normal ms-1">Partner Schools</span>
               </a>
             </li>
 

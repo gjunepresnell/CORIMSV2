@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EBSO GIMS | Application Summary Report</title>
+    <style>
+        @page {
+            size: 13in 8.5in landscape;
+            margin: 0.5in 0.2in 0.5in;
+
+            @frame footer_page_number{
+                -pdf-frame-content: footer_page_number;
+                bottom: 0px;
+                height: 20px;
+                margin: 0in 0.2in 0in;
+            }
+
+            @frame footer_content{
+                -pdf-frame-content: footer_content;
+                bottom: 5px;
+                height: 40px;
+                margin: 0.2in 0in 0in;
+            }
+
+            @frame header_content{
+                -pdf-frame-content: header_content;
+                top: 20px;
+                height: 40px;
+                margin: 0in 0.2in 0in;
+            }
+        }
+        body { font-family: Arial, sans-serif; font-size: 11px; }
+
+        table.no-border, 
+        table.no-border td {
+            border: none !important;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.has-border, table.has-border td, th, td { border: 1px solid #000; padding: 3px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .header { font-size: 14px; font-weight: bold; text-align: center; margin-top: 20px; }
+        .period { font-size: 14px; font-weight: normal; text-align: center;}
+
+        /* Specific Widths for Columns */
+        .col-number { width: 2%;}
+        .col-fullname { width: 18%;}
+        .col-afpcaa { width: 22%;}
+        .col-program { width: 12%;}
+        .col-grantee-status { width: 9%;}
+        .col-military-status { width: 9%;}
+        .col-educ-level { width: 9%;}
+        .col-year-level { width: 6%;}
+        .col-school { width: 14%;}
+
+        .col-grantee-status-name { width: 12%; }
+        .col-grantee-status-count { width: 18%; }
+    </style>
+</head>
+<body>
+    <div id="header_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+    </div>
+
+    <div class="header-container" style="text-align: center;">
+        <table style="width: fit-content;">
+            <tr>
+                {% if image_afp_base64 %}
+                <td style="text-align: right; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+                <td style="width: 50%; border-style: none;">
+                    <div style="font-size: 13px; text-align: center; margin: 0; padding: 0;">ARMED FORCES OF THE PHILIPPINES</div>
+                    <div style="font-size: 15px; text-align: center; margin: 0; padding: 0;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Phones - (02)426-2239 Telefax - (02)912-9606; AFPTEX - (774)8724/6009/6010</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Email: <span style="text-decoration: underline; color: #0000EE;">afpebso@gmail.com</span></div>
+                </td>
+                {% if image_ima_base64 %}
+                <td style="text-align: left; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+            </tr>
+        </table>
+    </div>
+
+    {% if start_date != "N/A" %}
+        <div class="header">
+            APPLICATION SUMMARY REPORT
+        </div>
+        <div class="period">
+            As of: {{ start_date }} - {% now "d F Y" %}
+        </div>
+    {% else %}
+        <div class="header">
+            APPLICATION SUMMARY REPORT
+        </div>
+    {% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th class="col-number" style="text-align: center; font-size: large;">Nr</th>
+                <th class="col-fullname" style="text-align: center; font-size: large;">FULL NAME</th>
+                <th class="col-afpcaa" style="text-align: center; font-size: large;">AFPCAA</th>
+                <th class="col-program" style="text-align: center; font-size: large;">PROGRAM</th>
+                <th class="col-grantee-status" style="text-align: center; font-size: large;">GRANTEE STATUS</th>
+                <th class="col-military-status" style="text-align: center; font-size: large;">MILITARY STATUS</th>
+                <th class="col-educ-level" style="text-align: center; font-size: large;">EDUCATIONAL LEVEL</th>
+                <th class="col-year-level" style="text-align: center; font-size: large;">YEAR LEVEL</th>
+                <th class="col-school" style="text-align: center; font-size: large;">SCHOOL</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for app in application %}
+            <tr>
+                <td style="text-align: center;">{{ forloop.counter }}</td>
+                <td>{{ app.fullname }}</td>
+                <td>{{ app.grantee_afpcaa }}</td>
+                <td style="text-align: center;">{{ app.program }}</td>
+                <td style="text-align: center;">{{ app.grantee_status }}</td>
+                <td style="text-align: center;">{{ app.military_status }}</td>
+                <td style="text-align: center;">{{ app.educ_level }}</td>
+                <td style="text-align: center;">{{ app.educyr_level }}</td>
+                <td style="text-align: center;">{{ app.school }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No records found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    
+    <br>
+
+    <!-- Dynamically ordered grantee tables -->
+    <table class="no-border">
+        <tr>
+            {% for table in grantee_tables %}
+            <td style="vertical-align: top; width: 33%;">
+                <table class="has-border" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th colspan="2" style="text-align: center; font-size: large; background-color: {{ table.bg_color }};">{{ table.title }}</th>
+                        </tr>
+                        <tr>
+                            <th style="text-align: center; font-size: large;">PROGRAM</th>
+                            <th style="text-align: center; font-size: large;">NUMBER OF GRANTEES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if table.data %}
+                            {% for item in table.data %}
+                                <tr>
+                                    <td>{{ item.program__program_name }}</td>
+                                    <td style="text-align: center;">{{ item.count }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr>
+                                <td style="font-weight: bold;">TOTAL</td>
+                                <td style="text-align: center; font-weight: bold;">{{ table.total }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align: center;">{{ table.fallback }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </td>
+            {% endfor %}
+        </tr>
+    </table>
+
+    <div id="footer_page_number" style="text-align: right; font-style: italic, bold; font-size: 10px;">
+        Page <pdf:pagenumber> of <pdf:pagecount>
+    </div>
+    
+    <div id="footer_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Core Values: Honor, Service, Patriotism
+    </div>
+</body>
+</html>

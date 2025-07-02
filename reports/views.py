@@ -10,6 +10,10 @@ from django.db.models import Q, Count
 import base64, os
 from django.conf import settings
 
+from django.db.models import OuterRef, Subquery, DateTimeField, F, Q
+from django.db.models.functions import Cast
+import re
+
 from django.template.loader import get_template
 from django.http import HttpResponse
 from xhtml2pdf import pisa
@@ -60,6 +64,16 @@ class ListOfGranteesAjaxDatatableView(AjaxDatatableView):
   def get_initial_queryset(self, request=None):
     queryset = super().get_initial_queryset(request)
 
+    # Subquery to get the latest log per grantee
+    latest_log_subquery = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at').values('created_at')[:1]
+
+    # Annotate grantee with latest status log's created_at
+    queryset = queryset.annotate(
+        latest_status_created_at=Subquery(latest_log_subquery, output_field=DateTimeField())
+    )
+
     status = self.request.GET.get('grantee_status', None)
     if status:
         queryset = queryset.filter(grantee_status=status)
@@ -84,7 +98,7 @@ class ListOfGranteesAjaxDatatableView(AjaxDatatableView):
     if start_date:
         try:
             start = datetime.strptime(start_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__gte=start)
+            queryset = queryset.filter(latest_status_created_at__date__gte=start)
         except ValueError:
             pass
 
@@ -92,11 +106,11 @@ class ListOfGranteesAjaxDatatableView(AjaxDatatableView):
     if end_date:
         try:
             end = datetime.strptime(end_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__lte=end)
+            queryset = queryset.filter(latest_status_created_at__date__lte=end)
         except ValueError:
             pass
 
-    return queryset
+    return queryset.distinct()
   
   def customize_row(self, row, obj):
     row['fulladdress'] = f"{obj.house_number.upper()} {obj.street.upper()} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
@@ -248,6 +262,16 @@ class GranteesSummaryAjaxDatatableView(AjaxDatatableView):
   def get_initial_queryset(self, request=None):
     queryset = super().get_initial_queryset(request)
 
+    # Subquery to get the latest log per grantee
+    latest_log_subquery = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at').values('created_at')[:1]
+
+    # Annotate grantee with latest status log's created_at
+    queryset = queryset.annotate(
+        latest_status_created_at=Subquery(latest_log_subquery, output_field=DateTimeField())
+    )
+
     status = self.request.GET.get('grantee_status', None)
     if status:
         queryset = queryset.filter(grantee_status=status)
@@ -276,7 +300,7 @@ class GranteesSummaryAjaxDatatableView(AjaxDatatableView):
     if start_date:
         try:
             start = datetime.strptime(start_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__gte=start)
+            queryset = queryset.filter(latest_status_created_at__date__gte=start)
         except ValueError:
             pass
 
@@ -284,7 +308,7 @@ class GranteesSummaryAjaxDatatableView(AjaxDatatableView):
     if end_date:
         try:
             end = datetime.strptime(end_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__lte=end)
+            queryset = queryset.filter(latest_status_created_at__date__lte=end)
         except ValueError:
             pass
 
@@ -529,50 +553,86 @@ class ApplicationSummaryAjaxDatatableView(AjaxDatatableView):
     {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True, 'className': 'text-left'},
     {'name': 'program', 'visible': True, 'title': 'Program', 'width': '250px', 'className': 'text-center' },
     {'name': 'grantee_status', 'visible': True, 'title': 'Grantee Status', 'className': 'text-center' },
-    {'name': 'educational_level', 'visible': True, 'title': 'Educational Level', 'className': 'text-center' },
-    {'name': 'year_level', 'visible': True, 'title': 'Year Level', 'className': 'text-center' },
+    {'name': 'educational_level', 'visible': True, 'title': 'Educational Year Level', 'className': 'text-center' },
+    {'name': 'course', 'visible': True, 'title': 'Course', 'className': 'text-center' },
+    #{'name': 'year_level', 'visible': True, 'title': 'Year Level', 'className': 'text-center' },
     {'name': 'school', 'visible': True, 'title': 'School', 'className': 'text-center' },
     # {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'className': 'text-center' },
     # {'name': 'military_status', 'visible': True, 'title': 'Military Status', 'className': 'text-center' },
+    {'name': 'date_applied', 'visible': True, 'title': 'Date Applied', 'className': 'text-center' },
+    {'name': 'date_approved', 'visible': True, 'title': 'Date Approved', 'className': 'text-center' },
     {'name': 'application_status', 'visible': True, 'title': 'Application Status', 'className': 'text-center' },
   ]
   
   def get_initial_queryset(self, request=None):
     queryset = super().get_initial_queryset(request)
 
-    status = self.request.GET.get('grantee_status', None)
-    if status:
-        queryset = queryset.filter(grantee_status=status)
+    grantee = self.request.GET.get('grantee', None)
+    if grantee:
+        queryset = queryset.filter(profile_id=grantee)
 
-    sex = self.request.GET.get('sex', None)
-    if sex:
-        queryset = queryset.filter(sex=sex)
+    school = self.request.GET.get('school', None)
+    if school:
+        queryset = queryset.filter(app_school_id=school)
 
-    region = self.request.GET.get('region', None)
-    if region:
-        queryset = queryset.filter(region=region)
+    program = self.request.GET.get('program', None)
+    if program:
+        queryset = queryset.filter(program_id=program)
 
-    province = self.request.GET.get('province', None)
-    if province:
-        queryset = queryset.filter(province=province)
+    course = self.request.GET.get('course', None)
+    if course:
+        queryset = queryset.filter(course=course)
 
-    municipality = self.request.GET.get('municipality', None)
-    if municipality:
-        queryset = queryset.filter(municipality=municipality)
+    educ_level = self.request.GET.get('educ_level', None)
+    if educ_level:
+        queryset = queryset.filter(educ_level_id=educ_level)
 
-    start_date = self.request.GET.get('start_date')
-    if start_date:
+    educyr_level = self.request.GET.get('educyr_level', None)
+    if educyr_level:
+        queryset = queryset.filter(educyr_level=educyr_level)
+
+    app_status = self.request.GET.get('status', None)
+    if app_status:
+        queryset = queryset.filter(status_id=app_status)
+
+    date_applied = self.request.GET.get('date_applied')
+    if date_applied:
         try:
-            start = datetime.strptime(start_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__gte=start)
+            formatted_date_applied = datetime.strptime(date_applied, "%Y-%m-%d")
+            queryset = queryset.filter(date_applied=formatted_date_applied)
         except ValueError:
             pass
 
-    end_date = self.request.GET.get('end_date')
-    if end_date:
+    date_approved = self.request.GET.get('date_approved')
+    if date_approved:
         try:
-            end = datetime.strptime(end_date, "%Y-%m-%d")
-            queryset = queryset.filter(granteestatuslogs__created_at__date__lte=end)
+            formatted_date_approved = datetime.strptime(date_approved, "%Y-%m-%d")
+            queryset = queryset.filter(date_approved=formatted_date_approved)
+        except ValueError:
+            pass
+    
+    start_date_raw = self.request.GET.get('start_date_approved', None)
+    end_date_raw = self.request.GET.get('end_date_approved', None)
+
+    if start_date_raw and end_date_raw:
+        try:
+            start = datetime.strptime(start_date_raw, "%Y-%m-%d")
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
+            # Optional: include the whole end day if datetime has time component
+            end = end.replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(date_approved__range=(start, end))
+        except ValueError:
+            pass
+    elif start_date_raw:
+        try:
+            start = datetime.strptime(start_date_raw, "%Y-%m-%d")
+            queryset = queryset.filter(date_approved__gte=start)
+        except ValueError:
+            pass
+    elif end_date_raw:
+        try:
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
+            queryset = queryset.filter(date_approved__lte=end)
         except ValueError:
             pass
 
@@ -593,12 +653,289 @@ class ApplicationSummaryAjaxDatatableView(AjaxDatatableView):
 
     # row['military_status'] = afpcaa.afpcaa_mil_status.mil_status if afpcaa and afpcaa.afpcaa_mil_status else "N/A"
 
-    row['educational_level'] = obj.educ_level.educ_level if obj.educ_level else "N/A"
-
-    row['year_level'] = obj.educyr_level if obj.educyr_level else "N/A"
+    # Combine educational_level and year_level
+    educ_level = obj.educ_level.educ_level if obj.educ_level else "N/A"
+    year_level = obj.educyr_level if obj.educyr_level else "N/A"
+    row['educational_level'] = f"{educ_level} - {year_level}" if educ_level != "N/A" or year_level != "N/A" else "N/A"
 
     row['school'] = str(obj.app_school) if obj.app_school else "N/A"
 
     row['application_status'] = str(obj.status) if obj.status else "N/A"
 
+    row['date_applied'] = obj.date_applied.strftime('%d %B %Y')
+    row['date_approved'] = obj.date_approved.strftime('%d %B %Y')
+
     return row
+
+#---------------------------------------------------------------- APPLICATION SUMMARY REPORT PDF ---------------------------------------------------------------- #
+def application_summary_report(request):
+    # Retrieve query parameters
+    granteeId = request.GET.get('grantee', None)
+    school = request.GET.get('school', None)
+    program = request.GET.get('program', None)
+    course = request.GET.get('course', None)
+    educ_level = request.GET.get('educ_level', None)
+    educyr_level = request.GET.get('educyr_level', None)
+    app_status = request.GET.get('status', None)
+    date_applied = request.GET.get('date_applied', None)
+    date_approved = request.GET.get('date_approved', None)
+    start_date_approved = request.GET.get('start_date_approved', None)
+    end_date_approved = request.GET.get('end_date_approved', None)
+
+    # Format dates
+    def format_date(date_str):
+        try:
+            date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+            return date_obj.strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+        
+    formatted_start_date = format_date(start_date_approved)
+    formatted_end_date = format_date(end_date_approved)
+
+    application = Application.objects.all()
+
+    # Apply filters
+    if granteeId:
+        application = application.filter(profile_id=granteeId)
+    if school:
+        application = application.filter(app_school_id=school)
+    if program:
+        application = application.filter(program_id=program)
+    if course:
+        application = application.filter(course=course)
+    if educ_level:
+        application = application.filter(educ_level_id=educ_level)
+    if educyr_level:
+        application = application.filter(educyr_level=educyr_level)
+    if app_status:
+        application = application.filter(status_id=app_status)
+    if date_applied:
+        try:
+            applied = datetime.strptime(date_applied, "%Y-%m-%d")
+            application = application.filter(date_applied=applied)
+        except ValueError:
+            pass
+    if date_approved:
+        try:
+            approved = datetime.strptime(date_approved, "%Y-%m-%d")
+            application = application.filter(date_approved=approved)
+        except ValueError:
+            pass
+
+    if start_date_approved or end_date_approved:
+        try:
+            if start_date_approved:
+                start = datetime.strptime(start_date_approved, "%Y-%m-%d")
+            else:
+                start = datetime.min
+            if end_date_approved:
+                end = datetime.strptime(end_date_approved, "%Y-%m-%d")
+            else:
+                end = datetime.max
+            application = application.filter(date_approved__range=(start, end))
+        except ValueError:
+            pass
+
+    # Build application data with required fields
+    application_data = []
+    for app in application:
+        profile = app.profile
+        afpcaa = profile.grantee_afpcaa
+
+        application_data.append({
+            'fullname': profile.fullname,
+            'grantee_afpcaa': str(afpcaa) if afpcaa else 'N/A',
+            'military_status': afpcaa.afpcaa_mil_status if afpcaa and afpcaa.afpcaa_mil_status else 'N/A',
+            'program': app.program.program_name if app.program else 'N/A',
+            'grantee_status': profile.grantee_status.grantee_status if profile.grantee_status else 'N/A',
+            'educ_level': app.educ_level.educ_level if app.educ_level else 'N/A',
+            'educyr_level': app.educyr_level if app.educyr_level else 'N/A',
+            'school': app.app_school.school_list if app.app_school else 'N/A',
+        })
+
+    # Get "New Grantee" applications grouped by program
+    new_grantee_program_counts = application.filter(
+        profile__grantee_status__grantee_status='New Grantee'
+    ).values(
+        'program__program_name'
+    ).annotate(
+        count=Count('id')
+    ).order_by('program__program_name')
+
+    # Group Continuing Grantees by program
+    continuing_grantee_program_counts = application.filter(
+        profile__grantee_status__grantee_status='Continuing Grantee'
+    ).values(
+        'program__program_name'
+    ).annotate(
+        count=Count('id')
+    ).order_by('program__program_name')
+
+    # Group Disconnected/Terminated Grantees by program
+    terminated_grantee_program_counts = application.filter(
+        profile__grantee_status__grantee_status='Disconnected/Terminated'
+    ).values(
+        'program__program_name'
+    ).annotate(
+        count=Count('id')
+    ).order_by('program__program_name')
+
+    # TOTALS
+    total_new_grantees = sum(item['count'] for item in new_grantee_program_counts)
+    total_continuing_grantees = sum(item['count'] for item in continuing_grantee_program_counts)
+    total_terminated_grantees = sum(item['count'] for item in terminated_grantee_program_counts)
+
+     #------------TABLES------------------------------------------------------------------#
+    tables = [
+        {
+            'title': 'NEW GRANTEE',
+            'bg_color': '#add8e6',
+            'data': new_grantee_program_counts,
+            'total': total_new_grantees,
+            'fallback': 'No New Grantees found.'
+        },
+        {
+            'title': 'CONTINUING GRANTEE',
+            'bg_color': '#90ee90',
+            'data': continuing_grantee_program_counts,
+            'total': total_continuing_grantees,
+            'fallback': 'No Continuing Grantees found.'
+        },
+        {
+            'title': 'DISCONNECTED/ TERMINATED GRANTEE',
+            'bg_color': '#ff0000',
+            'data': terminated_grantee_program_counts,
+            'total': total_terminated_grantees,
+            'fallback': 'No Disconnected/ Terminated grantees found.'
+        },
+    ]
+
+    # ✅ Sort the tables by total count (highest first)
+    tables.sort(key=lambda x: x['total'], reverse=True)
+
+    #Get App Logo AFPEBSO
+    image_path_ima = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_afp.png")
+    try:
+        with open(image_path_ima, "rb") as image_file:
+            image_ima_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+        with open(image_path_afp, "rb") as image_file:
+            image_afp_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_ima_base64 = ""
+        image_afp_base64 = ""
+
+    context = {
+        'application': application_data,
+        'start_date': formatted_start_date,
+        'end_date': formatted_end_date,
+        'image_ima_base64': image_ima_base64,
+        'image_afp_base64': image_afp_base64,
+
+        'grantee_tables': tables,
+    }
+
+    template = get_template('pages/reports/application_summary_report.html')
+    html = template.render(context)
+    response = HttpResponse(content_type='application/pdf')
+
+    today = datetime.now().strftime("%d %B %Y")
+    if formatted_start_date != "N/A":
+        filename = f"Application Summary Report As of ({formatted_start_date} - {today}).pdf"
+    else:
+        filename = f"Application Summary Report.pdf"
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+    pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
+
+    if pisa_status.err:
+        return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
+
+# ---------------------------------------------------------------- PARTNER SCHOOLS ---------------------------------------------------------------- #
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def partner_schools(request):
+    filterform = PartnerSchoolsFilterForm()
+    template = 'pages/reports/partner_schools.html'
+    context = {
+        'form': filterform,
+        'segment' : 'PARTNER SCHOOLS',
+        'title' : 'PARTNER SCHOOLS',
+        'uri' : 'partner-schools',
+        'options': get_settings(),
+        
+    }
+    return render(request, template, context)
+
+class PartnerSchoolsAjaxDatatableView(AjaxDatatableView):
+  model = SchoolList
+  title = 'Partner Schools'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'school_list', 'visible': True, },
+    {'name': 'school_address', 'visible': True, },
+    {'name': 'school_category', 'visible': True, 'className': 'text-center' }, 
+  ]
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    school_category = self.request.GET.get('school_category', None)
+
+    if school_category:
+        queryset = queryset.filter(school_category=school_category)
+
+    return queryset
+  
+  def customize_row(self, row, obj):
+
+    return row
+  
+# ---------------------------------------------------------------- PARTNER SCHOOLS REPORT PDF ---------------------------------------------------------------- #
+def partner_schools_report(request):
+    # Retrieve query parameters
+    school_category = request.GET.get('school_category', None)
+
+    school = SchoolList.objects.all()
+
+    # Apply filters
+    if school_category:
+        school = school.filter(school_category=school_category)
+    
+    #Get App Logo AFPEBSO
+    image_path_ima = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_afp.png")
+    try:
+        with open(image_path_ima, "rb") as image_file:
+            image_ima_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+        with open(image_path_afp, "rb") as image_file:
+            image_afp_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_ima_base64 = ""
+        image_afp_base64 = ""
+
+    context = {
+        'school': school,
+        'image_ima_base64': image_ima_base64,
+        'image_afp_base64': image_afp_base64, 
+    }
+
+    template = get_template('pages/reports/partner_schools_report.html')
+    html = template.render(context)
+    response = HttpResponse(content_type='application/pdf')
+
+    filename = f"Partner Schools.pdf"
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+    pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
+
+    if pisa_status.err:
+        return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
