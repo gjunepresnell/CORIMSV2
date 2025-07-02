@@ -113,29 +113,45 @@
     }
 
     @media print {
-        .controls,
-        .attachments,
-        .no-print {
-            display: none !important;
-        }
-
-        .print-section {
-            page-break-inside: avoid;
-            break-inside: avoid;
-        }
-
-        .print-only {
-            display: block !important;
-        }
-
         @page {
             size: A4;
             margin: 10mm;
         }
 
         html, body {
-            font-size: 10px;
-            line-height: 1.3;
+            font-size: 11px;
+            margin: 0;
+            padding: 0;
+            color: black;
+            background: white;
+            line-height: 1.4;
+        }
+
+        .no-print,
+        .controls,
+        .attachments {
+            display: none !important;
+        }
+
+        .print-only {
+            display: block !important;
+        }
+
+        .signature-block {
+            display: block !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            margin: 20px auto !important;
+            padding: 10px;
+            width: 100%;
+            color: black;
+            background: white;
+        }
+
+        hr {
+            border: 1px solid black;
+            page-break-after: avoid;
+            margin: 30px 0;
         }
 
         table {
@@ -144,39 +160,21 @@
         }
 
         td, th {
-            padding: 3px 5px;
             font-size: 11px;
-        }
-
-
-        hr {
-            page-break-after: avoid;
-            border: 1px solid black;
-            margin-top: 40px;
-        }
-        .photo-box {
-            width: 100px;
-            height: 120px;
             border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
         }
 
         .page-break {
-            display: block;
             page-break-before: always;
-            break-before: page;
-            height: 0;
         }
-        .signature-block {
-            display: block;
-            margin: 0;
-            padding-top: 40px;
-        }
-
-
-
-
-
     }
+
+
+
+
+
 </style>
 {% endblock %}
 
@@ -426,97 +424,4 @@
         {% endfor %}
     </ul>
 </div>
-
-<div class="page-break print-only">
-    <div class="signature-block  ">
-        <hr style="margin-top: 40px; border: 1px solid black;">
-        <div style="margin-top: 40px; font-size: 13px;">
-            <p style="text-align: justify; line-height: 1.6;">
-                It is understood that the information supplied above are true and correct to the best of my
-                knowledge. Any false entry herein shall be a ground for the disqualification and/or termination of the
-                educational benefit grant.
-            </p>
-
-            <br><br>
-
-            <table style="width: 100%; margin-top: 30px;">
-                <tr>
-                    <td style="width: 50%; text-align: center;">
-                        ________________________________<br>
-                        SIGNATURE OF APPLICANT<br>
-                        <span style="font-style: italic;">(Over Printed Name)</span>
-                    </td>
-                    <td style="width: 50%; text-align: center;">
-                        ________________________________<br>
-                        SIGNATURE OF AFP/CAA MEMBER OR GUARDIAN<br>
-                        <span style="font-style: italic;">(Over Printed Name)</span>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    </div>
-</div>
-
-
-
-
-<div class="modal fade" id="remarksModal" tabindex="-1" role="dialog" aria-labelledby="remarksModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="remarksModalLabel">Remarks Required</h5>
-      </div>
-      <div class="modal-body">
-        <label for="remarks-textarea">Please provide remarks for this status:</label>
-        <textarea id="remarks-textarea" class="form-control" rows="4" required></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="modal-submit" class="btn btn-success">Submit</button>
-      </div>
-    </div>
-  </div>
-</div>
-{% endblock %}
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("status-form");
-    const statusSelect = document.getElementById("status");
-    const remarksModal = new bootstrap.Modal(document.getElementById("remarksModal"));
-    const remarksTextarea = document.getElementById("remarks-textarea");
-    const remarksHidden = document.getElementById("remarks-hidden");
-
-    const statusTriggerKeywords = ["disqualified", "incomplete requirements", "cancelled"];
-
-    form.addEventListener("submit", function (e) {
-        const selectedText = statusSelect.options[statusSelect.selectedIndex].text.toLowerCase();
-
-        if (statusTriggerKeywords.some(keyword => selectedText.includes(keyword))) {
-            e.preventDefault(); // Prevent normal submit
-            remarksTextarea.value = ''; // Clear modal field
-            remarksModal.show(); // Show modal
-        }
-    });
-
-    document.getElementById("modal-submit").addEventListener("click", function () {
-        const remarks = remarksTextarea.value.trim();
-        if (!remarks) {
-            alert("Remarks are required for this status.");
-            return;
-        }
-        remarksHidden.value = remarks;
-        remarksModal.hide();
-        form.submit(); // Now submit the form with remarks
-    });
-});
-</script>
-
-
-
-
-
-</body>
-</html>
-    
+ 

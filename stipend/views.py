@@ -9,8 +9,7 @@ from home.functions import *
 from home.decorators import *
 from grantees.models import *
 from django.contrib import messages
-from django.forms.models import model_to_dict
-from django.core import serializers
+from django.shortcuts import get_object_or_404
 from ajax_datatable.views import AjaxDatatableView
 from bootstrap_modal_forms.generic import (
   BSModalCreateView,
@@ -41,102 +40,50 @@ def stipends(request):
   }
   return render(request, template, context)
 
+class GranteeStipendCreateView(BSModalCreateView):
+  model = Stipend
+  template_name = 'layouts/form-data.html'
+  form_class = CreateStipendForm
+  
+  def get_form_kwargs(self):
+    kwargs = super(GranteeStipendCreateView, self).get_form_kwargs()
+    return kwargs
+  
+  def form_valid(self, form):
+    form.instance.payment_status = PaymentStatus.objects.get(status='Pending')
+    form.save()
+    messages.success(self.request, 'Stipend details was successfully created.')
+    return redirect('grantees-stipends')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(GranteeStipendCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Stipends'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
 class GranteeAjaxDatatableView(AjaxDatatableView):
-  model = GranteeProfile
+  model = Stipend
   title = 'Grantees'
   
-  initial_order = [["id", "asc"], ]
+  initial_order = [["updated_at", "desc"], ]
   length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
   search_values_separator = '+'
 
   column_defs = [
     {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True, 'max_length': 40,},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'max_length': 40, },
-    {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'cp_number', 'visible': True, 'width': '250px' },
-    {'name': 'grantee_status', 'visible': True, 'width': '250px' },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
-  ]
-  
-  def customize_row(self, row, obj):
-    row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
-    row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
-    # Display AFPCAA full name properly
-    if obj.grantee_afpcaa:
-      afpcaa = obj.grantee_afpcaa
-      row['grantee_afpcaa'] = str(afpcaa)
-
-    stipend_url = reverse('grantee-stipends', kwargs={'grantee_uuid': obj.unique_id})
-    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
-
-    row['tools'] = (
-      f'<div class="btn-group">'
-      f'<a type="button" class="btn btn-sm btn-outline-secondary mb-0" href="{view_url}"><i class="far fa-eye"></i> Details</a>'
-      f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{stipend_url}\'">'
-      f'<i class="fas fa-wallet"></i> Stipends</button>'
-      f'</div>'
-    )
-    return row
-
-
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
-def grantee_stipends(request, grantee_uuid):
-  grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
-  application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
-  stipends = Stipend.objects.filter(application__profile=grantee, is_active=True).order_by('-created_at')
-  num_stipends = Stipend.objects.filter(application__profile=grantee, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).count()
-  total_amount = Stipend.objects.filter(application__profile=grantee, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).aggregate(total_value=Sum('amount'))['total_value'] or 0.00
-  template = 'pages/stipends/grantee-stipends.html'
-  context = {
-    'segment' : 'Stipends',
-    'uri' : 'grantee-stipends',
-    'options': get_settings(),
-    'grantee': grantee,
-    'application': application,
-    'stipends': stipends,
-    'num_stipends': num_stipends,
-    'total_amount': format_currency(total_amount),
-  }
-  return render(request, template, context)
-
-class StipendsAjaxDatatableView(AjaxDatatableView):
-  model = Stipend
-  title = 'Stipends'
-  
-  initial_order = []
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'date_processed', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
+    {'name': 'updated_at', 'visible': False, 'orderable': True},
+    {'name': 'grantee', 'visible': True, 'title': 'Grantee', 'className': 'text-center', 'searchable': True,},
     {'name': 'stipend_source', 'foreign_field': 'stipend_source__stipend_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'or_number', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'or_date', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
     {'name': 'amount', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-right', },
-    {'name': 'remarks', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
   ]
   
-  def get_initial_queryset(self, request=None):
-    qs = super().get_initial_queryset(request)
-    qs = qs.filter(application__profile__unique_id=self.kwargs['grantee_uuid'], is_active=True).order_by('-created_at')
-    return qs
-  
   def customize_row(self, row, obj):
-    if obj.date_processed:
-      row['date_processed'] = f'{ obj.date_processed.strftime("%d %b %Y") }'
-    else:
-      row['date_processed'] = 'N/A'
-    if obj.or_date:
-      row['or_date'] = f'{ obj.or_date.strftime("%d %b %Y") }'
-    else:
-      row['or_date'] = 'N/A'
+    grantee_url = reverse('view-grantee-stipends-data', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+    row['grantee'] = f'<a href="#" class="text-primary text-gradient font-weight-bold bs-modal view-grantee-stipends" data-form-url="{grantee_url}">{obj.application.profile}</a>'
     if obj.payment_status:
       if obj.payment_status.status == 'Paid':
         row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
@@ -144,26 +91,27 @@ class StipendsAjaxDatatableView(AjaxDatatableView):
         row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
       else:
         row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
-      
-      if obj.payment_status.status != 'Paid':
-        view_url = reverse('view-grantee-stipend', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        update_url = reverse('update-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        delete_url = reverse('delete-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        row['tools'] = (
-          f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a></li>'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
-          f'</ul></div>'
-        )
-      else:
-        row['tools'] = ''
-    else:
-      row['tools'] = ''
     row['amount'] = f'{format_currency(obj.amount)}'
     
-    
+    if obj.payment_status.status != 'Paid':
+      view_url = reverse('view-grantee-stipend', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+      update_url = reverse('update-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+      delete_url = reverse('delete-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+      row['tools'] = (
+        f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a></li>'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+        f'</ul></div>'
+      )
+    else:
+      row['tools'] = ''
     return row
+  
+  def get_initial_queryset(self, request=None):
+    qs = super().get_initial_queryset(request)
+    qs = qs.filter(is_active=True).order_by('-updated_at')
+    return qs
 
 class StipendCreateView(BSModalCreateView):
   model = Stipend
@@ -209,7 +157,7 @@ class StipendUpdateView(BSModalUpdateView):
   def form_valid(self, form):
     form.save()
     messages.success(self.request, 'Stipend status was successfully updated.')
-    return redirect('grantee-stipends', grantee_uuid=self.kwargs.get('grantee_uuid'))
+    return redirect('grantees-stipends')
   
   def get_context_data(self, **kwargs):
     ctx = super(StipendUpdateView, self).get_context_data(**kwargs)
@@ -226,7 +174,7 @@ class StipendDeleteView(BSModalDeleteView):
   def form_valid(self, form):
     self.object = self.get_object()
     self.object.delete()
-    return redirect('grantee-stipends', grantee_uuid=self.kwargs.get('grantee_uuid'))
+    return redirect('grantees-stipends')
   
   def get_context_data(self, **kwargs):
     ctx = super(StipendDeleteView, self).get_context_data(**kwargs)
@@ -234,4 +182,31 @@ class StipendDeleteView(BSModalDeleteView):
     ctx['mode'] = 'Delete'
     ctx['options'] = get_settings()
     ctx['object_name'] = str(self.object)
+    return ctx
+
+class GranteeStipendsReadView(BSModalReadView):
+  model = GranteeProfile
+  template_name = 'pages/stipends/view-grantee-stipends.html'  
+  
+  def get_object(self, queryset=None):
+    return get_object_or_404(GranteeProfile, unique_id=self.kwargs.get('grantee_uuid'))
+  
+  def get_form_kwargs(self):
+    kwargs = super(GranteeStipendsReadView, self).get_form_kwargs()
+    kwargs['grantee_uuid'] = self.kwargs.get('grantee_uuid')
+    return kwargs
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(GranteeStipendsReadView, self).get_context_data(**kwargs)
+    application = Application.objects.filter(profile=self.object).order_by('-created_at').first()
+    stipends = Stipend.objects.filter(application__profile=self.object, is_active=True).order_by('-created_at')
+    num_stipends = Stipend.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).count()
+    total_amount = Stipend.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).aggregate(total_value=Sum('amount'))['total_value'] or 0.00
+    ctx['application'] = application
+    ctx['stipends'] = stipends
+    ctx['num_stipends'] = num_stipends
+    ctx['total_amount'] = format_currency(total_amount)
+    ctx['segment'] = 'Grantee Stipends'
+    ctx['mode'] = 'Read'
+    ctx['options'] = get_settings()
     return ctx

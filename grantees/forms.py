@@ -7,7 +7,7 @@ from django.core.validators import RegexValidator
 from django.forms import inlineformset_factory
 
 from home.models import *
-from ph_geography.models import *
+from ph_geography.models import * # type: ignore
 
 
 class CreateAFPCAAForm(forms.ModelForm):
@@ -173,7 +173,7 @@ class GranteeProfileForm(forms.ModelForm):
 class GranteeListForm(forms.Form):
   grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee Name Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=True)
   grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
-
+  afpcaa = forms.ModelChoiceField(queryset=AFPCAA.objects, label='AFP/CAA', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
 
   
 class AFPCAAListForm(forms.Form):
@@ -194,4 +194,3 @@ class DependentForm(forms.ModelForm):
   class Meta:
       model = Dependent
       fields = ['full_name', 'dob', 'year_level', 'educ_program']
-

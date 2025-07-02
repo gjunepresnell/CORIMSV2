@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "tuition",
     "stipend",
     "detailed_reports",
+    "reports",
 ]
 
 
