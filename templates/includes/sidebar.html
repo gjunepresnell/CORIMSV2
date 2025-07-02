@@ -262,7 +262,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -272,7 +272,8 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
+
           id="nav-reports"
         >
           <ul class="nav">
@@ -320,9 +321,25 @@
                 <span class="sidenav-normal ms-1">Tuitions Summary Report</span>
               </a>
             </li>
+
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'approvals' %}"
+              >
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">list</i>
+                </span>
+                <span class="sidenav-normal ms-1">Approved Forms</span>
+              </a>
+            </li>
+
           </ul>
         </div>
       </li>
+
+      <!-- Detailed Reports  -->
+      
 
       <!-- Administration Dropdown -->
       <li class="nav-item">

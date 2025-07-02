@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Stipend Approval Form (PDF)</title>
+        <style>
+            @page {
+                size: A4;
+                margin: 0.4in 0.2in 0.4in; /* top, right, bottom, left */
+                /*margin: 0.4in 1.0in 0.4in 1.25in;*/ /* top, right, bottom, left */
+
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+
+            /*.table-wrapper {*/
+                /*margin-bottom: 20px;*/ /* Adjust as needed */
+                /*margin: 0.4in 0.2in 0.4in;*/ /* top, right, bottom, left */
+            /*}*/
+        </style>
+    </head>
+    <body>
+        <div id="header_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+        </div>
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_afp_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                        {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 15px;"><strong>ARMED FORCES OF THE PHILIPPINES</strong></div>
+                        <div style="font-size: 15px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                        <div style="font-size: 10px;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px;">Phones- (02)426-2239 Telefax- (02)912-9606; AFPTEX- (774)8724/6009/6010</div>
+                        <div style="font-size: 12px;">Email: afpebso@gmail.com</div>
+                    </td>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: left; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                    </td>
+                    {%endif%}
+                </tr>
+            </table>
+            
+        </div>
+
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                /*max-width: 700px;*/
+                max-width: 100%;
+                width: 100%;
+                margin: auto;
+                /*margin: 0.4in 1.0in 0.4in 1.25in;*/ /* top, right, bottom, left */
+            }
+
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
+
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
+
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
+
+            .form-table td {
+                vertical-align: top;
+            }
+
+            .form-label {
+                font-weight: bold;
+            }
+
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
+
+            .table-wrapper {
+                margin-bottom: 20px; /* Adjust as needed */
+                margin: 0.5in 1.0in 0.5in 1.25in; /* top, right, bottom, left */
+                font-size: 12px;
+                font-style: Arial;
+                /*text-align: justify;*/
+            }
+        </style>
+
+        <!-- Letter -->
+
+        <!-- Header Part-->
+        <div class="table-wrapper">
+            <!--<br>&nbsp;</br>-->
+            <br><b> {{ application.profile.fullname }} </b>
+            <br>{{ application.profile.house_number }}  {{ application.profile.street }} {{ application.profile.barangay }} {{ application.profile.municipality }}</br>
+
+            <br>Dear <b>{{ application.profile.rank }} {{ application.profile.lastname }}  </b></br>
+        
+
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; We are pleased to inform you that your &nbsp; application for educational assistance is hereby approved under the {{ program.program_name }}  of the <b>AFP Educational Benefit System Office</b> effective  S. Y. <b> {{ application.schoolyr_approved }}</b>. </br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; As a/an <i>{{ application.educ_level }}</i>  grantee, you are entitled to a yearly stipend of <i> {{ stipend.amount_words }} PESOS</i> (PhP {{ stipend.amount }}). The stipend will be transmitted annually to a Landbank of the Philippines (LBP) ATM Account which will be assigned to him thru the attached letter to LBP.</br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Attached is the Parent/Guardian Information Sheet (PGIS) for you to accomplish in order for us to have direct communication with you. &nbsp; Please note that we require a postcard size picture of you together with your mother and should be updated every two (2) years.</br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Further, kindly &nbsp; submit the following requirements in order &nbsp; to facilitate the processing of your educational benefit. Failure to comply shall mean non-processing of the said benefit.</br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; a. &nbsp; &nbsp; &nbsp; &nbsp; Original/ Certified True &nbsp; Copy of Certificate of Enrollment &nbsp; of current school year;
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; b. &nbsp; &nbsp; &nbsp; &nbsp; Original/ &nbsp; Certified &nbsp; True Copy &nbsp; of &nbsp; Grades from previous school year &nbsp; and/ &nbsp; or semester;
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; c. &nbsp; &nbsp; &nbsp; &nbsp; Original/ Certified True Copy of itemized Statement of Account (SOA) of current school year (if enrolled in private school);
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; d. &nbsp; &nbsp; &nbsp; &nbsp; Landbank of the Philippines ATM Account Number;
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; e. &nbsp; &nbsp; &nbsp; &nbsp; Duly &nbsp; signed Certificate of &nbsp; Undertaking &nbsp; (Guardian must &nbsp; be fully aware of the policies and regulations that a grantee must observe in order to avail of the educational benefits).</br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Should both of you be amenable with the provisions in the undertaking , please send the accomplished requirements to the address above.</br>
+
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; We hope &nbsp; that &nbsp; you will &nbsp; assist &nbsp; us &nbsp; in &nbsp; facilitating the &nbsp; submission of &nbsp; officially signed documents &nbsp; from your school, &nbsp; aside from abiding &nbsp; with the provisions in the undertaking, &nbsp; to avoid delay in future payments.</br>
+            
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Sincerely,</br>
+            </br>
+            <br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b> {{ stipend.opns_manager }}</b> 
+            <!--<br>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;--> <!--Rank  BOS AFPOS--> 
+            <br> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Chief and General Manager
+
+        </div>
+
+
+        
+
+        <div id="footer_content" style="text-align: center; font-style: italic; font-size: 11px;">
+            AFP Core Values: Honor, Service, Patriotism
+        </div>
+        
+    </body>
+</html>
