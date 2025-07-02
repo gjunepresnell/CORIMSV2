@@ -53,67 +53,47 @@ class TuitionUpdateForm(BSModalModelForm):
     model = TuitionFee
     fields = ['payment_status', 'debit1', 'debit2', 'credit1', 'credit2', 'ebso_acct', 'payment_number', 'addressee', 'position', 'dems_number', 'bank_name', 'acct_number', 'or_number', 'or_date', 'date_booker', 'payment_order', 'date_accountant', 'dv_number', 'check_number', 'opns_manager', 'accountant', 'chief', 'remarks', ]
     
-class StipendStatusForm(BSModalModelForm):
+class TuitionStatusForm(BSModalModelForm):
   payment_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Payment Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   
   class Meta:
     model = TuitionFee
     fields = ['payment_status', ]
 
-
-
-
-SELECT2_WIDGET = forms.Select(attrs={
-    'class': 'form-control form-control-sm border border-radius-md select2',
-    'style': 'width: 100%;',
-})
-
-TEXT_INPUT_WIDGET = forms.TextInput(attrs={
-    'class': 'form-control form-control-sm border border-radius-md',
-})
-
-TEXTAREA_WIDGET = forms.Textarea(attrs={
-    'class': 'form-control form-control-sm border border-radius-md',
-    'rows': 4,
-})
-
-DATE_INPUT_WIDGET = forms.DateInput(attrs={
-    'type': 'date',
-    'class': 'form-control form-control-sm border border-radius-md',
-})
-
-class TuitionFilterForm(forms.Form):
-    application = forms.ModelChoiceField(
-        queryset=Application.objects.all(),
-        label="Application",
-        widget=SELECT2_WIDGET,
-        required=False
-    )
-    tuition_source = forms.ModelChoiceField(
-        queryset=TuitionSource.objects.all(),
-        label="Tuition Source",
-        widget=SELECT2_WIDGET,
-        required=False
-    )
-    status = forms.ModelChoiceField(
-        queryset=PaymentStatus.objects.all(),
-        label="Payment Status",
-        widget=SELECT2_WIDGET,
-        required=False
-    )
-    date_processed = forms.DateField(
-        label="Date Processed",
-        widget=DATE_INPUT_WIDGET,
-        required=False
-    )
-    payment_number = forms.CharField(
-        label="Payment Number",
-        widget=TEXT_INPUT_WIDGET,
-        required=False
-    )
-    account = forms.ModelChoiceField(
-        queryset=EBSOAcct.objects.all(),
-        label="Account",
-        widget=SELECT2_WIDGET,
-        required=False
-    )
+# class TuitionFilterForm(forms.Form):
+#     application = forms.ModelChoiceField(
+#         queryset=Application.objects.all(),
+#         label="Application",
+#         widget=forms.Select(attrs={
+#             'class': 'form-control form-control-sm border border-radius-md select2',
+#             'style': 'width:100%;',
+#         }),
+#         required=False
+#     )
+#     tuition_source = forms.ModelChoiceField(
+#         queryset=TuitionSource.objects.all(),
+#         label="Tuition Source",
+#         widget=forms.Select(attrs={
+#             'class': 'form-control form-control-sm border border-radius-md select2',
+#             'style': 'width:100%;',
+#         }),
+#         required=False
+#     )
+#     status = forms.ModelChoiceField(
+#         queryset=PaymentStatus.objects.all(),
+#         label="Payment Status",
+#         widget=forms.Select(attrs={
+#             'class': 'form-control form-control-sm border border-radius-md select2',
+#             'style': 'width:100%;',
+#         }),
+#         required=False
+#     )
+#     account = forms.ModelChoiceField(
+#         queryset=EBSOAcct.objects.all(),
+#         label="Account",
+#         widget=forms.Select(attrs={
+#             'class': 'form-control form-control-sm border border-radius-md select2',
+#             'style': 'width:100%;',
+#         }),
+#         required=False
+#     )

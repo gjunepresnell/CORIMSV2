@@ -2,34 +2,63 @@
 {% load static %}
 
 {% block content %}
-<div class="container-fluid py-2">
+<div class="container-fluid py-3">
 
-  <!-- Page Heading -->
+  <!-- Heading -->
   <div class="row mb-3">
     <div class="col">
-      <h3 class="mb-0 h4 font-weight-bold">
+      <h3 class="h4 fw-bold mb-0">
         {{ segment|title }}
-        <small class="font-weight-normal h5 ms-1">Administration</small>
+        <small class="fw-normal h5 ms-1">Administration</small>
       </h3>
     </div>
   </div>
 
-  
+  <!-- Accordion Filter -->
+  <!-- <div class="accordion mb-3" id="filterAccordion">
+    <div class="accordion-item border">
+      <h2 class="accordion-header" id="filterHeading">
+        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+          Filter Tuition Records
+        </button>
+      </h2>
+      <div id="collapseFilter" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
+        <div class="accordion-body">
+          {% if filter_form %}
+            <form method="get" id="filter-form">
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-3">{{ filter_form.application.label_tag }} {{ filter_form.application }}</div>
+                <div class="col-md-6 col-lg-3">{{ filter_form.tuition_source.label_tag }} {{ filter_form.tuition_source }}</div>
+                <div class="col-md-6 col-lg-3">{{ filter_form.status.label_tag }} {{ filter_form.status }}</div>
+                <div class="col-md-6 col-lg-3">{{ filter_form.account.label_tag }} {{ filter_form.account }}</div>
+              </div>
+            </form>
+            <div class="text-end mt-3">
+              <a id="clear-filter" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-eraser me-1"></i> Clear Filter
+              </a>
+            </div>
+          {% else %}
+            <div class="alert alert-danger">Filter form not found!</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div> -->
 
-  <!-- Toast Messages (hidden inputs for JS toast handling) -->
+  <!-- Toast Messages -->
   {% for message in messages %}
-    <input type="hidden" name="message[]" value="{{ message }}" data-tags="{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags|default_if_none:'danger' }}">
   {% endfor %}
 
-  <!-- DataTable Card -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card shadow-sm border">
-        <div class="card-body">
-          <div class="table-responsive">
-            <table class="table table-striped table-hover align-items-center w-100 mb-0" id="tbl_data"></table>
-          </div>
-        </div>
+  <!-- Data Table -->
+  <div class="card shadow-sm border mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Tuition List</h5>
+      </div>
+      <div class="table-responsive">
+        <table id="tbl_data" class="table table-striped table-hover w-100 mb-0"></table>
       </div>
     </div>
   </div>
@@ -42,94 +71,126 @@
   </div>
 
   {% include "includes/footer.html" %}
-
 </div>
 {% endblock content %}
 
-{% block extra_js %}
+<!-- {% block extra_css %}
+<style>
+.select2-container--default .select2-selection--single {
+  height: 36px;
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  padding: 0 0.75rem;
+  display: flex;
+  align-items: center;
+}
+.select2-container {
+  width: 100% !important;
+}
+</style>
+{% endblock extra_css %}
+
+{% block extra_js %} -->
 <script>
-  $(document).ready(function () {
-    // Initialize AjaxDataTable
-    AjaxDatatableViewUtils.initialize_table(
-      $('#tbl_data'),
-      "{% url 'view-grantees-tuition' %}",
-      {
-        processing: true,
-        autoWidth: false,
-        full_row_select: false,
-        scrollX: true
-      },
-      {}
-    );
+$(document).ready(function () {
 
-    // On table initialization complete
-    $('#tbl_data').on('initComplete', function () {
-      const $container = $(this).closest('.dt-container');
+  // Initialize DataTable
+  AjaxDatatableViewUtils.initialize_table(
+    $('#tbl_data'),
+    "{% url 'view-grantees-tuition' %}",
+    {
+      processing: true,
+      autoWidth: false,
+      full_row_select: false,
+      scrollX: true
+    },
+    {}
+  );
 
-      // Optional: move custom toolbar
-      const $toolbar = $('#tbl-toolbar');
-      if ($toolbar.length) {
-        $container.find('.dt-length').append($toolbar);
-      }
+  // Toolbar + Footer setup
+  $('#tbl_data').on('initComplete', function () {
+    const $container = $(this).closest('.dt-container');
+    const $toolbar = $('#tbl-toolbar');
+    if ($toolbar.length) {
+      $container.find('.dt-length').append($toolbar);
+    }
+    $container.find('.dt-search').remove();
 
-      // Remove default search field
-      $container.find('.dt-search').remove();
+    const $footer = $('<div class="d-flex justify-content-between align-items-center flex-wrap mt-3 gap-2"></div>');
+    $footer.append($container.find('.dt-info')).append($container.find('.dt-paging'));
+    $container.append($footer);
 
-      // Reorganize footer info + pagination
-      const $footer = $('<div class="d-flex justify-content-between align-items-center flex-wrap mt-3 gap-2"></div>');
-      $footer.append($container.find('.dt-info')).append($container.find('.dt-paging'));
-      $container.append($footer);
+    const $createBtn = $("#create-data");
+    if ($createBtn.length) {
+      $createBtn.modalForm({ formURL: "create/" });
+    }
+  });
 
-      // Bind Create button modal (if exists)
-      const $createBtn = $("#create-data");
-      if ($createBtn.length) {
-        $createBtn.modalForm({ formURL: "create/" });
-      }
-    });
-
-    // Rebind modals on redraw
-    $('#tbl_data').on('draw.dt', function () {
-      $(".update-data").modalForm(function () {
-        return { formURL: $(this).data("form-url") };
-      });
-      $(".delete-data").modalForm(function () {
-        return {
-          formURL: $(this).data("form-url"),
-          isDeleteForm: true
-        };
-      });
-      $(".change-password-data").modalForm(function () {
-        return { formURL: $(this).data("form-url") };
-      });
-    });
-
-    // Show Toast messages
-    $('[name="message[]"]').each(function () {
-      Toast.fire({
-        icon: $(this).data('tags'),
-        title: $(this).val()
-      });
-    });
-
-    // Confirmation before modal form submission
-    $(document).on('submit', '#form-data', function (e) {
-      e.preventDefault();
-      const form = this;
-
-      Swal.fire({
-        title: 'Are you sure?',
-        text: 'Would you like to proceed?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Proceed!',
-        cancelButtonText: 'No, cancel!',
-        reverseButtons: true
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
+  // Rebind modal forms after table draw
+  $('#tbl_data').on('draw.dt', function () {
+    $(".update-data, .delete-data, .change-password-data").each(function () {
+      const $el = $(this);
+      $el.modalForm({
+        formURL: $el.data("form-url"),
+        isDeleteForm: $el.hasClass("delete-data")
       });
     });
   });
+
+  // Toast notifications
+  $('[name="message[]"]').each(function () {
+    Toast.fire({
+      icon: $(this).data('tags'),
+      title: $(this).val()
+    });
+  });
+
+  // SweetAlert confirmation
+  $(document).on('submit', '#form-data', function (e) {
+    e.preventDefault();
+    const form = this;
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'Would you like to proceed?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Proceed!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
+  });
+
+  // Select2 initialization
+  // $('.select2').select2({
+  //   placeholder: 'Choose from the list',
+  //   allowClear: true,
+  //   width: '100%'
+  // });
+
+  // // Trigger filter on change
+  // $('#filter-form select').on('change', function () {
+  //   const params = new URLSearchParams();
+  //   $('#filter-form select').each(function () {
+  //     const name = $(this).attr('name');
+  //     const val = $(this).val();
+  //     if (val) params.append(name, val);
+  //   });
+
+  //   const url = `{% url 'view-grantees-tuition' %}?${params.toString()}`;
+  //   $('#tbl_data').DataTable().ajax.url(url).load();
+  // });
+
+  // // Clear filters
+  // $('#clear-filter').on('click', function () {
+  //   $('#filter-form')[0].reset();
+  //   $('#filter-form select').val(null).trigger('change');
+  //   $('#tbl_data').DataTable().ajax.url("{% url 'view-grantees-tuition' %}").load();
+  // });
+
+});
 </script>
 {% endblock extra_js %}
