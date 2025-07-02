@@ -2,6 +2,7 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from home.functions import *
 from home.models import *
+from application.models import *
 from .forms import *
 from ajax_datatable.views import AjaxDatatableView
 from datetime import datetime
@@ -419,10 +420,8 @@ def grantees_summary_report(request):
     labels_only = [label for label, count in breakdown_data]
     counts_only = [count for label, count in breakdown_data]
 
-    # Create a new list that adds "Total" slice
-    half_total = sum(counts_only)
-    labels = ['Total'] + labels_only
-    counts = [half_total] + counts_only  # So total visually equals half the pie
+    labels = labels_only
+    counts = counts_only
 
     # Slice labels showing count, not percentage
     def make_autopct(values):
@@ -500,3 +499,106 @@ def grantees_summary_report(request):
     if pisa_status.err:
         return HttpResponse('We had some errors <pre>' + html + '</pre>')
     return response
+
+# ---------------------------------------------------------------- APPLICATION SUMMARY ---------------------------------------------------------------- #
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def application_summary(request):
+    filterform = ApplicationSummaryFilterForm()
+    template = 'pages/reports/application_summary.html'
+    context = {
+        'form': filterform,
+        'segment' : 'APPLICATION SUMMARY',
+        'title' : 'APPLICATION SUMMARY',
+        'uri' : 'application-summary',
+        'options': get_settings(),
+        
+    }
+    return render(request, template, context)
+
+class ApplicationSummaryAjaxDatatableView(AjaxDatatableView):
+  model = Application
+  title = 'Application'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True, 'className': 'text-left'},
+    {'name': 'program', 'visible': True, 'title': 'Program', 'width': '250px', 'className': 'text-center' },
+    {'name': 'grantee_status', 'visible': True, 'title': 'Grantee Status', 'className': 'text-center' },
+    {'name': 'educational_level', 'visible': True, 'title': 'Educational Level', 'className': 'text-center' },
+    {'name': 'year_level', 'visible': True, 'title': 'Year Level', 'className': 'text-center' },
+    {'name': 'school', 'visible': True, 'title': 'School', 'className': 'text-center' },
+    # {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'className': 'text-center' },
+    # {'name': 'military_status', 'visible': True, 'title': 'Military Status', 'className': 'text-center' },
+    {'name': 'application_status', 'visible': True, 'title': 'Application Status', 'className': 'text-center' },
+  ]
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    status = self.request.GET.get('grantee_status', None)
+    if status:
+        queryset = queryset.filter(grantee_status=status)
+
+    sex = self.request.GET.get('sex', None)
+    if sex:
+        queryset = queryset.filter(sex=sex)
+
+    region = self.request.GET.get('region', None)
+    if region:
+        queryset = queryset.filter(region=region)
+
+    province = self.request.GET.get('province', None)
+    if province:
+        queryset = queryset.filter(province=province)
+
+    municipality = self.request.GET.get('municipality', None)
+    if municipality:
+        queryset = queryset.filter(municipality=municipality)
+
+    start_date = self.request.GET.get('start_date')
+    if start_date:
+        try:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            queryset = queryset.filter(granteestatuslogs__created_at__date__gte=start)
+        except ValueError:
+            pass
+
+    end_date = self.request.GET.get('end_date')
+    if end_date:
+        try:
+            end = datetime.strptime(end_date, "%Y-%m-%d")
+            queryset = queryset.filter(granteestatuslogs__created_at__date__lte=end)
+        except ValueError:
+            pass
+
+    return queryset
+  
+  def customize_row(self, row, obj):
+    row['fullname'] = str(obj.profile)
+
+    profile = obj.profile
+    # afpcaa = profile.grantee_afpcaa
+    # row['grantee_afpcaa'] = str(afpcaa) if afpcaa else "N/A"
+
+    row['program'] = obj.program.program_name if obj.program else "N/A"
+
+    # Latest GranteeStatus from GranteeStatusLogs
+    latest_log = profile.granteestatuslogs_set.order_by('-created_at').first()
+    row['grantee_status'] = str(latest_log.grantee_status) if latest_log else "N/A"
+
+    # row['military_status'] = afpcaa.afpcaa_mil_status.mil_status if afpcaa and afpcaa.afpcaa_mil_status else "N/A"
+
+    row['educational_level'] = obj.educ_level.educ_level if obj.educ_level else "N/A"
+
+    row['year_level'] = obj.educyr_level if obj.educyr_level else "N/A"
+
+    row['school'] = str(obj.app_school) if obj.app_school else "N/A"
+
+    row['application_status'] = str(obj.status) if obj.status else "N/A"
+
+    return row

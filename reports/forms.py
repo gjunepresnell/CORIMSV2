@@ -1,5 +1,6 @@
 from django import forms
 from home.models import *
+from application.models import *
 from grantees.models import *
 from ph_geography.models import *
 
@@ -25,3 +26,51 @@ class ListOfGranteesFilterForm(forms.Form):
         ('Grantees by Status', 'Grantees by Status'),
     )
     report_template = forms.ChoiceField(label='Report Template', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True, choices=REPORT_TEMPLATE_CHOICES)
+
+class ApplicationSummaryFilterForm(forms.Form):
+    grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    program = forms.ModelChoiceField(queryset=Program.objects.all(), label="Program", widget=forms.Select( attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    school = forms.ModelChoiceField(queryset=SchoolList.objects.all(), label="School", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    date_applied = forms.DateField(label="Date Applied", widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+    date_approved = forms.DateField(label="Date Approved",widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+    educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    #educyr_level = forms.ChoiceField(choices=[], label="Year Level", widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    educyr_level = forms.ChoiceField(choices=[], label="Educational Year Level",required=False,widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_educyr_level','style': 'width:100%;',}),)
+    course = forms.ChoiceField(choices=[], label="Course",required=False,widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_course','style': 'width:100%;',}),)
+    status = forms.ModelChoiceField(queryset=AppStatus.objects.all(), label="Application Status", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Populate distinct course values from Application model
+        courses = Application.objects.values_list('course', flat=True).distinct().exclude(course__isnull=True).exclude(course__exact='').order_by('course')
+        course_choices = [('', 'Choose from the list')] + [(c, c) for c in courses]
+        self.fields['course'].choices = course_choices
+
+        educ_level_id = self.data.get('educ_level')
+        if educ_level_id:
+            try:
+                educ_level = EducLevel.objects.get(id=educ_level_id)
+                name = educ_level.educ_level.lower().replace(" ", "")
+
+                if 'elementary' in name:
+                    choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
+                elif 'highschool' in name:
+                    choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
+                elif 'college' in name:
+                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
+                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
+                            for i in range(1, 7)]
+                elif 'graduate' in name:
+                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
+                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
+                elif 'tech' in name or 'voc' in name:
+                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year',
+                                f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
+                else:
+                    choices = []
+
+                self.fields['educyr_level'].choices = choices
+
+            except EducLevel.DoesNotExist:
+                self.fields['educyr_level'].choices = []
