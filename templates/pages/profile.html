@@ -148,11 +148,13 @@
         </div>
       </div>
 
-      <div id="profile-footer">
-        <a href="update/{{user.id}}/" class="theme-border-btn">
+      <div id="profile-footer" style="display: flex; gap: 10px;">
+        <a href="update/{{user.id}}/" class="theme-border-btn" style="flex: 1; text-align: center;">
           <i class="fas fa-pencil-alt"></i> Change Password
         </a>
-        <button id="update-btn" type="submit" class="theme-border-btn">Update</button>
+        <button id="update-btn" type="submit" class="theme-border-btn" style="flex: 1;">
+          Update
+        </button>
       </div>
     </div>
   </form>

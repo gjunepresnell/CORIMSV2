@@ -1259,15 +1259,10 @@ class SchoolListDeleteView(BSModalDeleteView):
     return ctx
   
 
-
-
-
-
 @login_required(login_url='login')
 def profile(request):
   uid = request.user.id
   user = User.objects.get(id=int(uid))
-
   form = UpdateMyUserForm(instance=user)
   template = 'pages/profile.html'
   
