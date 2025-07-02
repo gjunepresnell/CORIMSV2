@@ -17,3 +17,11 @@ class ListOfGranteesFilterForm(forms.Form):
     sex = forms.ChoiceField(label='Sex', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False, choices=SEX_CHOICES)
 
     grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    military_status = forms.ModelChoiceField(queryset=MilStatus.objects.all(), label="Military Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+
+
+    REPORT_TEMPLATE_CHOICES = (
+        ('Grantees by Military Status', 'Grantees by Military Status'),
+        ('Grantees by Status', 'Grantees by Status'),
+    )
+    report_template = forms.ChoiceField(label='Report Template', widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True, choices=REPORT_TEMPLATE_CHOICES)

@@ -54,7 +54,7 @@ def user_logout_view(request):
 
 # User Management
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
+#@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
 def index(request):
   template = 'pages/index.html'
 
@@ -929,7 +929,7 @@ class EducGradeLevelCreateView(BSModalCreateView):
   template_name = 'layouts/form-data.html'
   form_class = EducGradeLevelModelForm
   success_message = 'Educational Grade Level Status was successfully created.'
-  success_url = reverse_lazy('educ_level')
+  success_url = reverse_lazy('educ_grade_level')
   
   def get_context_data(self, **kwargs):
     ctx = super(EducGradeLevelCreateView, self).get_context_data(**kwargs)
@@ -943,7 +943,7 @@ class EducGradeLevelUpdateView(BSModalUpdateView):
   template_name = 'layouts/form-data.html'
   form_class = EducGradeLevelModelForm
   success_message = 'Educational Level was successfully updated.'
-  success_url = reverse_lazy('educ_level')
+  success_url = reverse_lazy('educ_grade_level')
   
   def get_context_data(self, **kwargs):
     ctx = super(EducGradeLevelUpdateView, self).get_context_data(**kwargs)
@@ -956,7 +956,7 @@ class EducGradeLevelDeleteView(BSModalDeleteView):
   model = EducGradeLevel
   template_name = 'layouts/form-data-delete.html'
   success_message = 'Educational Level was successfully deleted.'
-  success_url = reverse_lazy('educ_level')
+  success_url = reverse_lazy('educ_grade_level')
   
   def get_context_data(self, **kwargs):
     ctx = super(EducGradeLevelDeleteView, self).get_context_data(**kwargs)

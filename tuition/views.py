@@ -13,7 +13,8 @@ from ajax_datatable.views import AjaxDatatableView
 from bootstrap_modal_forms.generic import (
   BSModalCreateView,
   BSModalUpdateView,
-  BSModalDeleteView
+  BSModalDeleteView,
+  BSModalReadView,
 )
 from django.urls import reverse
 from django.db.models import Sum
@@ -26,58 +27,116 @@ def is_ajax(meta):
     return True
   return False
 
+from django.db.models import Q
+from .models import TuitionFee, Application, TuitionSource, PaymentStatus, EBSOAcct
+# from .forms import TuitionFilterForm
+
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def tuitions(request):
-  template = 'pages/tuition/table-modal-lg.html'
-  context = {
-    'segment' : 'Tuitions',
-    'uri' : 'grantees-tuitions',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
+    # tuition_qs = TuitionFee.objects.filter(is_active=True)
+
+    # application_qs = Application.objects.filter(
+    #     id__in=tuition_qs.values_list('application_id', flat=True).distinct()
+    # )
+    # tuition_source_qs = TuitionSource.objects.filter(
+    #     id__in=tuition_qs.values_list('tuition_source_id', flat=True).distinct()
+    # )
+    # status_qs = PaymentStatus.objects.filter(
+    #     id__in=tuition_qs.values_list('payment_status_id', flat=True).distinct()
+    # )
+    # account_qs = EBSOAcct.objects.filter(
+    #     id__in=tuition_qs.values_list('ebso_acct_id', flat=True).distinct()
+    # )
+
+    # filter_form = TuitionFilterForm(request.GET or None)
+    # filter_form.fields['application'].queryset = application_qs
+    # filter_form.fields['tuition_source'].queryset = tuition_source_qs
+    # filter_form.fields['status'].queryset = status_qs
+    # filter_form.fields['account'].queryset = account_qs
+
+    return render(request, 'pages/tuition/table-modal-lg.html', {
+        'segment': 'Tuitions',
+        'uri': 'grantees-tuitions',
+        'options': get_settings(),
+        # 'filter_form': filter_form,
+    })
+
+
+from django.urls import reverse
+from ajax_datatable.views import AjaxDatatableView
 
 class TuitionGranteeAjaxDatatableView(AjaxDatatableView):
-  model = GranteeProfile
-  title = 'Grantees'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
+    model = TuitionFee
+    title = 'Grantees'
 
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'className': 'text-center', 'searchable': True},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px' },
-    {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True},
-    {'name': 'cp_number', 'visible': True, 'width': '250px' },
-    {'name': 'grantee_status', 'visible': True, 'width': '250px' },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
-  ]
-  
-  def customize_row(self, row, obj):
-    row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
-    row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
-    # Display AFPCAA full name properly
-    if obj.grantee_afpcaa:
-      afpcaa = obj.grantee_afpcaa
-      row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
-    else:
-      row['grantee_afpcaa'] = "N/A"
+    initial_order = [["id", "asc"]]
+    length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'All']]
+    search_values_separator = '+'
 
-    tuition_url = reverse('grantee-tuition', kwargs={'grantee_uuid': obj.unique_id})
-    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
+    column_defs = [
+        {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'updated_at', 'visible': False, 'orderable': True},
+        {'name': 'grantee', 'foreign_field': 'application__profile', 'visible': True, 'title': 'Grantee', 'className': 'text-center', 'searchable': True, 'max_length': 40,},
+        {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
+        {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
+        {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
+        {'name': 'amount', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-right', },
+        {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'orderable': False, 'searchable': False, 'className': 'text-center', 'width': '175px'},
+    ]
 
-    row['tools'] = (
-      f'<div class="btn-group">'
-      f'<a type="button" class="btn btn-sm btn-outline-secondary mb-0" href="{view_url}"><i class="far fa-eye"></i> Details</a>'
-      f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{tuition_url}\'">'
-      f'<i class="fas fa-wallet"></i> Tuition</button>'
-      f'</div>'
-    )
-    return row
+    # def get_initial_queryset(self, request=None):
+    #   qs = GranteeProfile.objects.all()
+
+    #   tuition_filters = TuitionFee.objects.filter(is_active=True)
+    #   get = self.request.GET
+
+    #   if get.get('application'):
+    #       tuition_filters = tuition_filters.filter(application_id=get['application'])
+
+    #   if get.get('tuition_source'):
+    #       tuition_filters = tuition_filters.filter(tuition_source_id=get['tuition_source'])
+
+    #   if get.get('status'):
+    #       tuition_filters = tuition_filters.filter(payment_status_id=get['status'])
+
+    #   if get.get('account'):
+    #       tuition_filters = tuition_filters.filter(ebso_acct_id=get['account'])
+
+    #   application_ids = tuition_filters.values_list('application__profile_id', flat=True).distinct()
+    #   return qs.filter(id__in=application_ids).distinct()
+
+
+    def customize_row(self, row, obj):
+
+        if obj.payment_status:
+            if obj.payment_status.status == 'Paid':
+                row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
+            elif obj.payment_status.status == 'Pending':
+                row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
+            else:
+                row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
+            row['amount'] = f'{format_currency(obj.amount)}'
+
+        tuition_url = reverse('grantee-tuition', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+        view_url = reverse('view-grantee', kwargs={'unique_id': obj.application.profile.unique_id})
+
+        row['tools'] = (
+            f'<div class="btn-group">'
+            f'<a class="btn btn-sm btn-outline-secondary mb-0" href="{view_url}">'
+            f'<i class="far fa-eye"></i> Details</a>'
+            f'<button class="btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{tuition_url}\'">'
+            f'<i class="fas fa-wallet"></i> Tuition</button>'
+            f'</div>'
+        )
+        return row
+    
+    # def get_initial_queryset(self, request=None):
+    #     qs = super().get_initial_queryset(request)
+    #     qs = qs.filter(is_active=True).exclude(payment_status=PaymentStatus.objects.get(status='Paid')).order_by('-updated_at')
+    #     return qs
+
+
 
 
 @login_required(login_url='login')
@@ -116,120 +175,150 @@ def grantee_tuitions(request, grantee_uuid):
 
 
 class TuitionsAjaxDatatableView(AjaxDatatableView):
-  model = TuitionFee
-  title = 'Tuitions'
+    model = TuitionFee
+    title = 'Tuitions'
 
-  initial_order = []
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
+    initial_order = []
+    length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+    search_values_separator = '+'
 
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'date_processed', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
-    {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
-    {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'or_number', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'or_date', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
-    {'name': 'amount', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-right', },
-    {'name': 'remarks', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-left', },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
-  ]
-  
-  def get_initial_queryset(self, request=None):
-    qs = super().get_initial_queryset(request)
-    qs = qs.filter(application__profile__unique_id=self.kwargs['grantee_uuid'], is_active=True).order_by('-created_at')
-    return qs
-  
-  def customize_row(self, row, obj):
-    if obj.date_processed:
-      row['date_processed'] = f'{ obj.date_processed.strftime("%d %b %Y") }'
-    else:
-      row['date_processed'] = 'N/A'
-    if obj.or_date:
-      row['or_date'] = f'{ obj.or_date.strftime("%d %b %Y") }'
-    else:
-      row['or_date'] = 'N/A'
-    if obj.payment_status:
-      if obj.payment_status.status == 'Paid':
-        row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
-      elif obj.payment_status.status == 'Pending':
-        row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
-      else:
-        row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
-      
-      if obj.payment_status.status != 'Paid':
-        update_url = reverse('update-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        delete_url = reverse('delete-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
-        row['tools'] = (
-          f'<div class="btn-group">'
-          f'<a href="#" type="button" class="btn btn-sm btn-info mb-0 update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a>'
-          f'<a href="#" type="button" class="btn btn-sm btn-outline-danger mb-0 delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a>'
-          f'</div>'
+    column_defs = [
+        {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'date_processed', 'searchable': True, 'orderable': True, 'className': 'text-center'},
+        {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'className': 'text-left'},
+        {'name': 'mode_payment', 'foreign_field': 'mode_payment__mode', 'searchable': True, 'orderable': True, 'className': 'text-left'},
+        {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'searchable': True, 'orderable': True, 'className': 'text-center'},
+        {'name': 'or_number', 'searchable': True, 'orderable': True, 'className': 'text-center'},
+        {'name': 'or_date', 'searchable': True, 'orderable': True, 'className': 'text-center'},
+        {'name': 'amount', 'searchable': True, 'orderable': True, 'className': 'text-end'},
+        {'name': 'remarks', 'searchable': True, 'orderable': True, 'className': 'text-left'},
+        {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px'},
+    ]
+
+    def get_initial_queryset(self, request=None):
+        qs = super().get_initial_queryset(request)
+        qs = qs.filter(application__profile__unique_id=self.kwargs['grantee_uuid'], is_active=True).order_by('-created_at')
+        return qs
+
+    def customize_row(self, row, obj):
+        row['date_processed'] = obj.date_processed.strftime('%d %b %Y') if obj.date_processed else 'N/A'
+        row['or_date'] = obj.or_date.strftime('%d %b %Y') if obj.or_date else 'N/A'
+        row['amount'] = format_currency(obj.amount)
+
+        if obj.payment_status:
+            status_text = obj.payment_status.status
+            if status_text == 'Paid':
+                row['payment_status'] = f'<span class="badge rounded-pill bg-success">{status_text}</span>'
+            elif status_text == 'Pending':
+                row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{status_text}</span>'
+            else:
+                row['payment_status'] = f'<span class="badge rounded-pill bg-info">{status_text}</span>'
+
+        view_url = reverse('view-grantee-tuition', kwargs={'pk': obj.pk, 'grantee_uuid': obj.application.profile.unique_id})
+        update_url = reverse('update-grantee-tuition', kwargs={'pk': obj.pk, 'grantee_uuid': obj.application.profile.unique_id})
+        delete_url = reverse('delete-grantee-tuition', kwargs={'pk': obj.pk, 'grantee_uuid': obj.application.profile.unique_id})
+
+        tools_html = (
+            f'<div class="dropdown">'
+            f'<button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
+            f'<i class="fas fa-sliders-h"></i></button>'
+            f'<ul class="dropdown-menu">'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}">'
+            f'<i class="fas fa-eye"></i> View</a></li>'
         )
-      else:
-        row['tools'] = ''
-    else:
-      row['tools'] = ''
-    row['amount'] = f'{format_currency(obj.amount)}'
-    
-    
-    return row
+
+        if obj.payment_status and obj.payment_status.status != 'Paid':
+            tools_html += (
+                f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}">'
+                f'<i class="fas fa-edit"></i> Update</a></li>'
+                f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}">'
+                f'<i class="fas fa-trash"></i> Delete</a></li>'
+            )
+
+        tools_html += '</ul></div>'
+
+        row['tools'] = tools_html
+        return row
+
+
+
+
+
+
 
 class TuitionCreateView(BSModalCreateView):
-  model = TuitionFee
-  template_name = 'layouts/form-data.html'
-  form_class = EPATuitionForm
-  
-  def get_form_kwargs(self):
-    kwargs = super(TuitionCreateView, self).get_form_kwargs()
-    kwargs['grantee_uuid'] = self.kwargs.get('grantee_uuid')
-    return kwargs
+    model = TuitionFee
+    template_name = 'pages/tuition/form-data.html'
+    form_class = EPATuitionForm
 
-  def form_valid(self, form):
-    form.instance.payment_status = PaymentStatus.objects.get(status='Pending')
-    form.save()
-    messages.success(self.request, 'Tuition details was successfully created.')
-    return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['grantee_uuid'] = self.kwargs.get('grantee_uuid')
+        return kwargs
 
-  def get_context_data(self, **kwargs):
-    ctx = super(TuitionCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuitions'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
+    def form_valid(self, form):
+        form.instance.payment_status = PaymentStatus.objects.get(status='Pending')
+        form.save()
+        messages.success(self.request, 'Tuition details were successfully created.')
+        return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            'segment': 'Tuitions',
+            'mode': 'Create',
+            'options': get_settings(),
+        })
+        return ctx
+
+class TuitionReadView(BSModalReadView):
+    model = TuitionFee
+    template_name = 'pages/tuition/view-data.html'
+    context_object_name = 'tuition'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            'segment': 'Tuitions',
+            'mode': 'Read',
+            'options': get_settings(),
+        })
+        return ctx
 
 class TuitionUpdateView(BSModalUpdateView):
-  model = TuitionFee
-  template_name = 'layouts/form-data.html'
-  form_class = TuitionUpdateForm
+    model = TuitionFee
+    template_name = 'pages/tuition/form-data.html'
+    form_class = TuitionUpdateForm
 
-  def form_valid(self, form):
-    form.save()
-    messages.success(self.request, 'Tuition status was successfully updated.')
-    return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
+    def form_valid(self, form):
+        form.save()
+        messages.success(self.request, 'Tuition status was successfully updated.')
+        return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
 
-  def get_context_data(self, **kwargs):
-    ctx = super(TuitionUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuitions'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            'segment': 'Tuitions',
+            'mode': 'Update',
+            'options': get_settings(),
+        })
+        return ctx
 
 class TuitionDeleteView(BSModalDeleteView):
-  model = TuitionFee
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Tuition details was successfully deleted.'
+    model = TuitionFee
+    template_name = 'layouts/form-data-delete.html'
+    success_message = 'Tuition details were successfully deleted.'
 
-  def form_valid(self, form):
-    self.object = self.get_object()
-    self.object.delete()
-    return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
+    def form_valid(self, form):
+        self.object.delete()
+        return redirect('grantee-tuition', grantee_uuid=self.kwargs.get('grantee_uuid'))
 
-  def get_context_data(self, **kwargs):
-    ctx = super(TuitionDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuitions'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = str(self.object)
-    return ctx
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            'segment': 'Tuitions',
+            'mode': 'Delete',
+            'options': get_settings(),
+            'object_name': str(self.object),
+        })
+        return ctx
