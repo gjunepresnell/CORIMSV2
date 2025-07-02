@@ -18,10 +18,41 @@
         <div class="col-12">
           <div class="card">
             <div class="card-body">
-              <div class="row">
-                <div class="col-12">
-                  <div class="btn-group float-end" id="tbl-toolbar">
-                    <button id="create-data" class="btn btn-primary" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+              <div class="d-flex float-end align-items-center mb-1 ms-1" id="tbl-toolbar">
+                <!-- <div class="align-middle me-2">
+                  <div class="input-group input-group-outline">
+                    <label class="form-label">Search</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div> -->
+                <div>
+                  <!-- <button id="search-data" class="btn btn-info m-0" type="button"><i class="material-symbols-rounded">search</i> Search</button> -->
+                   <a class="btn btn-outline-info mb-0" data-bs-toggle="collapse" href="#div-advance-search" role="button" aria-expanded="false" aria-controls="div-advance-search"><i class="material-symbols-rounded">manage_search</i> Filter Options</a>
+                  <button id="create-data" class="btn btn-primary m-0" type="button"><i class="material-symbols-rounded">add</i> Add New</button>
+                </div>
+              </div>
+              <div class="collapse mb-3" id="div-advance-search">
+                <div class="card card-body">
+                  <form method="post" action="" id="form-search">
+                    {% csrf_token %}
+                    <div class="row">
+                      {% for field in form %}
+                      <div class="col-3">
+                        <div class="form-group mb-2{% if field.errors %} invalid{% endif %}">
+                          <label for="{{ field.id_for_label }}" class="mb-0{% if field.field.required %} required{% endif %}">{{ field.label }}</label>
+                          {{ field }}
+                          {% for error in field.errors %}
+                          <p class="help-block">{{ error }}</p>
+                          {% endfor %}
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </form>
+                  <div class="d-flex justify-content-end">
+                    <button class="btn btn-outline-secondary m-0 me-1" data-bs-toggle="collapse" href="#div-advance-search" role="button" aria-expanded="false" aria-controls="div-advance-search">Close</button>
+                    <button id="clear-filter" class="btn btn-outline-danger m-0 me-1" type="button"><i class="material-symbols-rounded">filter_alt_off</i> Clear Filter</button>
+                    <button id="search-data" class="btn btn-info m-0" type="submit" form="form-search"><i class="material-symbols-rounded">search</i> Searcht</button>
                   </div>
                 </div>
               </div>
@@ -47,9 +78,16 @@
 
   {% block extra_js %}  
   <script>
+    function clearFilter() {
+      $('#form-search')[0].reset();
+      $('#filter-form select').val(null).trigger('change');
+      $('#tbl_data').DataTable().ajax.reload(null, false);
+    }
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
+        //$(this).closest('.dt-container').find('.dt-search').addClass('d-inline float-end')
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
+        //$(this).closest('.dt-container').find('.dt-length').append($('.dt-search'))
         $(this).closest('.dt-container').find('.dt-search').remove()
         var footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>')
         $(this).closest('.dt-container').find('.dt-info').appendTo(footer)
@@ -79,6 +117,9 @@
         });
       });
 
+      $('#clear-filter').on('click', function () {
+        clearFilter();
+      });
       AjaxDatatableViewUtils.initialize_table(
         $('#tbl_data'),
         "{% url 'view-grantees-stipends' %}",
@@ -88,7 +129,15 @@
           full_row_select: false,
           scrollX: false,
           responsive: true,
-        }, {},
+        }, {
+          grantee: function () { return $('#id_grantee').val(); },
+          mode_payment: function () { return $('#id_mode_payment').val(); },
+          stipend_source: function () { return $('#id_stipend_source').val(); },
+          payment_status: function () { return $('#id_payment_status').val(); },
+          date_processed: function () { return $('#id_date_processed').val(); },
+          period_covered: function () { return $('#id_period_covered').val(); },
+          amount: function () { return $('#id_amount').val(); },
+        },
       );
         $.each($('[name="message[]"]'), function () {
         Toast.fire({
@@ -96,25 +145,37 @@
           title: $(this).val(),
         });
       })
+      $('.select2').select2({
+        placeholder: "Choose from the list",
+        allowClear: true,
+        width: 'resolve'
+      });
+      
     });
 
-      $(document).on('submit', '#form-data', function (e) {
-          e.preventDefault();
-          const form = this; 
+    $(document).on('submit', '#form-data', function (e) {
+      e.preventDefault();
+      const form = this; 
 
-          Swal.fire({
-            title: 'Are you sure?',
-            text: 'Would you like to proceed?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Proceed!',
-            cancelButtonText: 'No, cancel!',
-            reverseButtons: true
-          }).then((result) => {
-            if (result.isConfirmed) {
-              form.submit(); 
-            }
-          });
-        });
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Would you like to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit(); 
+        }
+      });
+    });
+
+    $(document).on('submit', '#form-search', function (e) {
+      e.preventDefault();
+      $('#tbl_data').DataTable().ajax.reload(null, false);
+    });
+    
   </script>
 {% endblock extra_js %}
