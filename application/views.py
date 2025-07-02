@@ -125,12 +125,9 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
     {'name': 'id', 'visible': False, 'orderable': True},
     {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
     {'name': 'fullname', 'title': 'Full Name', 'searchable': True, 'orderable': True, 'className': 'text-center'},
-
-
     {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'max_length': 40, },
     {'name': 'sex', 'visible': True, 'width': '250px' },
     {'name': 'fulladdress','title': 'Full Address', 'searchable': True, 'max_length': 70, },
-    {'name': 'cp_number', 'visible': True, 'width': '250px' },
     {'name': 'grantee_status', 'visible': True, 'width': '250px' },
     {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
   ]

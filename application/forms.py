@@ -36,12 +36,13 @@ class AttachmentForm(forms.ModelForm):
         model = Attachment
         fields = ['filename', 'attachment']
 
+
 AttachmentFormSet = inlineformset_factory(
     Application,
     Attachment,
     form=AttachmentForm,
     extra=1,
-    can_delete=True
+    
 )
 
 
@@ -125,7 +126,7 @@ class ApplicationLimitedForm(forms.ModelForm):
         label="Educational Year Level",
         required=True,
         widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm select2',
+            'class': 'fform-control form-control-sm border border-radius-md select2',
             'id': 'id_educyr_level',
             'style': 'width:100%;',
         }),
@@ -167,8 +168,12 @@ class ApplicationLimitedForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
 
-        # ✅ If this is a POST and user selected an educ_level, build dynamic choices
+        # Check POST data first
         educ_level_id = self.data.get('educ_level')
+        # If not POST, check instance (for update)
+        if not educ_level_id and self.instance and self.instance.educ_level_id:
+            educ_level_id = self.instance.educ_level_id
+
         if educ_level_id:
             try:
                 educ_level = EducLevel.objects.get(id=educ_level_id)

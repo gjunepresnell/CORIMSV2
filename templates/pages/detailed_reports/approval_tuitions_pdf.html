@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>EBSO - Grantee Tuition Approval Form (PDF)</title>
+        <style>
+            @page {
+                size: 8.5in 13in;
+                margin: 0.4in 0.2in 0.4in;
+
+                @frame footer_page_number{
+                    -pdf-frame-content: footer_page_number;
+                    bottom: 0px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame footer_content{
+                    -pdf-frame-content: footer_content;
+                    bottom: 10px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+
+                @frame header_content{
+                    -pdf-frame-content: header_content;
+                    top: 20px;
+                    height: 20px;
+                    margin: 0in 0.2in 0in;
+                }
+            }
+            body { font-family: Arial, sans-serif; margin: 0;}
+            .header { text-align: center; font-size: 12px; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; }
+            th { font-size: 14px; border: 1px solid #000000; padding-top: 5px; background-color: #83cceb;}
+            td { width: 50%; padding: 3px; border: 1px solid #000000; }
+            .label-data {font-size: 12px; font-weight: bold;}
+            .data {font-size: 12px;}
+        </style>
+    </head>
+    <body>
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                        <!-- image of AFP EBSO Logo -->
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">REPUBLIC OF THE PHILIPPINES</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">DEPARTMENT OF NATIONAL DEFENSE</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">ARMED FORCES OF THE PHILIPPINES</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE (AFPEBSO)</strong></div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">Gen Enrile Avenue cor Gen Ramos Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">Tel Nos.: 911-6153; 912-6922; (Telefax); AFPTEX: (774) 8724/8726/6009/6010</div>
+                        <div style="font-size: 10px; color: rgb(0, 0, 255); text-align: left; margin-top: 0px; margin-bottom: 0px;">www.afpebso.org.ph</div>
+                    </td>
+                    <td >
+                        <div class="photo-box">
+                            {% if grantee_photo_base64 %}
+                                <img src="data:image/png;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            {% else %}
+                                <p>No photo uploaded.</p>
+                            {% endif %}
+                        </div>
+                    </td>
+                    
+
+                </tr>
+            </table>
+        </div>
+
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                max-width: 700px;
+                margin: auto;
+            }
+
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
+
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
+
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
+
+            .form-table td {
+                vertical-align: top;
+            }
+
+            .form-label {
+                font-weight: bold;
+            }
+
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
+            .table-wrapper {
+                margin-bottom: 1px; /* Adjust as needed */
+                margin: 0in 0.5in 0in 1.1in; /* top, right, bottom, left */
+                font-size: 9px;
+                font-style: Arial;
+            }
+        </style>
+        <!--<div class="table-wrapper">-->
+            <div style="font-size: 15px; text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 1px;">CERTIFICATE OF UNDERTAKING</div>
+        <!--</div>-->
+        <div style="margin-top: 1px; margin-bottom: 1px; text-align: justify;">
+            <table style="text-align: justify; margin: 1px;">
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr >
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        1.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall faithfully abide by the policies, rules and regulations prescribed by the AFP Educational Benefit System Board of Trustees;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        2.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        Unless the school requires to maintain certain grades as part of its scholarship policy, I shall maintain at least a passing grade in all my subjects every semester (college grantees) or every year (for elementary and high school grantees) throughout the duration of the educational benefit/ scholarship. I understand that incurring failing grades or dropping of one or more subjects in one semester/trimester  shall be ground for the termination of my educational benefit/scholarship.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        3.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall not transfer to another school, college, or university, shift to another course, or stop my schooling upon commencement of my grant. However, transfer shall be allowed upon approval of my written request by the AFPEBSO on meritorious cases, which are covered or supported by orders or other pertinent documents, such as the following:
+                        <table>
+                            <tr>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.1
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Transfer of geographical assignment or residence of the AFP member (for active member)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.2
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Transfer of school as a result of graduating from one level to another (i.e. high school to college)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.3
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Any other cause that may warrant such meritorious transfer of collegiate course or school.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        4.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        In order to facilitate the continuance of my grant, I shall observe the thirty (30) days grace period on the submission/mailing of certified true copy of academic grades after the end of each semester/trimester/school year, registration form or enrolment certificate every start of the semester /trimester/school year and other required documents addressed to the Chief/General Manager, AFPEBSO, Camp General Emilio Aguinaldo, Quezon City. I shall submitt required documents that are officially certified by the school and not falsely produced.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        5.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        As a new grantee, I understand that I need to complete the Reserve Officers Training Course (ROTC) component of the NSTP Program. Should the university/college where I am enrolled does not offer ROTC, I shall take this at the nearest university/college offering the program. Non-compliance of such directivecould result to suspension and/or termination of my educational benefit.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        6.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        As a college grantee, I am aware that I am a bona fide member of the <i>Kabataang Aktibo at Nagkakaisang Iskolar ng Bayani</i> (KAANIB) and I shall:
+                        <table>
+                            <tr>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.1
+                                </td style="border-color: white;">
+                                <td colspan="14" style="border-color: white;">
+                                    Actively involve myself with the activities of the said organization and help promote its visions and aspirations for the general welfare of AFPEBS Grantees nationwide;
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.2
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Join the Group <span style="color: blue;"><b>KAANIB, Inc.</b></span> on Facebook; and
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.3
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Directly transact with the AFPEBSO in connection with my scholarship requirements when I reach 2nd Year College or higher levels and that my parents/guardians are highly discouraged to follow up on my behalf.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        7.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I also understand that I am given one (1) school year (June to April, for elementary and high school grantees) or one calendar year (for college grantees) as allowable time to settle claims on school fees or stipend. Otherwise, after one (1) year of non-compliance, I would expect delay or forfeiture of payment of my claim;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        8.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall avail only one (1) educational benefit/scholarship program offered by AFPEBSO or from other AFP educational assistance programs not administered by AFPEBSO in order to avoid outright disqualification;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td style="border-color: white;">
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        9.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall not join any organization or engage, directly or indirectly, in any activity that advocates violence or the violation of any law in the attainment of its ends;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        10.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I will not contract marriage;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        11.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I will not bear or sire a child out ofwedlock, while being an AFPEBSO grantee;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        12.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I should never commit or be involved in any crime or criminal offense throughout the duration of the educational benefit/scholarship;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        13.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        Finally, I fully understandand agree that violation of any of the above-mentioned undertakings shall automatically terminate my educational benefit/scholarship privilege.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div style=margin-top: 0px;">
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Full Name of AFPEBSO Grantee: <!--Grantee Full Name-->{{ application.profile.fullname }} </br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Scholarship/Educational Benefit Program: <!--Program--> {{ program.program_name }} </br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Mailing/Permanent Address: <!--Grantee Full Address--> {{ application.profile.house_number }}  {{ application.profile.street }} {{ application.profile.barangay }} {{ application.profile.municipality }}</br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Email Address: <!--grantee email address-->{{ grantee.grantee_email }} &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Permanent Contact Number: <!--Grantee Contact Number--> {{ application.profile.cp_number }}</br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Date: <!--Date Approved--> {{ application.date_approved }}</br>
+            </br>
+        </div>
+        
+        <table>
+            <tr style="border-color: white; padding: 10px;">
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white; text-align: center;">
+                    <center><p><u> &nbsp; &nbsp; &nbsp; {{ application.profile.fullname }} &nbsp; &nbsp; &nbsp;</u></p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white; text-align: center;">
+                    <center><p><u> &nbsp; &nbsp; &nbsp; {{ grantee.grantee_guardian }} &nbsp; &nbsp; &nbsp;</u></p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+            </tr>
+            <tr style="border-color: white;">
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white;">
+                    <center><p>Signature of Grantee over printed name</p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white;">
+                    <center><p>Signature of Parent/Guardian over printed name</p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+            </tr>
+        </table>
+        <div style="font-size: 15px; text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 1px;">Grantee Copy</div>
+
+        <!--Second Page-->
+
+        <div class="header-container" style="text-align: center; line-height: 0%;">
+            
+            <table style="width: 100%;">
+                <tr>
+                    {% if image_ima_base64 %}
+                    <td style="text-align: right; vertical-align: middle; border-style: none;">
+                        <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="width: 50;">
+                        <!-- image of AFP EBSO Logo -->
+                    </td>
+                    {%endif%}
+                    <td style="border-style: none; width: 100%;">
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">REPUBLIC OF THE PHILIPPINES</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">DEPARTMENT OF NATIONAL DEFENSE</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">ARMED FORCES OF THE PHILIPPINES</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE (AFPEBSO)</strong></div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">Gen Enrile Avenue cor Gen Ramos Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                        <div style="font-size: 10px; text-align: left; margin-top: 0px; margin-bottom: 0px;">Tel Nos.: 911-6153; 912-6922; (Telefax); AFPTEX: (774) 8724/8726/6009/6010</div>
+                        <div style="font-size: 10px; color: rgb(0, 0, 255); text-align: left; margin-top: 0px; margin-bottom: 0px;">www.afpebso.org.ph</div>
+                    </td>
+                    <td >
+                        <div class="photo-box">
+                            {% if grantee_photo_base64 %}
+                                <img src="data:image/png;base64,{{ grantee_photo_base64 }}" alt="Grantee Photo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            {% else %}
+                                <p>No photo uploaded.</p>
+                            {% endif %}
+                        </div>
+                    </td>
+                    
+
+                </tr>
+            </table>
+        </div>
+
+    
+        <style>
+            .application-form {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                max-width: 700px;
+                margin: auto;
+            }
+
+            .form-section-title {
+                font-weight: bold;
+                font-size: 16px;
+                text-align: center;
+                margin-bottom: 20px;
+                text-transform: uppercase;
+            }
+
+            .form-photo {
+                text-align: center;
+                margin-bottom: 20px;
+            }
+
+            .form-photo img {
+                width: 70px;
+                height: auto;
+                object-fit: contain;
+                border: 1px solid #000;
+            }
+
+            .form-table {
+                width: 100%;
+                border-spacing: 10px 5px;
+            }
+
+            .form-table td {
+                vertical-align: top;
+            }
+
+            .form-label {
+                font-weight: bold;
+            }
+
+            .form-data {
+                border-bottom: 1px solid #000;
+                display: inline-block;
+                min-width: 150px;
+                padding: 2px 5px;
+            }
+            .table-wrapper {
+                margin-bottom: 1px; /* Adjust as needed */
+                margin: 0in 0.5in 0in 1.1in; /* top, right, bottom, left */
+                font-size: 9px;
+                font-style: Arial;
+            }
+        </style>
+        <!--<div class="table-wrapper">-->
+            <div style="font-size: 15px; text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 1px;">CERTIFICATE OF UNDERTAKING</div>
+        <!--</div>-->
+        <div style="margin-top: 1px; margin-bottom: 1px; text-align: justify;">
+            <table style="text-align: justify; margin: 1px;">
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr >
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        1.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall faithfully abide by the policies, rules and regulations prescribed by the AFP Educational Benefit System Board of Trustees;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        2.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        Unless the school requires to maintain certain grades as part of its scholarship policy, I shall maintain at least a passing grade in all my subjects every semester (college grantees) or every year (for elementary and high school grantees) throughout the duration of the educational benefit/ scholarship. I understand that incurring failing grades or dropping of one or more subjects in one semester/trimester  shall be ground for the termination of my educational benefit/scholarship.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        3.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall not transfer to another school, college, or university, shift to another course, or stop my schooling upon commencement of my grant. However, transfer shall be allowed upon approval of my written request by the AFPEBSO on meritorious cases, which are covered or supported by orders or other pertinent documents, such as the following:
+                        <table>
+                            <tr>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.1
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Transfer of geographical assignment or residence of the AFP member (for active member)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.2
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Transfer of school as a result of graduating from one level to another (i.e. high school to college)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    3.3
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Any other cause that may warrant such meritorious transfer of collegiate course or school.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        4.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        In order to facilitate the continuance of my grant, I shall observe the thirty (30) days grace period on the submission/mailing of certified true copy of academic grades after the end of each semester/trimester/school year, registration form or enrolment certificate every start of the semester /trimester/school year and other required documents addressed to the Chief/General Manager, AFPEBSO, Camp General Emilio Aguinaldo, Quezon City. I shall submitt required documents that are officially certified by the school and not falsely produced.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        5.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        As a new grantee, I understand that I need to complete the Reserve Officers Training Course (ROTC) component of the NSTP Program. Should the university/college where I am enrolled does not offer ROTC, I shall take this at the nearest university/college offering the program. Non-compliance of such directivecould result to suspension and/or termination of my educational benefit.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        6.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        As a college grantee, I am aware that I am a bona fide member of the <i>Kabataang Aktibo at Nagkakaisang Iskolar ng Bayani</i> (KAANIB) and I shall:
+                        <table>
+                            <tr>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                                <td style="border-color: white;">
+                                    
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.1
+                                </td style="border-color: white;">
+                                <td colspan="14" style="border-color: white;">
+                                    Actively involve myself with the activities of the said organization and help promote its visions and aspirations for the general welfare of AFPEBS Grantees nationwide;
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.2
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Join the Group <span style="color: blue;"><b>KAANIB, Inc.</b></span> on Facebook; and
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-color: white; vertical-align: top; text-align: left;">
+                                    6.3
+                                </td>
+                                <td colspan="14" style="border-color: white;">
+                                    Directly transact with the AFPEBSO in connection with my scholarship requirements when I reach 2nd Year College or higher levels and that my parents/guardians are highly discouraged to follow up on my behalf.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        7.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I also understand that I am given one (1) school year (June to April, for elementary and high school grantees) or one calendar year (for college grantees) as allowable time to settle claims on school fees or stipend. Otherwise, after one (1) year of non-compliance, I would expect delay or forfeiture of payment of my claim;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        8.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall avail only one (1) educational benefit/scholarship program offered by AFPEBSO or from other AFP educational assistance programs not administered by AFPEBSO in order to avoid outright disqualification;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td style="border-color: white;">
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        9.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I shall not join any organization or engage, directly or indirectly, in any activity that advocates violence or the violation of any law in the attainment of its ends;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        10.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I will not contract marriage;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        11.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I will not bear or sire a child out ofwedlock, while being an AFPEBSO grantee;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        12.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        I should never commit or be involved in any crime or criminal offense throughout the duration of the educational benefit/scholarship;
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white; vertical-align: top; text-align: left;">
+                        13.
+                    </td>
+                    <td colspan="20" style="border-color: white;">
+                        Finally, I fully understandand agree that violation of any of the above-mentioned undertakings shall automatically terminate my educational benefit/scholarship privilege.
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                    <td style="border-color: white;">
+                        
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div style=margin-top: 0px;">
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Full Name of AFPEBSO Grantee: <!--Grantee Full Name-->{{ application.profile.fullname }} </br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Scholarship/Educational Benefit Program: <!--Program--> {{ program.program_name }} </br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Mailing/Permanent Address: <!--Grantee Full Address--> {{ application.profile.house_number }}  {{ application.profile.street }} {{ application.profile.barangay }} {{ application.profile.municipality }}</br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Email Address: <!--grantee email address-->{{ grantee.grantee_email }} &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;Permanent Contact Number: <!--Grantee Contact Number--> {{ application.profile.cp_number }}</br>
+            &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Date: <!--Date Approved--> {{ application.date_approved }}</br>
+            </br>
+        </div>
+        
+        <table>
+            <tr style="border-color: white; padding: 10px;">
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white; text-align: center;">
+                    <center><p><u> &nbsp; &nbsp; &nbsp; {{ application.profile.fullname }} &nbsp; &nbsp; &nbsp;</u></p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white; text-align: center;">
+                    <center><p><u> &nbsp; &nbsp; &nbsp; {{ grantee.grantee_guardian }} &nbsp; &nbsp; &nbsp;</u></p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+            </tr>
+            <tr style="border-color: white;">
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white;">
+                    <center><p>Signature of Grantee over printed name</p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+                <td style="border-color: white;">
+                    <center><p>Signature of Parent/Guardian over printed name</p></center>
+                </td>
+                <td style="border-color: white;">
+                        
+                </td>
+            </tr>
+        </table>
+        <!--<div style="font-size: 15px; text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 1px;">Grantee Copy</div>-->
+
+
+        
+        <div style="font-size: 15px; text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 1px;">AFPEBSO Copy</div>
+    </body>
+</html>

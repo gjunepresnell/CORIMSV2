@@ -49,7 +49,7 @@
           aria-expanded="false"
         >
           <i class="material-symbols-rounded opacity-5">account_box</i>
-          <span class="nav-link-text text-dark ms-1">Grantee Information</span>
+          <span class="nav-link-text text-dark ms-1">Applicant Information</span>
         </a>
 
         <!-- Grantee Dropdown -->
@@ -68,7 +68,7 @@
                     >person_2</i
                   ></span
                 >
-                <span class="sidenav-normal ms-1">Grantee Management</span>
+                <span class="sidenav-normal ms-1">Applicant Management</span>
               </a>
             </li>
 
@@ -82,7 +82,7 @@
                     >person_add</i
                   ></span
                 >
-                <span class="sidenav-normal ms-1">AFPCAA Management</span>
+                <span class="sidenav-normal ms-1">AFP/CAA Management</span>
               </a>
             </li>
 
@@ -105,11 +105,11 @@
 
       <li class="nav-item">
         <a
-          class="nav-link {% active_link 'application' 'bg-gradient-dark text-white' 'text-dark' %}"
+          class="nav-link {% active_link 'grantees-records' 'bg-gradient-dark text-white' 'text-dark' %}"
           href="{% url 'grantees-records' %}"
         >
           <i class="material-symbols-rounded opacity-5">forms_add_on</i>
-          <span class="nav-link-text ms-1">Application Forms</span>
+          <span class="nav-link-text ms-1">Grantee Records</span>
         </a>
       </li>
 
@@ -126,10 +126,9 @@
       <!-- Stipend Management  -->
       {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
       <li class="nav-item">
-        <a
-          class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark' %}"
-          href="{% url 'grantees-stipends' %}"
-        >
+        
+        <a class="nav-link {% active_link 'grantees-stipends || grantee-stipends' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
+
           <i class="material-symbols-rounded opacity-5">credit_card</i>
           <span class="nav-link-text ms-1">Stipend Management</span>
         </a>
@@ -263,7 +262,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary ' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -273,7 +272,7 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
@@ -321,9 +320,25 @@
                 <span class="sidenav-normal ms-1">Tuitions Summary Report</span>
               </a>
             </li>
+
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'approvals' %}"
+              >
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">list</i>
+                </span>
+                <span class="sidenav-normal ms-1">Approved Forms</span>
+              </a>
+            </li>
+
           </ul>
         </div>
       </li>
+
+      <!-- Detailed Reports  -->
+      
 
       <!-- Administration Dropdown -->
       <li class="nav-item">
