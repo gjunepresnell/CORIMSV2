@@ -47,7 +47,7 @@
               {{ form.account.label_tag }} {{ form.account }}
             </div>
             <div class="col-12 d-flex justify-content-end mt-2">
-              <a href="{% url 'tuition' %}" class="btn btn-outline-primary btn-sm">
+              <a href="{% url 'tuition-approvals' grantee.unique_id %}" class="btn btn-outline-primary btn-sm">
                 <i class="fas fa-eraser me-1"></i> Clear Filter
               </a>
             </div>
@@ -168,10 +168,7 @@
       });
     });
 
-    // Redirect to create tuition page on button click
-    $('#create-tuition').on('click', function () {
-      window.location.href = "{% url 'create-tuition' %}";
-    });
+
 
     // Filter form submission (optional if using .change trigger)
     $('#filter-form').on('submit', function (e) {

@@ -124,9 +124,7 @@
         $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
         $(this).after(footer)
         
-        $("#create-data").modalForm({
-          formURL: "{% url 'create-grantee-stipends' grantee.unique_id %}"
-        });
+
       });      
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
