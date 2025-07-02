@@ -59,7 +59,7 @@ import openpyxl
 from openpyxl.styles import Font, Alignment
 
 from tuition.models import TuitionFee
-from tuition.forms import TuitionFeeForm
+# from tuition.forms import TuitionFeeForm
 from home.functions import get_settings
 from application.models import Application
 from django.template.loader import render_to_string
@@ -68,7 +68,7 @@ from django.template.loader import render_to_string
 from xhtml2pdf import pisa
 import os
 import base64
-
+from home.decorators import allowed_users
 
 
 
