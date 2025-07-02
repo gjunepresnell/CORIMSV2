@@ -8,7 +8,7 @@
   <!-- Header content remains unchanged -->
 </div>
 <div id="content">
-  <form id="profile-form" action="" method="post" autocomplete="off" enctype="multipart/form-data">
+  <form id="profile-form" action="" novalidate method="post" autocomplete="off" enctype="multipart/form-data">
     {% csrf_token %}
 
     <!-- Form Card -->
@@ -24,14 +24,16 @@
         <div id="profile-divider"></div>
         <div id="profile-box">
           <div id="profile-container">
-            <!-- Centered Image and Names -->
-            <div id="profile-info">
+
+            <div id="profile-container" style="display: flex; align-items: left; justify-content: flex-start; gap: 20px;">
+              <!-- Profile Image -->
               <div id="profile-image-wrapper">
                 <img id="avatar-preview" 
                      src="{{ user.profile.picture.url }}" 
                      alt="User profile picture">
               </div>
-
+          
+              <!-- Full Name -->
               <div id="profile-content">
                 <h4 id="profile-fullname">
                   {{ form.first_name.value }}
@@ -43,6 +45,7 @@
                 <h5 id="profile-username">{{ user.users_profile }}</h5>
               </div>
             </div>
+
         
             <!-- Upload Section -->
             <div id="upload-section">
@@ -63,6 +66,7 @@
             </div>
           </div>          
         </div>
+        
         <div id="profile-section-divider"></div>
         <div id="profile-form-row">
           <!-- Left Column -->
@@ -95,11 +99,15 @@
               <label>User Role</label>
               <div id="user-role-list" class="form-control form-control-sm">
                 <div>
-                  {% for role in profile.roles.all %}
-                      <span>{{ role.name }}</span>
-                  {% empty %}
-                      <span>No roles found</span>
-                  {% endfor %}
+                  {% if profile %}
+                    {% if profile.role %}
+                        {{ profile.role.role }}
+                    {% else %}
+                        <p>No role found</p>
+                    {% endif %}
+                {% else %}
+                    <p>No profile found</p>
+                {% endif %}
                 </div>
               </div>
             </div>
@@ -141,9 +149,9 @@
       </div>
 
       <div id="profile-footer">
-        <button id="change-password-btn" type="button" class="theme-border-btn update-data bs-modal" data-form-url="update/{{user.id}}/">
+        <a href="update/{{user.id}}/" class="theme-border-btn">
           <i class="fas fa-pencil-alt"></i> Change Password
-        </button>
+        </a>
         <button id="update-btn" type="submit" class="theme-border-btn">Update</button>
       </div>
     </div>
@@ -158,10 +166,31 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
-<script src="{% static 'js/popper.min.js' %}"></script>
-<script src="{% static 'js/bootstrap.min.js' %}"></script>
-<link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
+{% block extra_js %}
+
+<script>
+  $(document).on('submit', '#profile-form', function (e) {
+          e.preventDefault();
+          const form = this; 
+
+          Swal.fire({
+            title: 'Are you sure?',
+            text: 'Would you like to proceed?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Proceed!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true
+          }).then((result) => {
+            if (result.isConfirmed) {
+              form.submit(); 
+            }
+          });
+        });
+
+</script>
+
+
 
 <script>
 // Preview uploaded image
@@ -254,6 +283,3 @@ document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListen
 </script>
 
 {% endblock %}
-
-
-

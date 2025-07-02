@@ -114,6 +114,10 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
 
   
   def customize_row(self, row, obj):
+    user = self.request.user
+    user_role = getattr(getattr(user, 'profile', None), 'role', None)
+    user_role_name = getattr(user_role, 'role', None)
+
     row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
     row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
     # Display AFPCAA full name properly
@@ -128,24 +132,24 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
 
 
-    row['tools'] = (
-          f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{edit_url}\'"><i class="fas fa-eye"></i> Edit</a></li>'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
-          f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
-          f'</ul></div>'
+    if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
+        # Show Edit and Delete for CSS users
+        row['tools'] = (
+            f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{edit_url}\'"><i class="fas fa-eye"></i> Edit</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+            f'</ul></div>'
         )
+    else:
+        # Show only View for other users
+        row['tools'] = (
+            f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
+            f'</ul></div>'
+        )
+
     
-    # row['tools'] = (
-    #     f'<div class="btn-group">'
-    #     f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
-    #     f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-    #     f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{view_url}\'">'
-    #     f'<i class="far fa-eye"></i> View</button>'
-    #     f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-    #     f'<i class="fas fa-trash"></i> Delete</button>'
-    #     f'</div>'
-    # )
     return row
 
 
@@ -512,6 +516,8 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
 
   def get_initial_queryset(self, request=None):
     queryset = super().get_initial_queryset(request)
+    
+
 
     afpcaa = self.request.GET.get('afpcaa', None)
     if afpcaa:
@@ -525,17 +531,27 @@ class AFPCAAAjaxDatatableView(AjaxDatatableView):
     return queryset
 
   def customize_row(self, row, obj):
+    user = self.request.user
+    user_role = getattr(getattr(user, 'profile', None), 'role', None)
+    user_role_name = getattr(user_role, 'role', None)
+
+
     edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})
 
-    row['tools'] = (
-        f'<div class="btn-group">'
-        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
-        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-        f'<i class="fas fa-trash"></i> Delete</button>'
-        f'</div>'
-    )
+    if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
+        row['tools'] = (
+            f'<div class="btn-group">'
+            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
+            f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+            f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+            f'<i class="fas fa-trash"></i> Delete</button>'
+            f'</div>'
+        )
+    else:
+        row['tools'] = (
+           
+        )
     return row
 
 
@@ -728,19 +744,26 @@ class GuardianAjaxDatatableView(AjaxDatatableView):
     
     return queryset
   def customize_row(self, row, obj):
+    user = self.request.user
+    user_role = getattr(getattr(user, 'profile', None), 'role', None)
+    user_role_name = getattr(user_role, 'role', None)
+
     edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
 
 
-    
-    row['tools'] = (
-        f'<div class="btn-group">'
-        f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
-        f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-        f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-        f'<i class="fas fa-trash"></i> Delete</button>'
-        f'</div>'
-    )
+    if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
+        row['tools'] = (
+            f'<div class="btn-group">'
+            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
+            f'<i class="fas fa-pencil-alt"></i> Edit</button>'
+            f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
+            f'<i class="fas fa-trash"></i> Delete</button>'
+            f'</div>'
+        )
+    else:
+        row['tools'] = (
+        )
     return row
   
 
