@@ -9,7 +9,7 @@ class CustomApplicationModelChoiceField(ModelChoiceField):
     return f"{obj.profile} ({obj.status})"
   
 class CreateStipendForm(BSModalModelForm):
-  application = CustomApplicationModelChoiceField(queryset=Application.objects.all(), label="Application", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  application = CustomApplicationModelChoiceField(queryset=Application.objects.order_by('profile_id', '-created_at').distinct('profile_id'), label="Application", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   batch_file = forms.ModelChoiceField(queryset=BatchFile.objects.all(), label="Batch File", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   mode_payment = forms.ModelChoiceField(queryset=Mode.objects.all(), label="Mode of Payment", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   stipend_source = forms.ModelChoiceField(queryset=StipendSource.objects.all(), label="Stipend Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
