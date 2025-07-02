@@ -68,7 +68,7 @@ from django.template.loader import render_to_string
 from xhtml2pdf import pisa
 import os
 import base64
-
+from home.decorators import allowed_users
 
 
 

@@ -149,5 +149,41 @@
         });
       });
     });
-  </script>
-  {% endblock extra_js %}
+
+    // Redirect to create tuition page on button click
+    $('#create-tuition').on('click', function () {
+      window.location.href = "{% url 'create-tuition' %}";
+    });
+
+    // Filter form submission (optional if using .change trigger)
+    $('#filter-form').on('submit', function (e) {
+      e.preventDefault();
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+
+    // Clear filters
+    $('#clear-filter').on('click', function () {
+      $('#filter-form')[0].reset();
+      $('#filter-form select').val(null).trigger('change');
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+
+    // Auto-filter on change
+    $('#filter-form select, #filter-form input').on('change', function () {
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+  });
+
+  $('#tbl_data').on('draw.dt', function () {
+  $('.update-data').each(function () {
+    $(this).modalForm({ formURL: $(this).data('form-url') });
+  });
+
+  $('.delete-data').each(function () {
+    $(this).modalForm({ formURL: $(this).data('form-url'), isDeleteForm: true });
+  });
+});
+
+</script>
+
+{% endblock %}
