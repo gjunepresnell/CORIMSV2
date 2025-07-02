@@ -1266,6 +1266,7 @@ def profile(request):
   form = UpdateMyUserForm(instance=user)
   template = 'pages/profile.html'
   
+  
   if request.method == 'POST':
     form = UpdateMyUserForm(request.POST, instance=user)
     profile = Profile.objects.get(user=int(uid))

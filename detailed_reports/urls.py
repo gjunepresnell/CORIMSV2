@@ -15,7 +15,8 @@ urlpatterns = [
 
     # Tuition
     path('tuitions-approvals/<uuid:grantee_uuid>', views.grantee_tuitions, name='tuition-approvals'),
-    path('tuitions-approvals/all/', TuitionApprovalAjaxDatatableView.as_view(), name='tuition-approvals-all'),
+    path('tuitions-approvals/all/<uuid:grantee_uuid>', views.TuitionApprovalAjaxDatatableView.as_view(), name="approval-grantee-tuitions"),
+    # path('tuitions-approvals/all/', TuitionApprovalAjaxDatatableView.as_view(), name='tuition-approvals-all'),
 
     # Tuition PDF
     path('tuitions-approvals-pdf/<uuid:grantee_uuid>', views.grantee_tuitions_pdf, name='tuition-approvals-pdf'),

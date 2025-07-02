@@ -198,7 +198,7 @@
 
 
       <div id="profile-divider"></div>
-      <h4>List of Applications:</h4>
+      <h4>List of Records:</h4>
 
         <div class="card card-{{ options.theme_color }} card-outline">
           <div class="card-body table-responsive">
@@ -262,6 +262,7 @@
       $('#tbl_data').on('initComplete', function (event, table) {
         $('.dataTables_filter').empty()
         $('.datatable-column-filter-row').remove();
+        $('.dt-search').remove();
         
       });
       

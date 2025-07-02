@@ -50,36 +50,7 @@
             </div>
           </div>
         </div>
-        <div class="card mt-3">
-          <div class="card-header p-2 ps-3">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="text-sm mb-0 text-capitalize">Total Stipends</p>
-                <h4 class="mb-0">{{ num_stipends }}</h4>
-              </div>
-              <div class="icon icon-md icon-shape bg-gradient-dark shadow-dark shadow text-center border-radius-lg">
-                <i class="material-symbols-rounded opacity-10">format_list_numbered</i>
-              </div>
-            </div>
-          </div>
-          <div class="card-footer p-2 ps-3">
-          </div>
-        </div>
-        <div class="card mt-3">
-          <div class="card-header p-2 ps-3">
-            <div class="d-flex justify-content-between">
-              <div>
-                <p class="text-sm mb-0 text-capitalize">Total Amount</p>
-                <h4 class="mb-0">{{ total_amount }}</h4>
-              </div>
-              <div class="icon icon-md icon-shape bg-gradient-dark shadow-dark shadow text-center border-radius-lg">
-                <i class="material-symbols-rounded opacity-10">payments</i>
-              </div>
-            </div>
-          </div>
-          <div class="card-footer p-2 ps-3">
-          </div>
-        </div>
+        
       </div>
       <div class="col-9">
         <div class="card">
@@ -124,9 +95,7 @@
         $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
         $(this).after(footer)
         
-        $("#create-data").modalForm({
-          formURL: "{% url 'create-grantee-stipends' grantee.unique_id %}"
-        });
+        
       });      
 
       $('#tbl_data').on('draw.dt', function (table, settings) {
