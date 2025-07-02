@@ -76,3 +76,12 @@ class StipendStatusForm(BSModalModelForm):
   class Meta:
     model = Stipend
     fields = ['payment_status', ]
+
+class StipendFilterForm(forms.Form):
+  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  mode_payment = forms.ModelChoiceField(queryset=Mode.objects.all(), label="Mode of Payment", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  stipend_source = forms.ModelChoiceField(queryset=StipendSource.objects.all(), label="Stipend Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  payment_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Payment Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  date_processed = forms.DateField(label='Date Processed', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}), required=False)
+  period_covered = forms.CharField(label='Period Covered', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=False)
+  amount = forms.FloatField(label='Amount', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=False)
