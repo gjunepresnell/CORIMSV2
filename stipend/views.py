@@ -94,8 +94,8 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
         row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
     row['amount'] = f'{format_currency(obj.amount)}'
     
+    view_url = reverse('view-grantee-stipend', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
     if obj.payment_status.status != 'Paid':
-      view_url = reverse('view-grantee-stipend', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
       update_url = reverse('update-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
       delete_url = reverse('delete-grantee-stipends', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
       row['tools'] = (
@@ -109,6 +109,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
       print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
       row['tools'] = (
         f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
         f'<li><a href="{ print_stipend_url }" type="button" class="dropdown-item print-data text-info" target="_blank"><i class="fas fa-print"></i> Print</a></li>'
         f'</ul></div>'
       )
