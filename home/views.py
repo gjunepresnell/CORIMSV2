@@ -64,8 +64,8 @@ def index(request):
   active_grantees = new_count + continuing_count
 
   pending_app = Application.objects.filter(status__app_status__icontains="Pending").count()
-  doc_pending_review = Application.objects.filter(status__app_status__icontains="Document Pending Review").count()
-  # total_grantees = GranteeProfile.objects.count()
+  doc_pending_review = Application.objects.filter(status__app_status__icontains="Incomplete Requirements").count()
+  total_grantees = GranteeProfile.objects.count()
 
   #Dashboard Summary
   current_year = datetime.datetime.now().year
@@ -139,7 +139,8 @@ def index(request):
   context = {
     'segment' : 'Home',
     'options': get_settings(),
-    'total_grantees': total_grantees_current_year,
+    'total_grantees': total_grantees,
+    # 'total_grantees': total_grantees_current_year,
     'active_grantees': active_grantees,
     'pending_app': pending_app,
     'programs': programs,
