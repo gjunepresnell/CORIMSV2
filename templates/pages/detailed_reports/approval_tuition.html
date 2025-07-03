@@ -7,7 +7,7 @@
   <div class="row">
     <div class="ms-3">
       <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }}
-        <small class="font-weight-normal h5 ms-1">Tuition Information</small>
+        <small class="font-weight-normal h5 ms-1">Report Generation</small>
       </h3>
     </div>
 
@@ -24,6 +24,19 @@
         Filter Tuition Records
       </button>
     </h2>
+    <div class="row gx-4 mb-2">
+      <div class="col-auto">
+        <div class="avatar avatar-xl position-relative">
+          <img src="{{ grantee.picture.url }}" alt="profile_image" class="w-100 border-radius-lg shadow-sm">
+        </div>
+      </div>
+      <div class="col-auto my-auto">
+        <div class="h-100">
+          <h5 class="mb-1">{{ grantee.firstname }} {{ grantee.lastname }}</h5>
+          <p class="mb-0 font-weight-normal text-sm"><span class="badge rounded-pill bg-secondary">{{ grantee.grantee_status }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.program }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.educ_level }}</span></p>
+        </div>
+      </div>
+    </div>
     <div id="collapseFilter" class="accordion-collapse collapse" aria-labelledby="filterHeading" data-bs-parent="#filterAccordion">
       <div class="accordion-body">
         <form method="get" id="filter-form">
@@ -202,3 +215,73 @@
 </script>
 
 {% endblock %}
+
+
+
+  {% block extra_js %}
+  <script>
+    $(document).ready(function () {
+      $('#tbl_data').on('initComplete', function (event, table) {
+        $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
+        $(this).closest('.dt-container').find('.dt-search').remove()
+        var footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>')
+        $(this).closest('.dt-container').find('.dt-info').appendTo(footer)
+        $(this).closest('.dt-container').find('.dt-paging').appendTo(footer)
+        $(this).after(footer)
+        
+
+      });      
+
+      $('#tbl_data').on('draw.dt', function (table, settings) {
+        $(".view-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), modalID: '#modal-xl', });
+        });
+
+        $(".update-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), modalID: '#modal-xl', });
+        });
+
+        $(".delete-data").each(function () {
+          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+        });
+      });
+
+      AjaxDatatableViewUtils.initialize_table(
+        $('#tbl_data'),
+        "{% url 'approval-grantee-stipends' grantee.unique_id %}",
+        {
+          processing: false,
+          autoWidth: false,
+          full_row_select: false,
+          scrollX: false
+        }, {},
+      );
+      
+      $.each($('[name="message[]"]'), function () {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val(),
+        });
+      })
+
+      $(document).on('submit', '#form-data', function (e) {
+        e.preventDefault();
+        const form = this; 
+
+        Swal.fire({
+          title: 'Are you sure?',
+          text: 'Would you like to proceed?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Proceed!',
+          cancelButtonText: 'No, cancel!',
+          reverseButtons: true
+        }).then((result) => {
+          if (result.isConfirmed) {
+            form.submit(); 
+          }
+        });
+      });
+    });
+  </script>
+  {% endblock extra_js %}
