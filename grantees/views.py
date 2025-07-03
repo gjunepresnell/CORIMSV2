@@ -98,13 +98,9 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     grantee = self.request.GET.get('grantee', None)
     if grantee:
         queryset = queryset.filter(id=grantee)
-    
-    
     status = self.request.GET.get('grantee_status', None)
     if status:
         queryset = queryset.filter(grantee_status=status)
-
-
     afpcaa = self.request.GET.get('grantee_afpcaa', None)
     if afpcaa:
         queryset = queryset.filter(grantee_afpcaa=afpcaa)
