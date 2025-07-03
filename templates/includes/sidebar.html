@@ -211,7 +211,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -221,8 +221,7 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-summary || applications-summary || tuitions-summary || stipend-summary || approvals' 'show' %}"
-
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
@@ -245,7 +244,7 @@
             </li>
 
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'applications-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+              <a class="nav-link {% active_link 'application-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'application-summary' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">fact_check</i>
                 </span>
@@ -271,6 +270,26 @@
               </a>
             </li>
 
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'partner-schools' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'partner-schools' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">two_pager_store</i>
+                </span>
+                <span class="sidenav-normal ms-1">Partner Schools</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'approvals' %}"
+              >
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">list</i>
+                </span>
+                <span class="sidenav-normal ms-1">Approved Forms</span>
+              </a>
+            </li>
           </ul>
         </div>
       </li>

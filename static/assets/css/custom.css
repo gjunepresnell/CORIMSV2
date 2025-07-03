@@ -1,3 +1,13 @@
+input[type="date"].form-control:focus,
+input[type="date"].form-control:active {
+    border: 1px solid #ced4da; /* or your preferred color */
+    box-shadow: none;
+    outline: none;
+}
+.form-control {
+    border: 1px solid #ced4da !important;
+}
+
 #profile-header {
     max-width: 100%;
     margin: 0 auto;
