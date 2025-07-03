@@ -63,8 +63,8 @@ class TuitionStatusForm(BSModalModelForm):
 
 
 class CustomApplicationModelChoiceField(ModelChoiceField):
-    def label_from_instance(self, obj):
-        return f"{obj.profile} ({obj.status})"
+  def label_from_instance(self, obj):
+    return f"{obj.profile} ({obj.program} | {obj.schoolyr_approved} | {obj.course} | {obj.educ_level} | {obj.educyr_level})"
   
 class CreateTuitionForm(BSModalModelForm):
   application = CustomApplicationModelChoiceField(queryset=Application.objects.all(), label="Application", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
