@@ -145,7 +145,7 @@
         const tuition_source = $('#id_tuition_source').val();
         const start_date = $('#id_start_date').val();
         const end_date = $('#id_end_date').val();
-        const url = `all/?stipend_status=${tuition_status}&stipend_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}`;
+        const url = `all/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}`;
         $('#tbl_data').DataTable().ajax.url(url).load();
     }
 
@@ -174,8 +174,8 @@
 
       //Print Data
       $(document).on('click', '#print-data', function () {
-        const stipend_status = $('#id_stipend_status').val();
-        const stipend_source = $('#id_stipend_source').val();
+        const tuition_status = $('#id_tuition_status').val();
+        const tuition_source = $('#id_tuition_source').val();
         const start_date = $('#id_start_date').val();
         const end_date = $('#id_end_date').val();
 
@@ -212,7 +212,7 @@
         }
 
         // Construct URL with query parameters
-        const url = `/stipend-summary-report/?stipend_status=${stipend_status}&stipend_source=${stipend_source}&start_date=${start_date}&end_date=${end_date}`;
+        const url = `/tuition-summary-report/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}`;
 
         // Open PDF in a new tab
         window.open(url, '_blank');

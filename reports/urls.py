@@ -29,6 +29,6 @@ urlpatterns = [
 
     # Tuition Summary
     path('tuition-summary/', views.tuition_summary, name="tuition-summary"),
-    #path('tuition-summary/all/', views.TuitionSummaryAjaxDatatableView.as_view(), name="view-tuition-summary"),
-    #path('tuition-summary-report/', views.tuition_summary_report, name='tuition-summary-report'),
+    path('tuition-summary/all/', views.TuitionSummaryAjaxDatatableView.as_view(), name="view-tuition-summary"),
+    path('tuition-summary-report/', views.tuition_summary_report, name='tuition-summary-report'),
 ]

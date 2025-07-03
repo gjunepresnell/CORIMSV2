@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EBSO GIMS | Tuition Summary Report</title>
+    <style>
+        @page {
+            size: 13in 8.5in landscape;
+            margin: 0.5in 0.2in 0.5in;
+
+            @frame footer_page_number{
+                -pdf-frame-content: footer_page_number;
+                bottom: 0px;
+                height: 20px;
+                margin: 0in 0.2in 0in;
+            }
+
+            @frame footer_content{
+                -pdf-frame-content: footer_content;
+                bottom: 5px;
+                height: 40px;
+                margin: 0.2in 0in 0in;
+            }
+
+            @frame header_content{
+                -pdf-frame-content: header_content;
+                top: 20px;
+                height: 40px;
+                margin: 0in 0.2in 0in;
+            }
+        }
+        body { font-family: Arial, sans-serif; font-size: 11px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.no-border, 
+        table.no-border td {
+            border: none !important;
+        }
+
+        table.has-border, table.has-border td, th, td { border: 1px solid #000; padding: 3px; text-align: left; }
+        table.has-border th {background-color: #add8e6;}
+        th { background-color: #f2f2f2; }
+        .header { font-size: 14px; font-weight: bold; text-align: center; margin-top: 20px; }
+        .period { font-size: 14px; font-weight: normal; text-align: center;}
+
+        /* Specific Widths for Columns */
+        .col-number { width: 3%;}
+        .col-fullname { width: 16%;}
+        .col-source { width: 10%;}
+        .col-bank { width: 8%;}
+        .col-account { width: 13%;}
+        .col-or { width: 9%;}
+        .col-amount { width: 8%;}
+        .col-acountant { width: 10%;}
+        .col-period { width: 8%;}
+        .col-status { width: 8%;}
+    </style>
+</head>
+<body>
+    <div id="header_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+    </div>
+
+    <div class="header-container" style="text-align: center;">
+        <table style="width: fit-content;">
+            <tr>
+                {% if image_afp_base64 %}
+                <td style="text-align: right; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+                <td style="width: 50%; border-style: none;">
+                    <div style="font-size: 13px; text-align: center; margin: 0; padding: 0;">ARMED FORCES OF THE PHILIPPINES</div>
+                    <div style="font-size: 15px; text-align: center; margin: 0; padding: 0;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Phones - (02)426-2239 Telefax - (02)912-9606; AFPTEX - (774)8724/6009/6010</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Email: <span style="text-decoration: underline; color: #0000EE;">afpebso@gmail.com</span></div>
+                </td>
+                {% if image_ima_base64 %}
+                <td style="text-align: left; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+            </tr>
+        </table>
+    </div>
+
+    <div class="header">
+        TUITION SUMMARY REPORT
+    </div>
+
+    {% if start_date != "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ start_date }} - {{ end_date }}
+        </div>
+    {% elif start_date != "N/A" and end_date == "N/A" %}
+        <div class="period">
+            As of: {{ start_date }}
+        </div>
+    {% elif start_date == "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ end_date }}
+        </div>
+    {% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th class="col-number" style="text-align: center; font-size: large;">NR</th>
+                <th class="col-fullname" style="text-align: center; font-size: large;">GRANTEE NAME</th>
+                <th class="col-source" style="text-align: center; font-size: large;">TUITION SOURCE</th>
+                <th class="col-bank" style="text-align: center; font-size: large;">BANK NAME</th>
+                <th class="col-account" style="text-align: center; font-size: large;">ACCOUNT NUMBER</th>
+                <th class="col-or" style="text-align: center; font-size: large;">OR DATE</th>
+                <th class="col-amount" style="text-align: center; font-size: large;">AMOUNT</th>
+                <th class="col-accountant" style="text-align: center; font-size: large;">ACCOUNTANT</th>
+                <th class="col-period" style="text-align: center; font-size: large;">PERIOD COVERED</th>
+                <th class="col-status" style="text-align: center; font-size: large;">STATUS</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in tuition %}
+            <tr>
+                <td style="text-align: center;">{{ forloop.counter }}</td>
+                <td style="text-align: left;">{{ item.application.profile }}</td>
+                <td style="text-align: center;">{{ item.tuition_source.tuition_name }}</td>
+                <td style="text-align: center;">{{ item.bank_name }}</td>
+                <td style="text-align: center;">{{ item.acct_number }}</td>
+                <td style="text-align: center; width: 9%;">{% if item.or_date %}{{ item.or_date|date:"d F Y" }}{% else %}None{% endif %}</td>
+                <td style="text-align: center;">{{ item.formatted_amount }}</td>
+                <td style="text-align: left;">{{ item.accountant }}</td>
+                <td style="text-align: center;">{{ item.period_covered }}</td>
+                <td style="text-align: center;">{{ item.payment_status.status }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <table class="no-border">
+        <tr>
+            <td>
+                <!-- Total Grantees per Payment Status -->
+                <table class="has-border">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; font-size: large;">STATUS</th>
+                            <th style="text-align: center; font-size: large;">NUMBER OF GRANTEES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for status, count in status_counts.items %}
+                        <tr>
+                            <td style="text-align: center;">{{ status|upper }}</td>
+                            <td style="text-align: center;">{{ count }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">TOTAL</td>
+                            <td style="text-align: center; font-weight: bold;">{{ total_count }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+            <td>
+                <!-- Total Amount per Payment Status -->
+                <table class="has-border">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; font-size: large;">STATUS</th>
+                            <th style="text-align: center; font-size: large;">TUITION TOTAL AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for status, amount in status_amounts.items %}
+                        <tr>
+                            <td style="text-align: center;">{{ status|upper }}</td>
+                            <td style="text-align: center;">{{ amount }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">TUITION GRAND TOTAL</td>
+                            <td style="text-align: center; font-weight: bold;">{{ grand_total_amount }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+
+    <div id="footer_page_number" style="text-align: right; font-style: italic, bold; font-size: 10px;">
+        Page <pdf:pagenumber> of <pdf:pagecount>
+    </div>
+    
+    <div id="footer_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Core Values: Honor, Service, Patriotism
+    </div>
+</body>
+</html>
