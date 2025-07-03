@@ -80,6 +80,7 @@ class CRUDEventAjaxDatatableView(AjaxDatatableView):
     {'name': 'content_type', 'title': 'Content Type', 'className': 'text-center', 'searchable': True},
     {'name': 'object_id', 'title': 'Object ID', 'className': 'text-center', 'searchable': False},
     {'name': 'object_repr', 'title': 'Object Repr', 'className': 'text-center', 'searchable': True},
+    {'name': 'changed_fields', 'title': 'Changed Fields', 'className': 'text-center', 'searchable': True},
 ]
     
 def get_initial_queryset(self, request=None):
