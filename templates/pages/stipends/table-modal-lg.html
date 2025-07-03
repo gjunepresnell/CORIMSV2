@@ -80,7 +80,7 @@
   <script>
     function clearFilter() {
       $('#form-search')[0].reset();
-      $('#filter-form select').val(null).trigger('change');
+      $('#form-search select').val(null).trigger('change');
       $('#tbl_data').DataTable().ajax.reload(null, false);
     }
     $(document).ready(function() {
