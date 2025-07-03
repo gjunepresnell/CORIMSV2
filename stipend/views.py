@@ -106,7 +106,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
         f'</ul></div>'
       )
     else:
-      print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+      print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
       row['tools'] = (
         f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
         f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'

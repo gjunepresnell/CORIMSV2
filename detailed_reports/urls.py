@@ -11,7 +11,7 @@ urlpatterns = [
     # Link to Grantee's Stipend to PDF  
     #path('grantee/view/<uuid:unique_id>/', views.granteerecords, name="view-grantee"),
     # Stipend PDF
-    path('stipends-approvals-pdf/<uuid:grantee_uuid>', views.grantee_stipends_pdf, name='stipends-approvals-pdf'),
+    path('stipends-approvals-pdf/<int:pk>/<uuid:grantee_uuid>', views.grantee_stipends_pdf, name='stipends-approvals-pdf'),
 
     # Tuition
     path('tuitions-approvals/<uuid:grantee_uuid>', views.grantee_tuitions, name='tuition-approvals'),
@@ -20,6 +20,6 @@ urlpatterns = [
 
     # Tuition PDF
     path('tuitions-approvals-pdf/<uuid:grantee_uuid>', views.grantee_tuitions_pdf, name='tuition-approvals-pdf'),
-    path('tuitions-approvals-pdf/<uuid:grantee_uuid>', grantee_tuitions_pdf, name='tuitions-approvals-pdf'),
+    path('tuitions-approvals-pdf/<int:pk>/<uuid:grantee_uuid>', grantee_tuitions_pdf, name='tuitions-approvals-pdf'),
     
 ]
