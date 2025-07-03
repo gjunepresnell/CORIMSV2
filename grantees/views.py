@@ -127,7 +127,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
     view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
     stipend_url = reverse('view-grantee-stipends-data', kwargs={'grantee_uuid': obj.unique_id})
-
+    tuition_url = reverse('view-grantee-tuition-data', kwargs={'grantee_uuid': obj.unique_id})
 
     if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
         # Show Edit and Delete for CSS users
@@ -143,7 +143,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
             f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{edit_url}\'"><i class="fas fa-eye"></i> Edit</a></li>'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-credit-card"></i> Stipends</a></li>'
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{tuition_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
             f'{delete_option}'
             f'</ul></div>'
         )

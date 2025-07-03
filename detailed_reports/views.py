@@ -73,7 +73,7 @@ from home.decorators import allowed_users
 
 
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def approved_forms(request):
   #template = 'pages/stipends/table-modal-lg.html'
@@ -129,7 +129,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   
 #----------------------------Stipend-------------------------------------------------
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 def grantee_stipends(request, grantee_uuid):
   grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
@@ -259,7 +259,7 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
       else:
         #row['tools'] = 'B'
         row['tools'] = (
-          f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.open(\'{print_stipend_url}\', \'_blank\')">'
+          f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{print_stipend_url}\'">'
           f'<i class="fas fa-wallet"></i> Print</button>'
         )
     else:
@@ -275,17 +275,17 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
   
 # Print Grantee Stipend PDF
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
-def grantee_stipends_pdf(request, grantee_uuid):
-    
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
+def grantee_stipends_pdf(request, pk, grantee_uuid):
     # Get Application
-    try:
-        record = Application.objects.get(profile__unique_id=grantee_uuid)
-    except Application.DoesNotExist:
-        return HttpResponse('Grantee not found', status=404)
+    # try:
+    #     record = Application.objects.get(profile__unique_id=grantee_uuid)
+    # except Application.DoesNotExist:
+    #     return HttpResponse('Grantee not found', status=404)
 
     # Get related Stipend
-    stipend = Stipend.objects.filter(application=record).order_by('created_at').first()
+    stipend = Stipend.objects.get(id=pk)
+    record = Application.objects.get(id=stipend.application.id)
 
     # Logos
     image_path_ebso = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_ebso.png")
@@ -335,7 +335,7 @@ def grantee_stipends_pdf(request, grantee_uuid):
 #----------------- Tuition Fee ------------------------------------
 
 @login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
+@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
 def grantee_tuitions(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
     application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
@@ -362,10 +362,10 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
         {'name': 'id', 'visible': False, 'orderable': True},
         {'name': 'application', 'visible': True},
         {'name': 'tuition_source', 'visible': True},
-        {'name': 'payment_status', 'visible': True},
+        {'name': 'status', 'visible': True},
         {'name': 'date_processed', 'visible': True},
         {'name': 'payment_number', 'visible': True},
-        {'name': 'acct_number', 'visible': True},
+        {'name': 'account', 'visible': True},
         {'name': 'credits', 'title': 'Credits', 'visible': True, 'searchable': True, 'orderable': False},
         {'name': 'debits', 'title': 'Debits', 'visible': True, 'searchable': True, 'orderable': False},
         {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
@@ -376,8 +376,9 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
         
         row['tools'] = (
             '<div class="btn-group">'
-            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.open(\'{print_tuition_url}\', \'_blank\')">'
+            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{print_tuition_url}\'">'
             f'<i class="fas fa-wallet"></i> Print</button>'
+
 
             '</div>'
         )
@@ -394,10 +395,10 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
 # Print Grantee Tuition PDF
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
-def grantee_tuitions_pdf(request, grantee_uuid):
-    grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
-    application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
-    tuitions = TuitionFee.objects.filter(application__profile=grantee, is_active=True).order_by('-created_at')
+def grantee_tuitions_pdf(request, pk, grantee_uuid):
+    tuitions = TuitionFee.objects.get(id=pk)
+    application = Application.objects.get(id=tuitions.application.id)
+    grantee = GranteeProfile.objects.get(id=application.profile.id)
 
     # Handle profile picture
     if grantee.picture and grantee.picture.path:
