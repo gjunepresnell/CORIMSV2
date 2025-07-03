@@ -79,3 +79,12 @@ class CreateTuitionForm(BSModalModelForm):
   class Meta:
     model = TuitionFee
     fields = ['application', 'batch_file', 'mode_payment', 'tuition_source', 'date_processed', 'period_covered', 'amount', 'amount_words',]
+
+class TuitionFilterForm(forms.Form):
+  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  mode_payment = forms.ModelChoiceField(queryset=Mode.objects.all(), label="Mode of Payment", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  tuition_source = forms.ModelChoiceField(queryset=TuitionSource.objects.all(), label="Tuition Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  payment_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Payment Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  date_processed = forms.DateField(label='Date Processed', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}), required=False)
+  period_covered = forms.CharField(label='Period Covered', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=False)
+  amount = forms.FloatField(label='Amount', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=False)

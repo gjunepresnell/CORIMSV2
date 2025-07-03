@@ -40,6 +40,7 @@ def tuition(request):
     'segment' : 'Tuition',
     'uri' : 'grantee-tuition',
     'options': get_settings(),
+    'form': TuitionFilterForm(),
   }
   return render(request, template, context)
 
@@ -87,47 +88,57 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
   def customize_row(self, row, obj):
     grantee_url = reverse('view-grantee-tuition-data', kwargs={'grantee_uuid': obj.application.profile.unique_id})
     row['grantee'] = f'<a href="#" class="text-primary text-gradient font-weight-bold bs-modal view-grantee-tuition" data-form-url="{grantee_url}">{obj.application.profile}</a>'
-
     if obj.payment_status:
-        status = obj.payment_status.status.strip().lower()
-        if status == 'paid':
-            row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
-        elif status == 'pending':
-            row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
-        else:
-            row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
-
+      if obj.payment_status.status == 'Paid':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
+      elif obj.payment_status.status == 'Pending':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
+      else:
+        row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
     row['amount'] = f'{format_currency(obj.amount)}'
-    view_url = reverse('view-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
-    tools = (
-        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}">'
-        f'<i class="fas fa-eye"></i> View</a></li>'
-    )
-
-    if status != 'paid':
-        update_url = reverse('update-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
-        delete_url = reverse('delete-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
-        tools += (
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}">'
-            f'<i class="fas fa-edit"></i> Update</a></li>'
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}">'
-            f'<i class="fas fa-trash"></i> Delete</a></li>'
-        )
-
-    row['tools'] = (
-        f'<div class="dropdown">'
-        f'<button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
-        f'<i class="fas fa-sliders-h"></i></button>'
-        f'<ul class="dropdown-menu">{tools}</ul></div>'
-    )
-
+    
+    view_url = reverse('view-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+    if obj.payment_status.status != 'Paid':
+      update_url = reverse('update-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+      delete_url = reverse('delete-grantee-tuition', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id, })
+      row['tools'] = (
+        f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" data-form-url="{update_url}"><i class="fas fa-edit"></i> Update</a></li>'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+        f'</ul></div>'
+      )
+    else:
+      print_tuition_url = reverse('tuition-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+      row['tools'] = (
+        f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
+        f'<li><a href="{ print_tuition_url }" type="button" class="dropdown-item print-data text-info" target="_blank"><i class="fas fa-print"></i> Print</a></li>'
+        f'</ul></div>'
+      )
     return row
-
   
   def get_initial_queryset(self, request=None):
-    qs = super().get_initial_queryset(request)
+    qs = super().get_initial_queryset(request=request)
+    if not getattr(request, 'REQUEST', None):
+      request.REQUEST = request.GET if request.method=='GET' else request.POST
+    if 'grantee' in request.REQUEST and request.REQUEST.get('grantee'):
+      qs = qs.filter(application__profile=int(request.REQUEST.get('grantee')))
+    if 'mode_payment' in request.REQUEST and request.REQUEST.get('mode_payment'):
+      qs = qs.filter(mode_payment=int(request.REQUEST.get('mode_payment')))
+    if 'tuition_source' in request.REQUEST and request.REQUEST.get('tuition_source'):
+      qs = qs.filter(tuition_source=int(request.REQUEST.get('tuition_source')))
+    if 'payment_status' in request.REQUEST and request.REQUEST.get('payment_status'):
+      qs = qs.filter(payment_status=int(request.REQUEST.get('payment_status')))
+    if 'date_processed' in request.REQUEST and request.REQUEST.get('date_processed'):
+      qs = qs.filter(date_processed=request.REQUEST.get('date_processed'))
+    if 'period_covered' in request.REQUEST and request.REQUEST.get('period_covered'):
+      qs = qs.filter(period_covered__icontains=request.REQUEST.get('period_covered'))
+    if 'amount' in request.REQUEST and request.REQUEST.get('amount'):
+      qs = qs.filter(amount__icontains=request.REQUEST.get('amount'))
     qs = qs.filter(is_active=True).order_by('-updated_at')
     return qs
+
 
 class TuitionCreateView(BSModalCreateView):
   model = TuitionFee
