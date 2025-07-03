@@ -18,14 +18,14 @@
             <div class="col-auto my-auto">
               <div class="h-100">
                 <h5 class="mb-1">{{ granteeprofile.firstname }} {{ granteeprofile.lastname }}</h5>
-                <p class="mb-0 font-weight-normal text-sm"><span class="badge rounded-pill bg-secondary">{{ granteeprofile.grantee_status }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.program }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.educ_level }}</span></p>
+                <p class="mb-0 font-weight-normal text-sm"><span class="badge rounded-pill bg-secondary">{{ granteeprofile.grantee_status }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.program }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.educ_level }}</span>&nbsp;<span class="badge rounded-pill bg-secondary">{{ application.educyr_level }}</span></p>
               </div>
             </div>
           </div>
           <div class="card card-plain h-100">
             <div class="card-body p-0">
               <ul class="list-group">
-                <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong class="text-dark">Full Name:</strong>&nbsp; {{ grantee }}</li>
+                <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong class="text-dark">Full Name:</strong>&nbsp; {{ granteeprofile }}</li>
                 {% if granteeprofile.cp_number %}
                 <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Mobile:</strong> &nbsp;{{ granteeprofile.cp_number }}</li>
                 {% endif %}
@@ -34,6 +34,12 @@
                 {% endif %}
                 {% if granteeprofile.dob %}
                 <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Date of Birth:</strong> &nbsp;{{ granteeprofile.dob }}</li>
+                {% endif %}
+                {% if application.schoolyr_approved %}
+                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">School Year:</strong> &nbsp;{{ application.schoolyr_approved }}</li>
+                {% endif %}
+                {% if application.app_school %}
+                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">School:</strong> &nbsp;{{ application.app_school }}</li>
                 {% endif %}
               </ul>
             </div>
