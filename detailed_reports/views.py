@@ -388,7 +388,7 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
 # @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
 def grantee_tuitions_pdf(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
-    application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
+    application = Application.objects.filter(profile=grantee).order_by('-created_at')
     tuitions = TuitionFee.objects.filter(application__profile=grantee, is_active=True).order_by('-created_at')
 
     # Handle profile picture

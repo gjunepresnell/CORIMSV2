@@ -130,15 +130,25 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
     edit_url = reverse('update-grantee', kwargs={'unique_id': obj.unique_id})
     delete_url = reverse('delete-grantee', kwargs={'unique_id': obj.unique_id})
     view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
+    stipend_url = reverse('view-grantee-stipends-data', kwargs={'grantee_uuid': obj.unique_id})
 
 
     if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
         # Show Edit and Delete for CSS users
+        delete_option = ""
+        if str(obj.grantee_status) == "Inactive":
+            delete_option = (
+                f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}">'
+                f'<i class="fas fa-trash"></i> Delete</a></li>'
+            )
+        
         row['tools'] = (
             f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{edit_url}\'"><i class="fas fa-eye"></i> Edit</a></li>'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal text-danger delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-credit-card"></i> Stipends</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
+            f'{delete_option}'
             f'</ul></div>'
         )
     else:
@@ -146,6 +156,8 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
         row['tools'] = (
             f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-credit-card"></i> Stipends</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
             f'</ul></div>'
         )
 
@@ -475,84 +487,7 @@ def load_barangays(request):
 
 #AFPCAA view==========================================================
 
-@login_required(login_url='login')
-#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
-def afpcaa(request):
-  form_class = AFPCAAListForm
-  template = 'pages/grantees/afpcaa.html'
-  context = {
-    'form': form_class,
-    'segment' : 'AFPCAA',
-    'title' : 'AFP/CAA',
-    'uri' : 'afpcaa',
-    'options': get_settings(),
-    
-  }
-  return render(request, template, context)
 
-  
-
-
-class AFPCAAAjaxDatatableView(AjaxDatatableView):
-  model = AFPCAA
-  title = 'AFPCAA'
-  
-  initial_order = ["id", "asc"], 
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    # AjaxDatatableView.render_row_tools_column_def(),
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'afpcaa', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
-    {'name': 'afpcaa_sex', 'visible': True, 'width': '250px' },
-    {'name': 'afpcaa_dob', 'title': 'Date of Birth', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
-    {'name': 'afpcaa_cp_number', 'visible': True, 'width': '250px' },
-    {'name': 'afpcaa_civil_status', 'visible': True, 'width': '250px' },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
-    
-  ]
-  
-
-  def get_initial_queryset(self, request=None):
-    queryset = super().get_initial_queryset(request)
-    
-
-
-    afpcaa = self.request.GET.get('afpcaa', None)
-    if afpcaa:
-        queryset = queryset.filter(id=afpcaa)
-    
-    afpcaa_status = self.request.GET.get('afpcaa_mil_status', None)
-    if afpcaa_status:
-        queryset = queryset.filter(afpcaa_mil_status=afpcaa_status)
-
-    
-    return queryset
-
-  def customize_row(self, row, obj):
-    user = self.request.user
-    user_role = getattr(getattr(user, 'profile', None), 'role', None)
-    user_role_name = getattr(user_role, 'role', None)
-
-
-    edit_url = reverse('update-afpcaa', kwargs={'unique_id': obj.unique_id})
-    delete_url = reverse('delete-afpcaa', kwargs={'unique_id': obj.unique_id})
-
-    if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
-        row['tools'] = (
-            f'<div class="btn-group">'
-            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{edit_url}\'">'
-            f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-            f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-            f'<i class="fas fa-trash"></i> Delete</button>'
-            f'</div>'
-        )
-    else:
-        row['tools'] = (
-           
-        )
-    return row
 
 
 #========================= Create AFPCAA ======================================
@@ -672,100 +607,7 @@ def get_success_url(self):
   
   
   
-  
 
-#========================= Delete Grantee ======================================
-
-class AFPCAADeleteView(BSModalDeleteView):
-    model = AFPCAA
-    template_name = 'layouts/form-data-delete.html'  
-    success_message = 'AFPCAA was successfully deleted.'
-    success_url = reverse_lazy('afpcaa')
-
-    def get_object(self, queryset=None):
-        return get_object_or_404(AFPCAA, unique_id=self.kwargs.get('unique_id'))
-
-    def get_context_data(self, **kwargs):
-        ctx = super(AFPCAADeleteView, self).get_context_data(**kwargs)
-        ctx['segment'] = 'AFPCAA'
-        ctx['mode'] = 'Delete'
-        ctx['options'] = get_settings()
-        ctx['object_name'] = self.object.afpcaa  # Or whatever field identifies the Guardian
-        return ctx
-
-#==============================================================================
-
-
-#Guardian view==========================================================
-@login_required(login_url='login')
-#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
-def guardian(request):
-  form_class = GuardianListForm
-  template = 'pages/grantees/guardian.html'
-  context = {
-    'form': form_class,
-    'segment' : 'Guardian',
-    'title' : 'Guardian',
-    'uri' : 'guardian',
-    'options': get_settings(),
-    
-  }
-  return render(request, template, context)
-
-
-class GuardianAjaxDatatableView(AjaxDatatableView):
-  model = Guardian
-  title = 'Guardian'
-  
-  initial_order = ["id", "asc"], 
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    # AjaxDatatableView.render_row_tools_column_def(),
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'guardian', 'visible': True, 'title': 'Full Name', 'className': 'text-center', },
-    {'name': 'guardian_mailing_address', 'visible': True, 'width': '250px' },
-    {'name': 'guardian_email', 'title': 'Email', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center'},
-    {'name': 'guardian_phone_number', 'visible': True, 'width': '250px' },
-    {'name': 'guardian_cp_number', 'visible': True, 'width': '250px' },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },
-    
-  ]
-  
-  
-  def get_initial_queryset(self, request=None):
-    queryset = super().get_initial_queryset(request)
-
-    guardian = self.request.GET.get('guardian', None)
-    if guardian:
-        queryset = queryset.filter(id=guardian)
-    
-    
-    return queryset
-  def customize_row(self, row, obj):
-    user = self.request.user
-    user_role = getattr(getattr(user, 'profile', None), 'role', None)
-    user_role_name = getattr(user_role, 'role', None)
-
-    edit_url = reverse('update-guardian', kwargs={'unique_id': obj.unique_id})
-    delete_url = reverse('delete-guardian', kwargs={'unique_id': obj.unique_id})
-
-
-    if user_role_name == 'CSS' or user_role_name == 'Super Administrator' or user_role_name == 'Admin':
-        row['tools'] = (
-            f'<div class="btn-group">'
-            f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="{edit_url}">'
-            f'<i class="fas fa-pencil-alt"></i> Edit</button>'
-            f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="{delete_url}">'
-            f'<i class="fas fa-trash"></i> Delete</button>'
-            f'</div>'
-        )
-    else:
-        row['tools'] = (
-        )
-    return row
-  
 
 
 #========================= Create Guardian======================================
@@ -805,27 +647,6 @@ class GuardianUpdateView(BSModalUpdateView):
         ctx['segment'] = 'Guardian'
         ctx['mode'] = 'Update'
         ctx['options'] = get_settings()
-        return ctx
-
-
-#========================= DeleteGuardian ======================================
-
-
-class GuardianDeleteView(BSModalDeleteView):
-    model = Guardian
-    template_name = 'layouts/form-data-delete.html' 
-    success_message = 'Guardian was successfully deleted.'
-    success_url = reverse_lazy('guardian')
-
-    def get_object(self, queryset=None):
-        return get_object_or_404(Guardian, unique_id=self.kwargs.get('unique_id'))
-
-    def get_context_data(self, **kwargs):
-        ctx = super(GuardianDeleteView, self).get_context_data(**kwargs)
-        ctx['segment'] = 'Guardian'
-        ctx['mode'] = 'Delete'
-        ctx['options'] = get_settings()
-        ctx['object_name'] = self.object.guardian  # Or whatever field identifies the Guardian
         return ctx
 
 
