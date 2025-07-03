@@ -109,13 +109,14 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
         f'</ul></div>'
       )
     else:
-      print_tuition_url = reverse('tuition-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+      print_tuition_url = reverse('tuitions-approvals-pdf', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
       row['tools'] = (
         f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
         f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" data-form-url="{view_url}"><i class="fas fa-eye"></i> View</a></li>'
         f'<li><a href="{ print_tuition_url }" type="button" class="dropdown-item print-data text-info" target="_blank"><i class="fas fa-print"></i> Print</a></li>'
         f'</ul></div>'
       )
+
     return row
   
   def get_initial_queryset(self, request=None):
