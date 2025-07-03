@@ -233,7 +233,7 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
   def customize_row(self, row, obj):
     #link to Stipend PDF
     #print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'application_uuid': obj.unique_id})
-    print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+    print_stipend_url = reverse('stipends-approvals-pdf', kwargs={'pk': obj.id,'grantee_uuid': obj.application.profile.unique_id})
     if obj.date_processed:
       row['date_processed'] = f'{ obj.date_processed.strftime("%d %b %Y") }'
     else:
@@ -266,6 +266,9 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
       #row['tools'] = 'C'
       row['tools'] = ''
       row['amount'] = f'{format_currency(obj.amount)}'
+
+    
+
     return row
 
 
@@ -273,15 +276,16 @@ class StipendsApprovalAjaxDatatableView(AjaxDatatableView):
 # Print Grantee Stipend PDF
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'CSS', 'Admin'])
-def grantee_stipends_pdf(request, grantee_uuid):
+def grantee_stipends_pdf(request, pk, grantee_uuid):
     # Get Application
-    try:
-        record = Application.objects.get(profile__unique_id=grantee_uuid)
-    except Application.DoesNotExist:
-        return HttpResponse('Grantee not found', status=404)
+    # try:
+    #     record = Application.objects.get(profile__unique_id=grantee_uuid)
+    # except Application.DoesNotExist:
+    #     return HttpResponse('Grantee not found', status=404)
 
     # Get related Stipend
-    stipend = Stipend.objects.filter(application=record).order_by('created_at').first()
+    stipend = Stipend.objects.get(id=pk)
+    record = Application.objects.get(id=stipend.application.id)
 
     # Logos
     image_path_ebso = os.path.join(settings.BASE_DIR, "static/assets/images", "logo_report_ebso.png")
@@ -368,23 +372,13 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
     ]
 
     def customize_row(self, row, obj):
-        print_tuition_url = reverse('tuitions-approvals-pdf', kwargs={'grantee_uuid': obj.application.profile.unique_id})
+        print_tuition_url = reverse('tuitions-approvals-pdf', kwargs={'pk': obj.id, 'grantee_uuid': obj.application.profile.unique_id})
         
         row['tools'] = (
             '<div class="btn-group">'
             f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{print_tuition_url}\'">'
             f'<i class="fas fa-wallet"></i> Print</button>'
 
-
-            #f'<a href="{reverse("update-tuition", kwargs={"unique_id": obj.unique_id})}" '
-            # 'class="btn btn-sm btn-outline-primary mb-0">'
-            #'<i class="fas fa-pencil-alt"></i> Edit</a>'
-            #f'<a href="{reverse("view-tuition", kwargs={"unique_id": obj.unique_id})}" '
-            #'class="btn btn-sm btn-outline-primary mb-0">'
-            #'<i class="fas fa-eye"></i> View</a>'
-            #f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" '
-            #f'data-form-url="{reverse("delete-tuition", kwargs={"unique_id": obj.unique_id})}">'
-            #'<i class="fas fa-trash"></i> Delete</button>'
 
             '</div>'
         )
@@ -393,13 +387,18 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
         row['debits'] = f"{obj.debit1 or 0} / {obj.debit2 or 0}"
         return row
     
+#Tuition Fee from 
+
+
+
+
 # Print Grantee Tuition PDF
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO', 'Admin'])
-def grantee_tuitions_pdf(request, grantee_uuid):
-    grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
-    application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
-    tuitions = TuitionFee.objects.filter(application__profile=grantee, is_active=True).order_by('-created_at')
+def grantee_tuitions_pdf(request, pk, grantee_uuid):
+    tuitions = TuitionFee.objects.get(id=pk)
+    application = Application.objects.get(id=tuitions.application.id)
+    grantee = GranteeProfile.objects.get(id=application.profile.id)
 
     # Handle profile picture
     if grantee.picture and grantee.picture.path:
