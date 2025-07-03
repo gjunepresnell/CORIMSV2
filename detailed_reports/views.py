@@ -380,16 +380,6 @@ class TuitionApprovalAjaxDatatableView(AjaxDatatableView):
             f'<i class="fas fa-wallet"></i> Print</button>'
 
 
-            #f'<a href="{reverse("update-tuition", kwargs={"unique_id": obj.unique_id})}" '
-            # 'class="btn btn-sm btn-outline-primary mb-0">'
-            #'<i class="fas fa-pencil-alt"></i> Edit</a>'
-            #f'<a href="{reverse("view-tuition", kwargs={"unique_id": obj.unique_id})}" '
-            #'class="btn btn-sm btn-outline-primary mb-0">'
-            #'<i class="fas fa-eye"></i> View</a>'
-            #f'<button type="button" class="delete-data btn btn-sm btn-danger mb-0" '
-            #f'data-form-url="{reverse("delete-tuition", kwargs={"unique_id": obj.unique_id})}">'
-            #'<i class="fas fa-trash"></i> Delete</button>'
-
             '</div>'
         )
 
