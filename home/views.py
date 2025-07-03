@@ -1260,17 +1260,13 @@ class SchoolListDeleteView(BSModalDeleteView):
     return ctx
   
 
-
-
-
-
 @login_required(login_url='login')
 def profile(request):
   uid = request.user.id
   user = User.objects.get(id=int(uid))
-
   form = UpdateMyUserForm(instance=user)
   template = 'pages/profile.html'
+  
   
   if request.method == 'POST':
     form = UpdateMyUserForm(request.POST, instance=user)
@@ -1292,31 +1288,38 @@ def profile(request):
         'options': get_settings(),
         'form' : form,
         'profileForm' : profileForm,
+        'profile': profile,
+        'role': profile.role,
   
       }
       messages.error(request, 'Please correct the error below.')
   else:
-    profile = Profile.objects.get(user=int(uid))
+    profile = Profile.objects.filter(user=uid).first()
     if profile:
-      profileForm = UpdateMyProfileForm(instance=profile)
+        profileForm = UpdateMyProfileForm(instance=profile)
     else:
-      profileForm = UpdateMyProfileForm()
+        profileForm = UpdateMyProfileForm()
     context = {
-      'title' : 'Profile',
-      'uri' : 'profile',
-      'options': get_settings(),
-      'form' : form,
-      'profileForm' : profileForm,
-      
-    }
+    'title': 'Profile',
+    'uri': 'profile',
+    'options': get_settings(),
+    'form': form,
+    'profileForm': profileForm,
+    'profile': profile,
+  }
   
   return render(request, template, context)
 
 
 class ProfileUpdateView(BSModalUpdateView):
   model = User
-  template_name = 'user/update_user.html'
+  template_name = 'pages/users/change-password.html'
   form_class = ProfileUserChangePassForm
   success_message = 'Change Pass was successfully updated.'
   success_url = reverse_lazy('login')
 
+  context = {
+    'segment': 'Profile',
+    'mode': 'Change Password',
+    'options': get_settings(),
+  }
