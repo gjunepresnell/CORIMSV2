@@ -211,7 +211,7 @@
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuition-summary || stipend-summary || partner-schools || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -221,7 +221,7 @@
         </a>
 
         <div
-          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuitions-summary || stipend-summary || partner-schools || approvals ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuition-summary || stipend-summary || partner-schools || approvals ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
@@ -253,7 +253,7 @@
             </li>
 
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'stipend-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+              <a class="nav-link {% active_link 'stipend-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'stipend-summary' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">credit_score</i>
                 </span>
@@ -262,11 +262,11 @@
             </li>
 
             <li class="nav-item ps-2">
-              <a class="nav-link {% active_link 'tuitions-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="#">
+              <a class="nav-link {% active_link 'tuition-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'tuition-summary' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">finance_mode</i>
                 </span>
-                <span class="sidenav-normal ms-1">Tuitions Summary Report</span>
+                <span class="sidenav-normal ms-1">Tuition Summary Report</span>
               </a>
             </li>
 

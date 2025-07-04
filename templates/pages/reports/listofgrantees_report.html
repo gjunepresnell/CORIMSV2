@@ -5,7 +5,7 @@
     <style>
         @page {
             size: 11.69in 8.27in landscape;
-            margin: 0.5in 0.8in 0.5in;
+            margin: 0.5in 0.2in 0.5in;
 
             @frame footer_page_number{
                 -pdf-frame-content: footer_page_number;
@@ -30,7 +30,7 @@
         }
         body { font-family: Arial, sans-serif; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+        th, td { border: 1px solid #000; padding: 3px; text-align: left; }
         th { background-color: #f2f2f2; }
         .header { font-size: 14px; font-weight: bold; text-align: center; margin-top: 20px; }
         .period { font-size: 14px; font-weight: normal; text-align: center;}
@@ -38,12 +38,12 @@
         /* Specific Widths for Columns */
         .col-number { width: 3%;}
         .col-fullname { width: 20%;}
-        .col-afpcaa { width: 20%;}
+        .col-afpcaa { width: 22%;}
         .col-sex { width: 7%;}
-        .col-birthdate { width: 13%;}
+        .col-birthdate { width: 12%;}
         .col-address { width: 18%;}
         .col-contact { width: 11%;}
-        .col-status { width: 8%;}
+        .col-status { width: 13%;}
 
         .col-grantee-status { width: 20%; }
         .col-grantee-status-total { width: 30%; }
@@ -78,16 +78,21 @@
         </table>
     </div>
 
-    {% if start_date != "N/A" %}
-        <div class="header">
-            LIST OF GRANTEES
-        </div>
+    <div class="header">
+        LIST OF GRANTEES
+    </div>
+
+    {% if start_date != "N/A" and end_date != "N/A" %}
         <div class="period">
-            As of: {{ start_date }} - {% now "d F Y" %}
+            As of: {{ start_date }} - {{ end_date }}
         </div>
-    {% else %}
-        <div class="header">
-            LIST OF GRANTEES
+    {% elif start_date != "N/A" and end_date == "N/A" %}
+        <div class="period">
+            As of: {{ start_date }}
+        </div>
+    {% elif start_date == "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ end_date }}
         </div>
     {% endif %}
     <table>
