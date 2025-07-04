@@ -2,11 +2,14 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from home.functions import *
 from home.models import *
+from stipend.models import *
+from tuition.models import *
 from application.models import *
 from .forms import *
 from ajax_datatable.views import AjaxDatatableView
-from datetime import datetime
-from django.db.models import Q, Count
+from datetime import datetime, time
+from django.utils import timezone
+from django.db.models import Q, Count, Sum
 import base64, os
 from django.conf import settings
 
@@ -95,20 +98,31 @@ class ListOfGranteesAjaxDatatableView(AjaxDatatableView):
         queryset = queryset.filter(municipality=municipality)
 
     start_date = self.request.GET.get('start_date')
-    if start_date:
-        try:
-            start = datetime.strptime(start_date, "%Y-%m-%d")
-            queryset = queryset.filter(latest_status_created_at__date__gte=start)
-        except ValueError:
-            pass
-
     end_date = self.request.GET.get('end_date')
-    if end_date:
-        try:
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            start = timezone.make_aware(datetime.combine(start, time.min))  # 00:00:00
+
             end = datetime.strptime(end_date, "%Y-%m-%d")
-            queryset = queryset.filter(latest_status_created_at__date__lte=end)
-        except ValueError:
-            pass
+            end = timezone.make_aware(datetime.combine(end, time.max))  # 23:59:59.999999
+
+            queryset = queryset.filter(latest_status_created_at__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            start = timezone.make_aware(datetime.combine(start, time.min))
+            end = timezone.make_aware(datetime.combine(start, time.max))
+            queryset = queryset.filter(latest_status_created_at__range=(start, end))  # exact day match
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d")
+            end = timezone.make_aware(datetime.combine(end, time.max))
+            queryset = queryset.filter(latest_status_created_at__lte=end)
+
+    except ValueError:
+        pass
 
     return queryset.distinct()
   
@@ -141,6 +155,15 @@ def list_of_grantees_report(request):
 
     grantees = GranteeProfile.objects.all()
 
+    # Annotate with latest status log's created_at
+    latest_log_subquery = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at').values('created_at')[:1]
+
+    grantees = grantees.annotate(
+        latest_status_created_at=Subquery(latest_log_subquery, output_field=DateTimeField())
+    )
+
     # Apply filters
     if grantee_status:
         grantees = grantees.filter(grantee_status=grantee_status)
@@ -152,18 +175,33 @@ def list_of_grantees_report(request):
         grantees = grantees.filter(province=province)
     if municipality:
         grantees = grantees.filter(municipality=municipality)
-    if start_date_raw:
-        try:
+
+    try:
+        if start_date_raw and end_date_raw:
             start = datetime.strptime(start_date_raw, "%Y-%m-%d")
-            grantees = grantees.filter(granteestatuslogs__created_at__date__gte=start)
-        except ValueError:
-            pass
-    if end_date_raw:
-        try:
+            start = timezone.make_aware(datetime.combine(start, time.min))  # 00:00:00
+
             end = datetime.strptime(end_date_raw, "%Y-%m-%d")
-            grantees = grantees.filter(granteestatuslogs__created_at__date__lte=end)
-        except ValueError:
-            pass
+            end = timezone.make_aware(datetime.combine(end, time.max))  # 23:59:59.999999
+
+            grantees = grantees.filter(latest_status_created_at__range=(start, end))
+            # grantees = grantees.filter(granteestatuslogs__created_at__range=(start, end))
+
+        elif start_date_raw:
+            start = datetime.strptime(start_date_raw, "%Y-%m-%d")
+            start = timezone.make_aware(datetime.combine(start, time.min))
+            end = timezone.make_aware(datetime.combine(start, time.max))
+            grantees = grantees.filter(latest_status_created_at__range=(start, end))
+            # grantees = grantees.filter(granteestatuslogs__created_at__range=(start, end))
+
+        elif end_date_raw:
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
+            end = timezone.make_aware(datetime.combine(end, time.max))
+            grantees = grantees.filter(latest_status_created_at__lte=end)
+            # grantees = grantees.filter(granteestatuslogs__created_at__lte=end)
+
+    except ValueError:
+        pass
 
     # Get all grantee statuses with count (0 if unused)
     all_statuse = GranteeStatus.objects.all()
@@ -212,11 +250,14 @@ def list_of_grantees_report(request):
     html = template.render(context)
     response = HttpResponse(content_type='application/pdf')
 
-    today = datetime.now().strftime("%d %B %Y")
-    if formatted_start_date != "N/A":
-        filename = f"List of Grantees Report As of ({formatted_start_date} - {today}).pdf"
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"List of Grantees Report As of ({formatted_start_date} - {formatted_end_date}).pdf"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"List of Grantees Report As of ({formatted_start_date}).pdf"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"List of Grantees Report As of ({formatted_end_date}).pdf"
     else:
-        filename = f"List of Grantees Report.pdf"
+        filename = "List of Grantees Report.pdf"
     response['Content-Disposition'] = f'inline; filename="{filename}"'
 
     pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
@@ -297,20 +338,24 @@ class GranteesSummaryAjaxDatatableView(AjaxDatatableView):
         queryset = queryset.filter(grantee_afpcaa__afpcaa_mil_status__id=mil_status)
 
     start_date = self.request.GET.get('start_date')
-    if start_date:
-        try:
-            start = datetime.strptime(start_date, "%Y-%m-%d")
-            queryset = queryset.filter(latest_status_created_at__date__gte=start)
-        except ValueError:
-            pass
-
     end_date = self.request.GET.get('end_date')
-    if end_date:
-        try:
-            end = datetime.strptime(end_date, "%Y-%m-%d")
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d").date()
+            end = datetime.strptime(end_date, "%Y-%m-%d").date()
+            queryset = queryset.filter(latest_status_created_at__date__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d").date()
+            queryset = queryset.filter(latest_status_created_at__date=start)  # Exact date match
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d").date()
             queryset = queryset.filter(latest_status_created_at__date__lte=end)
-        except ValueError:
-            pass
+
+    except ValueError:
+        pass
 
     return queryset
   
@@ -348,6 +393,15 @@ def grantees_summary_report(request):
     grantees = GranteeProfile.objects.all()
     all_mil_statuses = MilStatus.objects.all()
 
+    # Subquery: get latest status log's created_at per grantee
+    latest_log_subquery = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at').values('created_at')[:1]
+
+    grantees = grantees.annotate(
+        latest_status_created_at=Subquery(latest_log_subquery, output_field=DateTimeField())
+    )
+
     # Apply filters
     if grantee_status:
         grantees = grantees.filter(grantee_status=grantee_status)
@@ -361,16 +415,26 @@ def grantees_summary_report(request):
         grantees = grantees.filter(municipality=municipality)
     if mil_status:
         queryset = queryset.filter(grantee_afpcaa__afpcaa_mil_status__id=mil_status)
-    if start_date_raw:
+    
+    if start_date_raw and end_date_raw:
         try:
-            start = datetime.strptime(start_date_raw, "%Y-%m-%d")
-            grantees = grantees.filter(granteestatuslogs__created_at__date__gte=start)
+            start = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_status_created_at__date__range=(start, end))
         except ValueError:
             pass
-    if end_date_raw:
+
+    elif start_date_raw:
         try:
-            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
-            grantees = grantees.filter(granteestatuslogs__created_at__date__lte=end)
+            start = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_status_created_at__date=start)
+        except ValueError:
+            pass
+
+    elif end_date_raw:
+        try:
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_status_created_at__date__lte=end)
         except ValueError:
             pass
 
@@ -504,17 +568,26 @@ def grantees_summary_report(request):
     html = template.render(context)
     response = HttpResponse(content_type='application/pdf')
 
-    today = datetime.now().strftime("%d %B %Y")
-    if formatted_start_date != "N/A":
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
         if report_template == 'Grantees by Military Status':
-            filename = f"Grantees by Military Status As of ({formatted_start_date} - {today}).pdf"
+            filename = f"Grantees by Military Status As of ({formatted_start_date} - {formatted_end_date}).pdf"
         else:
-            filename = f"Grantees by Status As of ({formatted_start_date} - {today}).pdf"
+            filename = f"Grantees by Status As of ({formatted_start_date} - {formatted_end_date}).pdf"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        if report_template == 'Grantees by Military Status':
+            filename = f"Grantees by Military Status As of ({formatted_start_date}).pdf"
+        else:
+            filename = f"Grantees by Status As of ({formatted_start_date}).pdf"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        if report_template == 'Grantees by Military Status':
+            filename = f"Grantees by Military Status As of ({formatted_end_date}).pdf"
+        else:
+            filename = f"Grantees by Status As of ({formatted_end_date}).pdf"
     else:
         if report_template == 'Grantees by Military Status':
-            filename = f"Grantees by Military Status.pdf"
+            filename = "Grantees by Military Status.pdf"
         else:
-            filename = f"Grantees by Status.pdf"
+            filename = "Grantees by Status.pdf"
 
     response['Content-Disposition'] = f'inline; filename="{filename}"'
 
@@ -614,27 +687,23 @@ class ApplicationSummaryAjaxDatatableView(AjaxDatatableView):
     start_date_raw = self.request.GET.get('start_date_approved', None)
     end_date_raw = self.request.GET.get('end_date_approved', None)
 
-    if start_date_raw and end_date_raw:
-        try:
+    try:
+        if start_date_raw and end_date_raw:
             start = datetime.strptime(start_date_raw, "%Y-%m-%d")
-            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
-            # Optional: include the whole end day if datetime has time component
-            end = end.replace(hour=23, minute=59, second=59)
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
             queryset = queryset.filter(date_approved__range=(start, end))
-        except ValueError:
-            pass
-    elif start_date_raw:
-        try:
+
+        elif start_date_raw:
             start = datetime.strptime(start_date_raw, "%Y-%m-%d")
-            queryset = queryset.filter(date_approved__gte=start)
-        except ValueError:
-            pass
-    elif end_date_raw:
-        try:
-            end = datetime.strptime(end_date_raw, "%Y-%m-%d")
+            end = start.replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(date_approved__range=(start, end))  # Exact match for one day
+
+        elif end_date_raw:
+            end = datetime.strptime(end_date_raw, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
             queryset = queryset.filter(date_approved__lte=end)
-        except ValueError:
-            pass
+
+    except ValueError:
+        pass
 
     return queryset
   
@@ -725,15 +794,20 @@ def application_summary_report(request):
 
     if start_date_approved or end_date_approved:
         try:
-            if start_date_approved:
+            if start_date_approved and end_date_approved:
                 start = datetime.strptime(start_date_approved, "%Y-%m-%d")
-            else:
-                start = datetime.min
-            if end_date_approved:
-                end = datetime.strptime(end_date_approved, "%Y-%m-%d")
-            else:
-                end = datetime.max
-            application = application.filter(date_approved__range=(start, end))
+                end = datetime.strptime(end_date_approved, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+                application = application.filter(date_approved__range=(start, end))
+
+            elif start_date_approved:
+                start = datetime.strptime(start_date_approved, "%Y-%m-%d")
+                end = start.replace(hour=23, minute=59, second=59)
+                application = application.filter(date_approved__range=(start, end))  # Exact date match
+
+            elif end_date_approved:
+                end = datetime.strptime(end_date_approved, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+                application = application.filter(date_approved__lte=end)
+
         except ValueError:
             pass
 
@@ -804,7 +878,7 @@ def application_summary_report(request):
         },
         {
             'title': 'DISCONNECTED/ TERMINATED GRANTEE',
-            'bg_color': '#ff0000',
+            'bg_color': '#ff9999',
             'data': terminated_grantee_program_counts,
             'total': total_terminated_grantees,
             'fallback': 'No Disconnected/ Terminated grantees found.'
@@ -841,10 +915,14 @@ def application_summary_report(request):
     response = HttpResponse(content_type='application/pdf')
 
     today = datetime.now().strftime("%d %B %Y")
-    if formatted_start_date != "N/A":
-        filename = f"Application Summary Report As of ({formatted_start_date} - {today}).pdf"
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Application Summary Report As of ({formatted_start_date} - {formatted_end_date}).pdf"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"Application Summary Report As of ({formatted_start_date}).pdf"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"Application Summary Report As of ({formatted_end_date}).pdf"
     else:
-        filename = f"Application Summary Report.pdf"
+        filename = "Application Summary Report.pdf"
     response['Content-Disposition'] = f'inline; filename="{filename}"'
 
     pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
@@ -932,6 +1010,428 @@ def partner_schools_report(request):
     response = HttpResponse(content_type='application/pdf')
 
     filename = f"Partner Schools.pdf"
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+    pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
+
+    if pisa_status.err:
+        return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
+
+#------------------------------------------------------------------STIPEND SUMMARY------------------------------------------------------------------#
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def stipend_summary(request):
+    filterform = StipendSummaryFilterForm()
+    template = 'pages/reports/stipend_summary.html'
+    context = {
+        'form': filterform,
+        'segment' : 'STIPEND SUMMARY',
+        'title' : 'STIPEND SUMMARY',
+        'uri' : 'stipend-summery',
+        'options': get_settings(),
+        
+    }
+    return render(request, template, context)
+
+class StipendSummaryAjaxDatatableView(AjaxDatatableView):
+  model = Stipend
+  title = 'Stipend'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True, 'className': 'text-left'},
+    {'name': 'stipend_source', 'foreign_field': 'stipend_source__stipend_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
+    {'name': 'bank_name', 'visible': True, 'title': 'Bank Name', 'searchable': True, 'className': 'text-center'},
+    {'name': 'account_number', 'visible': True, 'title': 'Account Number', 'searchable': True, 'className': 'text-center'},
+    {'name': 'or_date', 'visible': True, 'title': 'OR Date', 'searchable': True, 'className': 'text-center'},
+    {'name': 'amount', 'visible': True, 'title': 'Amount', 'searchable': True, 'className': 'text-center'},
+    {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'title': 'Status', 'searchable': True, 'visible': True, 'className': 'text-center', },
+  ]
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    stipend_status = self.request.GET.get('stipend_status', None)
+    if stipend_status:
+        queryset = queryset.filter(payment_status_id__id=stipend_status)
+
+    stipend_source = self.request.GET.get('stipend_source', None)
+    if stipend_source:
+        queryset = queryset.filter(stipend_source_id__id=stipend_source)
+
+    start_date = self.request.GET.get('start_date', None)
+    end_date = self.request.GET.get('end_date', None)
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = start.replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__range=(start, end))  # Exact date match
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__lte=end)
+
+    except ValueError:
+        pass
+
+    return queryset
+  
+  def customize_row(self, row, obj):
+    row['fullname'] = f'{obj.application.profile}'
+    row['bank_name'] = obj.bank_name or 'N/A'
+    row['account_number'] = obj.acct_number or 'N/A'
+    row['or_date'] = obj.or_date.strftime('%d %B %Y') if obj.or_date else 'N/A'
+    row['amount'] = f'{format_currency(obj.amount)}'
+    if obj.payment_status:
+      if obj.payment_status.status == 'Paid':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
+      elif obj.payment_status.status == 'Pending':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
+      else:
+        row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
+
+    return row
+  
+# ---------------------------------------------------------------- STIPEND SUMMARY REPORT REPORT PDF ---------------------------------------------------------------- #
+def stipend_summary_report(request):
+    # Retrieve query parameters
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+    stipend_status = request.GET.get('stipend_status', None)
+    stipend_source = request.GET.get('stipend_source', None)
+
+    # Format dates
+    def format_date(date_str):
+        try:
+            date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+            return date_obj.strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+        
+    formatted_start_date = format_date(start_date)
+    formatted_end_date = format_date(end_date)
+
+    # Currency formatter
+    def format_currency(value):
+        try:
+            return f"{float(value):,.2f}"
+        except (ValueError, TypeError):
+            return "0.00"
+
+    stipend = Stipend.objects.all()
+
+    # Apply filters
+    if stipend_status:
+        stipend = stipend.filter(payment_status_id__id=stipend_status)
+
+    if stipend_source:
+        stipend = stipend.filter(stipend_source_id__id=stipend_source)
+
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            stipend = stipend.filter(or_date__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = start.replace(hour=23, minute=59, second=59)
+            stipend = stipend.filter(or_date__range=(start, end))  # Match exact date
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            stipend = stipend.filter(or_date__lte=end)
+
+    except ValueError:
+        pass
+
+    # Add formatted amount
+    for obj in stipend:
+        obj.formatted_amount = format_currency(obj.amount)
+
+    # Count stipend per status and sum their amounts
+    status_summary = stipend.values('payment_status__status').annotate(
+        total_grantees=Count('id'),
+        total_amount=Sum('amount')
+    )
+
+    status_counts = {}
+    status_amounts = {}
+    grand_total_amount = 0
+    total_count = 0
+
+    for entry in status_summary:
+        status = entry.get('payment_status__status') or 'Unspecified'
+        count = entry.get('total_grantees') or 0
+        amount = entry.get('total_amount') or 0.00
+
+        status_counts[status] = count
+        status_amounts[status] = f"{float(amount):,.2f}"  # ensure formatting
+        total_count += count
+        grand_total_amount += amount
+
+    #Get App Logo AFPEBSO
+    image_path_ima = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_afp.png")
+    try:
+        with open(image_path_ima, "rb") as image_file:
+            image_ima_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+        with open(image_path_afp, "rb") as image_file:
+            image_afp_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_ima_base64 = ""
+        image_afp_base64 = ""
+
+    context = {
+        'stipend': stipend,
+        'start_date': formatted_start_date,
+        'end_date': formatted_end_date,
+        'image_ima_base64': image_ima_base64,
+        'image_afp_base64': image_afp_base64,
+        'status_counts': status_counts,
+        'status_amounts': status_amounts,
+        'total_count': total_count,
+        'grand_total_amount': f"{float(grand_total_amount):,.2f}",
+    }
+
+    template = get_template('pages/reports/stipend_summary_report.html')
+    html = template.render(context)
+    response = HttpResponse(content_type='application/pdf')
+
+    today = datetime.now().strftime("%d %B %Y")
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Stipend Summary Report As of ({formatted_start_date} - {formatted_end_date}).pdf"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"Stipend Summary Report As of ({formatted_start_date}).pdf"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"Stipend Summary Report As of ({formatted_end_date}).pdf"
+    else:
+        filename = "Stipend Summary Report.pdf"
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
+
+    pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)
+
+    if pisa_status.err:
+        return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
+
+#------------------------------------------------------------------TUITION SUMMARY------------------------------------------------------------------#
+@login_required(login_url='login')
+#@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
+def tuition_summary(request):
+    filterform = TuitionSummaryFilterForm()
+    template = 'pages/reports/tuition_summary.html'
+    context = {
+        'form': filterform,
+        'segment' : 'TUITION SUMMARY',
+        'title' : 'TUITION SUMMARY',
+        'uri' : 'tuition-summery',
+        'options': get_settings(),
+        
+    }
+    return render(request, template, context)
+
+class TuitionSummaryAjaxDatatableView(AjaxDatatableView):
+  model = TuitionFee
+  title = 'Tuition Fee'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'fullname', 'visible': True, 'title': 'Full Name', 'searchable': True, 'className': 'text-left'},
+    {'name': 'tuition_source', 'foreign_field': 'tuition_source__tuition_name', 'searchable': True, 'orderable': True, 'visible': True, 'className': 'text-center', },
+    {'name': 'bank_name', 'visible': True, 'title': 'Bank Name', 'searchable': True, 'className': 'text-center'},
+    {'name': 'account_number', 'visible': True, 'title': 'Account Number', 'searchable': True, 'className': 'text-center'},
+    {'name': 'or_date', 'visible': True, 'title': 'OR Date', 'searchable': True, 'className': 'text-center'},
+    {'name': 'amount', 'visible': True, 'title': 'Amount', 'searchable': True, 'className': 'text-center'},
+    {'name': 'payment_status', 'foreign_field': 'payment_status__status', 'title': 'Status', 'searchable': True, 'visible': True, 'className': 'text-center', },
+  ]
+  
+  def get_initial_queryset(self, request=None):
+    queryset = super().get_initial_queryset(request)
+
+    tuition_status = self.request.GET.get('tuition_status', None)
+    if tuition_status:
+        queryset = queryset.filter(payment_status_id__id=tuition_status)
+
+    tuition_source = self.request.GET.get('tuition_source', None)
+    if tuition_source:
+        queryset = queryset.filter(tuition_source_id__id=tuition_source)
+
+    start_date = self.request.GET.get('start_date', None)
+    end_date = self.request.GET.get('end_date', None)
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = start.replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__range=(start, end))  # Exact date match
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            queryset = queryset.filter(or_date__lte=end)
+
+    except ValueError:
+        pass
+
+    return queryset
+  
+  def customize_row(self, row, obj):
+    row['fullname'] = f'{obj.application.profile}'
+    row['bank_name'] = obj.bank_name or 'N/A'
+    row['account_number'] = obj.acct_number or 'N/A'
+    row['or_date'] = obj.or_date.strftime('%d %B %Y') if obj.or_date else 'N/A'
+    row['amount'] = f'{format_currency(obj.amount)}'
+    if obj.payment_status:
+      if obj.payment_status.status == 'Paid':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-success">{obj.payment_status.status}</span>'
+      elif obj.payment_status.status == 'Pending':
+        row['payment_status'] = f'<span class="badge rounded-pill bg-warning">{obj.payment_status.status}</span>'
+      else:
+        row['payment_status'] = f'<span class="badge rounded-pill bg-info">{obj.payment_status.status}</span>'
+
+    return row
+  
+# ---------------------------------------------------------------- STIPEND SUMMARY REPORT REPORT PDF ---------------------------------------------------------------- #
+def tuition_summary_report(request):
+    # Retrieve query parameters
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+    tuition_status = request.GET.get('tuition_status', None)
+    tuition_source = request.GET.get('tuition_source', None)
+
+    # Format dates
+    def format_date(date_str):
+        try:
+            date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+            return date_obj.strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+        
+    formatted_start_date = format_date(start_date)
+    formatted_end_date = format_date(end_date)
+
+    # Currency formatter
+    def format_currency(value):
+        try:
+            return f"{float(value):,.2f}"
+        except (ValueError, TypeError):
+            return "0.00"
+
+    tuition = TuitionFee.objects.all()
+
+    # Apply filters
+    if tuition_status:
+        tuition = tuition.filter(payment_status_id__id=tuition_status)
+
+    if tuition_source:
+        tuition = tuition.filter(tuition_source_id__id=tuition_source)
+
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+
+    try:
+        if start_date and end_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            tuition = tuition.filter(or_date__range=(start, end))
+
+        elif start_date:
+            start = datetime.strptime(start_date, "%Y-%m-%d")
+            end = start.replace(hour=23, minute=59, second=59)
+            tuition = tuition.filter(or_date__range=(start, end))  # Match exact date
+
+        elif end_date:
+            end = datetime.strptime(end_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            tuition = tuition.filter(or_date__lte=end)
+
+    except ValueError:
+        pass
+
+    # Add formatted amount
+    for obj in tuition:
+        obj.formatted_amount = format_currency(obj.amount)
+
+    # Count stipend per status and sum their amounts
+    status_summary = tuition.values('payment_status__status').annotate(
+        total_grantees=Count('id'),
+        total_amount=Sum('amount')
+    )
+
+    status_counts = {}
+    status_amounts = {}
+    grand_total_amount = 0
+    total_count = 0
+
+    for entry in status_summary:
+        status = entry.get('payment_status__status') or 'Unspecified'
+        count = entry.get('total_grantees') or 0
+        amount = entry.get('total_amount') or 0.00
+
+        status_counts[status] = count
+        status_amounts[status] = f"{float(amount):,.2f}"  # ensure formatting
+        total_count += count
+        grand_total_amount += amount
+
+    #Get App Logo AFPEBSO
+    image_path_ima = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_ebso.png")
+    image_path_afp = os.path.join(settings.BASE_DIR, "reports/static/images", "logo_report_afp.png")
+    try:
+        with open(image_path_ima, "rb") as image_file:
+            image_ima_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+        with open(image_path_afp, "rb") as image_file:
+            image_afp_base64 = base64.b64encode(image_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        image_ima_base64 = ""
+        image_afp_base64 = ""
+
+    context = {
+        'tuition': tuition,
+        'start_date': formatted_start_date,
+        'end_date': formatted_end_date,
+        'image_ima_base64': image_ima_base64,
+        'image_afp_base64': image_afp_base64,
+        'status_counts': status_counts,
+        'status_amounts': status_amounts,
+        'total_count': total_count,
+        'grand_total_amount': f"{float(grand_total_amount):,.2f}",
+    }
+
+    template = get_template('pages/reports/tuition_summary_report.html')
+    html = template.render(context)
+    response = HttpResponse(content_type='application/pdf')
+
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Tuition Summary Report As of ({formatted_start_date} - {formatted_end_date}).pdf"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"Tuition Summary Report As of ({formatted_start_date}).pdf"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"Tuition Summary Report As of ({formatted_end_date}).pdf"
+    else:
+        filename = "Tuition Summary Report.pdf"
+        
     response['Content-Disposition'] = f'inline; filename="{filename}"'
 
     pisa_status = pisa.CreatePDF(BytesIO(html.encode("UTF-8")), dest=response)

@@ -44,9 +44,9 @@
         /* Specific Widths for Columns */
         .col-number { width: 2%;}
         .col-fullname { width: 18%;}
-        .col-afpcaa { width: 22%;}
-        .col-program { width: 12%;}
-        .col-grantee-status { width: 9%;}
+        .col-afpcaa { width: 21%;}
+        .col-program { width: 11%;}
+        .col-grantee-status { width: 11%;}
         .col-military-status { width: 9%;}
         .col-educ-level { width: 9%;}
         .col-year-level { width: 6%;}
@@ -85,16 +85,21 @@
         </table>
     </div>
 
-    {% if start_date != "N/A" %}
-        <div class="header">
-            APPLICATION SUMMARY REPORT
-        </div>
+    <div class="header">
+        APPLICATION SUMMARY REPORT
+    </div>
+
+    {% if start_date != "N/A" and end_date != "N/A" %}
         <div class="period">
-            As of: {{ start_date }} - {% now "d F Y" %}
+            As of: {{ start_date }} - {{ end_date }}
         </div>
-    {% else %}
-        <div class="header">
-            APPLICATION SUMMARY REPORT
+    {% elif start_date != "N/A" and end_date == "N/A" %}
+        <div class="period">
+            As of: {{ start_date }}
+        </div>
+    {% elif start_date == "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ end_date }}
         </div>
     {% endif %}
     <table>

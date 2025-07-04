@@ -1,5 +1,6 @@
 from django import forms
 from home.models import *
+from finance.models import *
 from application.models import *
 from grantees.models import *
 from ph_geography.models import *
@@ -88,3 +89,16 @@ class PartnerSchoolsFilterForm(forms.Form):
         ('Private', 'Private'),
     )
     school_category = forms.ChoiceField(choices = SCHOOL_CATEGORY, label="School Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+
+class StipendSummaryFilterForm(forms.Form):
+    stipend_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    stipend_source = forms.ModelChoiceField(queryset=StipendSource.objects.all(), label="Stipend Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    start_date = forms.DateField(label='Start Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+    end_date = forms.DateField(label='End Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+
+class TuitionSummaryFilterForm(forms.Form):
+    tuition_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    tuition_source = forms.ModelChoiceField(queryset=TuitionSource.objects.all(), label="Tuition Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    start_date = forms.DateField(label='Start Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+    end_date = forms.DateField(label='End Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
+    
