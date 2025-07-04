@@ -5,12 +5,13 @@ from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from django.core.validators import RegexValidator
 from django.forms import inlineformset_factory
-
+from django.core.validators import RegexValidator
 from home.models import *
 from ph_geography.models import * # type: ignore
 
 
 class CreateAFPCAAForm(forms.ModelForm):
+  numeric_validator = RegexValidator(regex=r'^\d+$', message='Only numbers are allowed.')
   required_css_class = 'required'
   afpcaa_first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   afpcaa_last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -28,7 +29,30 @@ class CreateAFPCAAForm(forms.ModelForm):
   afpcaa_dod = forms.DateField(label='Date of Death', required=False, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   afpcaa_dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   afpcaa_pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  
+  afpcaa_phone_number = forms.CharField(
+    label='Phone Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
+  afpcaa_cp_number = forms.CharField(
+    label='Mobile Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
   CIVIL_STATUS_CHOICES = (
     ('Single', 'Single'),
     ('Married', 'Married'),
@@ -56,6 +80,7 @@ class CreateAFPCAAForm(forms.ModelForm):
 
 
 class CreateGuardianForm(forms.ModelForm):
+  numeric_validator = RegexValidator(regex=r'^\d+$', message='Only numbers are allowed.')
   required_css_class = 'required'
   guardian_first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   guardian_last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -64,8 +89,31 @@ class CreateGuardianForm(forms.ModelForm):
   guardian_mailing_address = forms.CharField(label='Complete Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   guardian_provincial_address  = forms.CharField(label='Provincial Address', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   guardian_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  guardian_phone_number = forms.CharField(label='Telephone No', max_length=11, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-  guardian_cp_number = forms.CharField(label='Mobile No', max_length=11, validators=[RegexValidator(regex='^\\d{11}$', message='Mobile number must be 11 digits.')],widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  
+  guardian_phone_number = forms.CharField(
+    label='Phone Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
+  guardian_cp_number = forms.CharField(
+    label='Mobile Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
 
   def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)  # Safely remove 'request'
@@ -81,6 +129,7 @@ class CreateGuardianForm(forms.ModelForm):
 
 
 class GranteeProfileForm(forms.ModelForm):
+  numeric_validator = RegexValidator(regex=r'^\d+$', message='Only numbers are allowed.')
   firstname = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   lastname = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -91,7 +140,7 @@ class GranteeProfileForm(forms.ModelForm):
   # grantee_guardian = forms.ModelChoiceField(queryset=Guardian.objects.all(), label="Guardian", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   afpcaa_relationship = forms.CharField(label='AFPCAA Relationship', max_length=50, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   grantee_email = forms.CharField(label='Email', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  cp_number = forms.CharField(label='Mobile Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   religion = forms.CharField(label='Religion', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
@@ -116,11 +165,46 @@ class GranteeProfileForm(forms.ModelForm):
   municipality = forms.ModelChoiceField(queryset=Municipality.objects.none(), label="Municipality", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   barangay = forms.ModelChoiceField(queryset=Barangay.objects.none(), label="Barangay", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
   street = forms.CharField(label='Street', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-  house_number = forms.CharField(label='House Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-  zip_code = forms.CharField(label='Zip Code', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  house_number = forms.CharField(label='House Number', max_length=6, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   mailing_address = forms.CharField(label='Mailing Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   provincial_address = forms.CharField(label='Provincial Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
-  phone_number = forms.CharField(label='Phone Number', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  
+  phone_number = forms.CharField(
+    label='Phone Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+  
+  cp_number = forms.CharField(
+    label='Mobile Number',
+    max_length=11,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
+  zip_code = forms.CharField(
+    label='Zip Code',
+    max_length=6,
+    validators=[numeric_validator],
+    widget=forms.TextInput(attrs={
+        'class': 'form-control form-control-sm border border-radius',
+        'inputmode': 'numeric',
+        'pattern': r'\d*'
+    }),
+    required=False
+  )
+
   picture = forms.ImageField(label='Picture', allow_empty_file=True, widget=forms.FileInput(attrs={}), required=False)
   office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
