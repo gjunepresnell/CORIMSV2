@@ -78,6 +78,25 @@
                         {{ form.end_date.label_tag }} {{ form.end_date }}
                       </div>
                     </div>
+                    <div class="row g-3" style="margin-top: 3px;">
+                      <div class="col-md-3">
+                        {{ form.program.label_tag }} {{ form.program }}
+                      </div>
+                      <div class="col-md-3">
+                        {{ form.school.label_tag }} {{ form.school }}
+                      </div>
+                      <div class="col-md-3">
+                        {{ form.educ_level.label_tag }} {{ form.educ_level }}
+                      </div>
+                      <div class="col-md-3">
+                        {{ form.educyr_level.label_tag }} {{ form.educyr_level }}
+                      </div>
+                    </div>
+                    <div class="row g-3" style="margin-top: 3px;">
+                      <div class="col-md-3">
+                        {{ form.grantee.label_tag }} {{ form.grantee }}
+                      </div>
+                    </div>
                   </form>
                 </div>
               </div>
@@ -145,15 +164,46 @@
         const tuition_source = $('#id_tuition_source').val();
         const start_date = $('#id_start_date').val();
         const end_date = $('#id_end_date').val();
-        const url = `all/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}`;
+        const granteeId = $('#id_grantee').val();
+        const school = $('#id_school').val();
+        const program = $('#id_program').val();
+        const educ_level = $('#id_educ_level').val();
+        const educyr_level = $('#id_educyr_level').val()|| '';
+        const url = `all/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}&grantee=${granteeId}&school=${school}&program=${program}&educ_level=${educ_level}&educyr_level=${educyr_level}`;
         $('#tbl_data').DataTable().ajax.url(url).load();
     }
 
     // Handle Stipend Status and Stipend Source Filter Change
-    $('#id_tuition_status, #id_tuition_source, #id_start_date, #id_end_date').on('change', filterFunction);
+    $('#id_tuition_status, #id_tuition_source, #id_start_date, #id_end_date, #id_grantee, #id_school, #id_program, #id_educ_level, #id_educyr_level').on('change', filterFunction);
   </script>
 
   <script>
+    $('#id_educ_level').on('change', function () {
+        const selectedId = $(this).val();
+
+        // Clear year level options
+        const yearLevelSelect = $('#id_educyr_level');
+        yearLevelSelect.empty();
+        yearLevelSelect.append(new Option('Choose from the list', '', false, false));
+
+        if (!selectedId) {
+            yearLevelSelect.trigger('change'); // Refresh Select2 UI
+            return;
+        }
+
+        // Fetch year levels for selected education level
+        fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(option => {
+                    let newOption = new Option(option.display, option.value, false, false);
+                    yearLevelSelect.append(newOption);
+                });
+                yearLevelSelect.trigger('change'); // Refresh Select2 UI
+            })
+            .catch(error => console.error("Error fetching year levels:", error));
+    });
+    
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
@@ -178,6 +228,11 @@
         const tuition_source = $('#id_tuition_source').val();
         const start_date = $('#id_start_date').val();
         const end_date = $('#id_end_date').val();
+        const granteeId = $('#id_grantee').val();
+        const school = $('#id_school').val();
+        const program = $('#id_program').val();
+        const educ_level = $('#id_educ_level').val();
+        const educyr_level = $('#id_educyr_level').val()|| '';
 
         // Clear previous error messages
         $('.help-block').remove();
@@ -212,7 +267,7 @@
         }
 
         // Construct URL with query parameters
-        const url = `/tuition-summary-report/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}`;
+        const url = `/tuition-summary-report/?tuition_status=${tuition_status}&tuition_source=${tuition_source}&start_date=${start_date}&end_date=${end_date}&grantee=${granteeId}&school=${school}&program=${program}&educ_level=${educ_level}&educyr_level=${educyr_level}`;
 
         // Open PDF in a new tab
         window.open(url, '_blank');
