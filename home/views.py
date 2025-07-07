@@ -243,7 +243,8 @@ def create_user(request):
 @allowed_users(allowed_roles=['System Administrator'])
 def update_user(request, pk):
   template = 'pages/users/form_user.html'
-  user = User.objects.get(id=pk)
+  from django.shortcuts import get_object_or_404
+  user = get_object_or_404(User, id=pk)
   form = UpdateUserForm(instance=user)
   profile = Profile.objects.get(user=int(user.id))
   profileForm = ProfileForm(instance=profile)
@@ -283,29 +284,33 @@ class UserDeleteView(BSModalDeleteView):
     return ctx
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def change_password_user(request, pk):
+  """
+  Allows a Super Administrator to change the password of a specified user.
+  """
   template = 'pages/users/change-password.html'
- 
-  user = User.objects.get(id=pk)
+  try:
+    user = User.objects.get(id=pk)
+  except User.DoesNotExist:
+    messages.error(request, 'User does not exist.')
+    return redirect('users')
+
   form = SetPasswordForm(user=user)
   if request.method == 'POST':
     form = SetPasswordForm(user=user, data=request.POST)
     if form.is_valid():
+      # Only save the password if this is not an AJAX request (AJAX requests are likely for validation only)
       if not is_ajax(request.META):
         form.save()
-      messages.success(request, 'Password successfully updated!')
-      return redirect('users')
-    else:
-      messages.error(request, 'Please correct the error below.')
   context = {
     'options': get_settings(),
     'form' : form,
-    'segment' : 'User',
+    'segment' : 'Profile',
     'mode' : 'Change Password',    
   }
   return render(request, template, context)
-
+   
 # Rank Management
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator'])
