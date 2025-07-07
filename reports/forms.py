@@ -96,9 +96,20 @@ class StipendSummaryFilterForm(forms.Form):
     start_date = forms.DateField(label='Start Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
     end_date = forms.DateField(label='End Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
 
+    grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    program = forms.ModelChoiceField(queryset=Program.objects.all(), label="Program", widget=forms.Select( attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    school = forms.ModelChoiceField(queryset=SchoolList.objects.all(), label="School", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    educyr_level = forms.ChoiceField(choices=[], label="Educational Year Level",widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_educyr_level','style': 'width:100%;',}), required=False)
+
 class TuitionSummaryFilterForm(forms.Form):
     tuition_status = forms.ModelChoiceField(queryset=PaymentStatus.objects.all(), label="Status", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
     tuition_source = forms.ModelChoiceField(queryset=TuitionSource.objects.all(), label="Tuition Source", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
     start_date = forms.DateField(label='Start Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
     end_date = forms.DateField(label='End Date (OR Date)', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date'}), required=False)
     
+    grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+    program = forms.ModelChoiceField(queryset=Program.objects.all(), label="Program", widget=forms.Select( attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    school = forms.ModelChoiceField(queryset=SchoolList.objects.all(), label="School", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class': 'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;',}), required=False)
+    educyr_level = forms.ChoiceField(choices=[], label="Educational Year Level",widget=forms.Select(attrs={'class': 'form-control form-control-sm select2','id': 'id_educyr_level','style': 'width:100%;',}), required=False)

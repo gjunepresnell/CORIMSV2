@@ -77,7 +77,7 @@
                         {{ form.course.label_tag }} {{ form.course }}
                       </div>
                     </div>
-                    <div class="row g-3" style="margin-top: 5px;">
+                    <div class="row g-3" style="margin-top: 3px;">
                       <div class="col-md-3">
                         {{ form.date_applied.label_tag }} {{ form.date_applied }}
                       </div>
@@ -91,7 +91,7 @@
                         {{ form.educyr_level.label_tag }} {{ form.educyr_level }}
                       </div>
                     </div>
-                    <div class="row g-3" style="margin-top: 5px;">
+                    <div class="row g-3" style="margin-top: 3px;">
                       <div class="col-md-3">
                         {{ form.status.label_tag }} {{ form.status }}
                       </div>
@@ -166,7 +166,7 @@
   <script>
     // Handle Grantee Filter Change
     $('#id_grantee').on('change', function () {
-      const granteeId = $(this).val();
+      const granteeId = $('#id_grantee').val();
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
