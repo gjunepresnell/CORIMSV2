@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from captcha.fields import CaptchaField
 
 class RegistrationForm(UserCreationForm):
   password1 = forms.CharField(
@@ -35,7 +36,9 @@ class LoginForm(AuthenticationForm):
   }))
   password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
       'class': 'form-control'
+    
   }))
+  captcha = CaptchaField()
     
   def clean_username(self):
     username = self.cleaned_data['username']

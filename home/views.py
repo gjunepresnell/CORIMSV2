@@ -20,6 +20,8 @@ from django.db.models import Avg
 from grantees.models import *
 from application.models import *
 from tuition.models import *
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 def is_ajax(meta):
   if 'HTTP_X_REQUESTED_WITH' not in meta:
@@ -284,32 +286,53 @@ class UserDeleteView(BSModalDeleteView):
     return ctx
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
+# @allowed_users(allowed_roles=['System Administrator'])
 def change_password_user(request, pk):
-  """
-  Allows a Super Administrator to change the password of a specified user.
-  """
   template = 'pages/users/change-password.html'
-  try:
-    user = User.objects.get(id=pk)
-  except User.DoesNotExist:
-    messages.error(request, 'User does not exist.')
-    return redirect('users')
-
+ 
+  user = User.objects.get(id=pk)
   form = SetPasswordForm(user=user)
   if request.method == 'POST':
     form = SetPasswordForm(user=user, data=request.POST)
     if form.is_valid():
-      # Only save the password if this is not an AJAX request (AJAX requests are likely for validation only)
       if not is_ajax(request.META):
         form.save()
+      messages.success(request, 'Password successfully updated!')
+      return redirect('users')
+    else:
+      messages.error(request, 'Please correct the error below.')
   context = {
     'options': get_settings(),
     'form' : form,
-    'segment' : 'Profile',
+    'segment' : 'User',
     'mode' : 'Change Password',    
   }
   return render(request, template, context)
+
+
+
+@login_required(login_url='login')
+def user_change_password(request):
+    template = 'pages/users/change-password.html'
+    user = request.user
+    form = PasswordChangeForm(user=user)
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=user, data=request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, form.user)  # Keep user logged in
+            messages.success(request, 'Your password was successfully updated!')
+            return redirect('profile')
+        else:
+            messages.error(request, 'Please correct the error below.')
+    context = {
+        'options': get_settings(),
+        'form': form,
+        'segment': 'User',
+        'mode': 'Change Password',
+        'full_name': f"{user.first_name} {user.last_name}",
+    }
+    return render(request, template, context)
    
 # Rank Management
 @login_required(login_url='login')

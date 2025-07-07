@@ -8,15 +8,13 @@
   <!-- Header content remains unchanged -->
 </div>
 <div id="content">
-
   {% for message in messages %}
-    {% if message.tags == 'error' %}
-      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
-    {% else %}
-      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
-    {% endif %}
+  {% if message.tags == 'error' %}
+  <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+  {% else %}
+  <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+  {% endif %}
   {% endfor %}
-
   <form id="profile-form" action="" novalidate method="post" autocomplete="off" enctype="multipart/form-data">
     {% csrf_token %}
 
@@ -34,14 +32,13 @@
         <div id="profile-box">
           <div id="profile-container">
 
-            <div id="profile-container" style="display: flex; align-items: left; justify-content: flex-start; gap: 20px;">
+            <div id="profile-container"
+              style="display: flex; align-items: left; justify-content: flex-start; gap: 20px;">
               <!-- Profile Image -->
               <div id="profile-image-wrapper">
-                <img id="avatar-preview" 
-                     src="{{ user.profile.picture.url }}" 
-                     alt="User profile picture">
+                <img id="avatar-preview" src="{{ user.profile.picture.url }}" alt="User profile picture">
               </div>
-          
+
               <!-- Full Name -->
               <div id="profile-content">
                 <h4 id="profile-fullname">
@@ -50,32 +47,28 @@
                   {{ form.last_name.value }}
                   {% if profileForm.ext_name.value %}{{ profileForm.ext_name.value }}{% endif %}
                 </h4>
-                
+
                 <h5 id="profile-username">{{ user.users_profile }}</h5>
               </div>
             </div>
 
-        
+
             <!-- Upload Section -->
             <div id="upload-section">
-              <input type="file" 
-                     id="file-input" 
-                     name="picture" 
-                     accept="image/*" 
-                     onchange="handleImageSelect(this)"
-                     style="display: none;">
-            
+              <input type="file" id="file-input" name="picture" accept="image/*" onchange="handleImageSelect(this)"
+                style="display: none;">
+
               <label id="upload-btn" class="btn btn-sm theme-border-btn" for="file-input">
                 <i class="fas fa-upload"></i> Choose Image
               </label>
-            
+
               <button id="delete-image-btn" class="btn btn-sm theme-border-btn" style="display: none;">
                 <i class="fas fa-trash"></i> Remove
               </button>
             </div>
-          </div>          
+          </div>
         </div>
-        
+
         <div id="profile-section-divider"></div>
         <div id="profile-form-row">
           <!-- Left Column -->
@@ -109,14 +102,14 @@
               <div id="user-role-list" class="form-control form-control-sm">
                 <div>
                   {% if profile %}
-                    {% if profile.role %}
-                        {{ profile.role.role }}
-                    {% else %}
-                        <p>No role found</p>
-                    {% endif %}
-                {% else %}
-                    <p>No profile found</p>
-                {% endif %}
+                  {% if profile.role %}
+                  {{ profile.role.role }}
+                  {% else %}
+                  <p>No role found</p>
+                  {% endif %}
+                  {% else %}
+                  <p>No profile found</p>
+                  {% endif %}
                 </div>
               </div>
             </div>
@@ -157,17 +150,10 @@
         </div>
       </div>
 
-
-      
       <div id="profile-footer" style="display: flex; gap: 10px;">
-        <a href="#" 
-          class="theme-border-btn bs-modal change-password-data update-data" 
-          style="flex: 1; text-align: center;" 
-          data-form-url="{% url 'change-password-user' user.id %}">
-          <i class="fas fa-pencil-alt"></i> Change Password
+        <a href="{% url 'user-change-password' %}" class="theme-border-btn" style="flex: 1; text-align: center;">
+          <i class="fas fa-key"></i> Change Password
         </a>
-
-       
         <button id="update-btn" type="submit" class="theme-border-btn" style="flex: 1;">
           Update
         </button>
@@ -182,48 +168,47 @@
     <div class="modal-content"></div>
   </div>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 
 <script>
   $(document).on('submit', '#profile-form', function (e) {
-          e.preventDefault();
-          const form = this; 
+    e.preventDefault();
+    const form = this;
 
-          Swal.fire({
-            title: 'Are you sure?',
-            text: 'Would you like to proceed?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Proceed!',
-            cancelButtonText: 'No, cancel!',
-            reverseButtons: true
-          }).then((result) => {
-            if (result.isConfirmed) {
-              form.submit(); 
-            }
-          });
-        });
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'Would you like to proceed?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Proceed!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
+  });
 
 </script>
 
 
 
 <script>
-// Preview uploaded image
-document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function(e) {
-  const [file] = e.target.files;
-  if (file) {
-    document.getElementById('avatar-preview').src = URL.createObjectURL(file);
-  }
-});
+  // Preview uploaded image
+  document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListener('change', function (e) {
+    const [file] = e.target.files;
+    if (file) {
+      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+  });
 </script>
 
 <script>
   $(document).ready(function () {
-    $.each($('[name="message[]"]'), function(){
+    $.each($('[name="message[]"]'), function () {
       Toast.fire({
         icon: $(this).data('tags'),
         title: $(this).val(),
@@ -233,72 +218,72 @@ document.getElementById('{{ profileForm.picture.id_for_label }}').addEventListen
       $(this).modalForm({ formURL: $(this).data("form-url") });
     });
   });
+
 </script>
 
 <script>
-// profile.js
-(function($) {
-  "use strict";
+  // profile.js
+  (function ($) {
+    "use strict";
 
-  /* Image Preview Handler */
-  function handleImageSelect(input) {
-    const originalSrc = $('#avatar-preview').attr('src');
-    
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      
-      if (!file.type.startsWith('image/')) {
-        alert('Please select an image file');
-        input.value = '';
-        return;
+    /* Image Preview Handler */
+    function handleImageSelect(input) {
+      const originalSrc = $('#avatar-preview').attr('src');
+
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+
+        if (!file.type.startsWith('image/')) {
+          alert('Please select an image file');
+          input.value = '';
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          $('#avatar-preview').attr('src', e.target.result);
+          $('#delete-image-btn').show();
+        };
+        reader.readAsDataURL(file);
       }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        $('#avatar-preview').attr('src', e.target.result);
-        $('#delete-image-btn').show();
-      };
-      reader.readAsDataURL(file);
     }
-  }
 
-  /* Document Ready Handler */
-  $(function() {
-    // Image handling initialization
-    const $avatarPreview = $('#avatar-preview');
-    const originalImage = $avatarPreview.attr('src');
-    
-    // File input change handler
-    $('#file-input').on('change', function() {
-      handleImageSelect(this);
-    });
+    /* Document Ready Handler */
+    $(function () {
+      // Image handling initialization
+      const $avatarPreview = $('#avatar-preview');
+      const originalImage = $avatarPreview.attr('src');
 
+      // File input change handler
+      $('#file-input').on('change', function () {
+        handleImageSelect(this);
+      });
 
-    // Delete image handler
-    $('#delete-image-btn').on('click', function(e) {
-      e.preventDefault();
-      $avatarPreview.attr('src', originalImage);
-      $('#file-input').val('');
-      $(this).hide();
-    });
+      // Delete image handler
+      $('#delete-image-btn').on('click', function (e) {
+        e.preventDefault();
+        $avatarPreview.attr('src', originalImage);
+        $('#file-input').val('');
+        $(this).hide();
+      });
 
-    // Toast notifications initialization
-    $('[name="message[]"]').each(function() {
-      Toast.fire({
-        icon: $(this).data('tags'),
-        title: $(this).val()
+      // Toast notifications initialization
+      $('[name="message[]"]').each(function () {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+
+      // Modal form initialization
+      $('.update-data').each(function () {
+        $(this).modalForm({
+          formURL: $(this).data('form-url')
+        });
       });
     });
 
-    // Modal form initialization
-    $('.update-data').each(function() {
-      $(this).modalForm({
-        formURL: $(this).data('form-url')
-      });
-    });
-  });
-
-})(jQuery);
+  })(jQuery);
 </script>
 
 {% endblock %}
