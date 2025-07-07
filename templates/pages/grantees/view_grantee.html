@@ -64,7 +64,7 @@
             <img id="avatar-preview" 
                  src="{{ granteeprofile.picture.url }}" 
                  alt="Grantee profile picture"
-                 style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;">
+                 style="width: 120px; height: 120px; ">
           </div>
       
           <!-- Full Name -->
@@ -72,6 +72,17 @@
             <p style="font-size: 1.5rem; margin: 0;">{{ granteeprofile.fullname }} </p>
           </div>
         </div>
+
+        <div class="d-flex justify-content-center my-3 gap-2">
+          <button id="view-history" class="btn btn-outline-primary btn-sm w-auto mx-1" style="min-width:130px" type="button" onclick="window.location.href='{% url 'view-grantee-history' granteeprofile.unique_id  %}'">
+            <i class="material-symbols-rounded"style="font-size: 1.5rem;">history</i> View History
+          </button>
+          <button id="print-grantee" class="btn btn-primary btn-sm w-auto mx-1" style="min-width:130px" type="button"
+            onclick="window.open('{% url 'generate-grantee-profile' granteeprofile.unique_id %}', '_blank')">
+            <i class="material-symbols-rounded" style="font-size: 1.5rem;">print</i> Print
+          </button>
+        </div>
+
       </div>
       
       <div id="profile-section-divider"></div>
@@ -97,6 +108,20 @@
           border-radius: 4px;
           background-color: #fdfdfd;
           height: 35px !important;  
+        }
+
+        .profile-section p {
+          border: 1px solid #ccc;
+          padding: 8px 10px;
+          border-radius: 4px;
+          background-color: #fdfdfd;
+          min-height: 35px !important;
+          word-break: break-word;
+          white-space: pre-line;
+          /* Remove fixed height to allow auto-resize */
+          height: auto !important;
+          max-width: 100%;
+          overflow-wrap: break-word;
         }
       </style>
       
@@ -125,14 +150,7 @@
           <label>Gender:</label>
           <p>{{ granteeprofile.sex }}</p>
         </div>
-        <div class="col-md-6">
-          <label>Address:</label>
-          <p>
-            {{ granteeprofile.house_number }} {{ granteeprofile.street }}
-            {{ granteeprofile.barangay }} {{ granteeprofile.municipality }}
-            {{ granteeprofile.province }} {{ granteeprofile.region }}
-          </p>
-        </div>
+        
         <div class="col-md-6">
           <label>Phone Number:</label>
           <p>{{ granteeprofile.phone_number }}</p>
@@ -143,16 +161,21 @@
         </div>
 
         <div class="col-md-6">
-          <label>Grantee Status:</label>
-          <p>{{ granteeprofile.grantee_status }}</p>
+          <label>Address:</label>
+          <p>{{ granteeprofile.house_number }} {{ granteeprofile.street }} {{ granteeprofile.barangay }} {{ granteeprofile.municipality }} {{ granteeprofile.province }} {{ granteeprofile.region }} |trim</p>
         </div>
 
-      {% comment %} {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
+        {% comment %} <div class="col-md-6">
+          <label>Grantee Status:</label>
+          <p>{{ granteeprofile.grantee_status }}</p>
+        </div> {% endcomment %}
+
+      {% if request.user.profile.role.role == 'EPA' or request.user.profile.role.role == 'Super Administrator' %}
         <div class="col-md-6">
           <label>Grantee Status:</label>
           <form id="status-form" method="post" action="{% url 'change-grantee-status' granteeprofile.unique_id %}">
             {% csrf_token %}
-            <select name="grantee_status" class="form-control form-control-sm border border-radius-md select2" style="width:100%;" onchange="this.form.submit()">
+            <select name="grantee_status" class="form-control form-control-sm border border-radius-md select2" style="width:100%;" id="grantee-status-select">
               {% for status in grantee_status_list %}
                 <option value="{{ status.pk }}" {% if status == granteeprofile.grantee_status %}selected{% endif %}>
                   {{ status }}
@@ -167,22 +190,15 @@
           <p>{{ granteeprofile.grantee_status }}</p>
         </div>
       {% endif %}
-      </div> {% endcomment %}
+      </div> 
 
     
 
-      <div class="d-flex justify-content-center my-3 gap-2">
-        <button id="view-history" class="btn btn-outline-primary btn-sm w-auto mx-1" style="min-width:130px" type="button" onclick="window.location.href='{% url 'view-grantee-history' granteeprofile.unique_id  %}'">
-          <i class="material-symbols-rounded"style="font-size: 1.5rem;">history</i> View History
-        </button>
-        <button id="print-grantee" class="btn btn-primary btn-sm w-auto mx-1" style="min-width:130px" type="button" onclick="window.location.href='{% url 'generate-grantee-profile' granteeprofile.unique_id %}'">
-          <i class="material-symbols-rounded" style="font-size: 1.5rem;">print</i> Print
-        </button>
-      </div>
+      
 
 
       <div id="profile-divider"></div>
-      <h4>List of Applications:</h4>
+      <h4>List of Records:</h4>
 
         <div class="card card-{{ options.theme_color }} card-outline">
           <div class="card-body table-responsive">
@@ -202,11 +218,51 @@
 {% endblock %}
 
 {% block extra_js %}
+
+
+  <script>
+    $(document).ready(function () {
+      $('.select2').select2({
+        placeholder: "Choose from the list",
+        allowClear: true,
+      });
+    });
+  </script>
+
+  <script>
+  // When the dropdown changes, trigger form submit (which is intercepted by SweetAlert)
+  $(document).on('change', '#grantee-status-select', function () {
+    $('#status-form').submit();
+  });
+
+  $(document).on('submit', '#status-form', function (e) {
+    e.preventDefault();
+    const form = this; 
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'Would you like to proceed?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Proceed!',
+      cancelButtonText: 'No, cancel!',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit(); 
+      }
+    });
+  });
+</script>
+
+
+
   <script>
     $(document).ready(function () {
       $('#tbl_data').on('initComplete', function (event, table) {
         $('.dataTables_filter').empty()
         $('.datatable-column-filter-row').remove();
+        $('.dt-search').remove();
         
       });
       
@@ -320,9 +376,6 @@
     });
   
   })(jQuery);
-
-
-
 
 </script>
 

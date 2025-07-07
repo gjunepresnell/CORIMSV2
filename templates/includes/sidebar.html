@@ -1,8 +1,6 @@
-
 {% load i18n static admin_material %}
 {% load active_link_tags %}
 {% load custom_filters %}
-
 
 <aside
   style="z-index: 1"
@@ -40,83 +38,31 @@
         </a>
       </li>
       <!-- Grantee Profile  -->
+      
+
       <li class="nav-item">
         <a
-          data-bs-toggle="collapse"
-          data-bs-target="#nav-grantees"
-          href="#"
-          class="nav-link text-dark {% active_link 'grantee || afpcaa || guardian ' 'show' %}"
-          aria-controls="nav-grantees"
-          role="button"
-          aria-expanded="false"
+          class="nav-link {% active_link 'grantee' 'bg-gradient-dark text-white' 'text-dark' %}"
+          href="{% url 'grantee' %}"
         >
-          <i class="material-symbols-rounded opacity-5">account_box</i>
-          <span class="nav-link-text text-dark ms-1">Grantee Information</span>
+          <i class="material-symbols-rounded opacity-5">person_2</i>
+          <span class="nav-link-text ms-1">Applicant Management</span>
         </a>
-
-        <!-- Grantee Dropdown -->
-        <div
-          class="collapse {% active_link 'grantee || afpcaa || guardian ' 'show' %}"
-          id="nav-grantees"
-        >
-          <ul class="nav">
-            <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'grantee' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'grantee' %}"
-              >
-                <span class="sidenav-mini-icon"
-                  ><i class="material-symbols-rounded opacity-5"
-                    >person_2</i
-                  ></span
-                >
-                <span class="sidenav-normal ms-1">Grantee Management</span>
-              </a>
-            </li>
-
-            <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'afpcaa' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'afpcaa' %}"
-              >
-                <span class="sidenav-mini-icon"
-                  ><i class="material-symbols-rounded opacity-5"
-                    >person_add</i
-                  ></span
-                >
-                <span class="sidenav-normal ms-1">AFPCAA Management</span>
-              </a>
-            </li>
-
-            <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'guardian' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'guardian' %}"
-              >
-                <span class="sidenav-mini-icon"
-                  ><i class="material-symbols-rounded opacity-5"
-                    >guardian</i
-                  ></span
-                >
-                <span class="sidenav-normal ms-1">Guardian Management</span>
-              </a>
-            </li>
-          </ul>
-        </div>
       </li>
+      
 
       <li class="nav-item">
         <a
-          class="nav-link {% active_link 'application' 'bg-gradient-dark text-white' 'text-dark' %}"
+          class="nav-link {% active_link 'grantees-records' 'bg-gradient-dark text-white' 'text-dark' %}"
           href="{% url 'grantees-records' %}"
         >
           <i class="material-symbols-rounded opacity-5">forms_add_on</i>
-          <span class="nav-link-text ms-1">Application Forms</span>
+          <span class="nav-link-text ms-1">Grantee Records</span>
         </a>
       </li>
 
       <!-- Tuition Fee Management  -->
-      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO, Admin" %}
       <li class="nav-item">
         <a class="nav-link {% active_link 'grantees-tuition' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-tuition' %}">
           <i class="material-symbols-rounded opacity-5">payments</i>
@@ -126,9 +72,11 @@
       {% endif %}
 
       <!-- Stipend Management  -->
-      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO" %}
+      {% if request.user|has_role:"Super Administrator,EPA,Finance,EBSO, Admin" %}
       <li class="nav-item">
-        <a class="nav-link {% active_link '#' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
+        
+        <a class="nav-link {% active_link 'grantees-stipends || grantee-stipends' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'grantees-stipends' %}">
+
           <i class="material-symbols-rounded opacity-5">credit_card</i>
           <span class="nav-link-text ms-1">Stipend Management</span>
         </a>
@@ -136,6 +84,7 @@
       {% endif %}
 
       <!-- Finance Dropdown -->
+      {% if request.user|has_role:"Super Administrator,EPA,Finance, Admin" %}
       <li class="nav-item">
         <a
           data-bs-toggle="collapse"
@@ -255,14 +204,14 @@
           </ul>
         </div>
       </li>
-
+      {% endif %}
       <!-- Reports Dropdown -->
       <li class="nav-item">
         <a
           data-bs-toggle="collapse"
           data-bs-target="#nav-reports"
           href="#"
-          class="nav-link text-dark {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="nav-link text-dark {% active_link 'list-of-grantees || grantees-summary || application-summary || tuition-summary || stipend-summary || partner-schools || approvals' 'show' %}"
           aria-controls="nav-reports"
           role="button"
           aria-expanded="false"
@@ -272,15 +221,12 @@
         </a>
 
         <div
-          class="collapse {% active_link 'grantees-list || grantees-report ' 'show' %}"
+          class="collapse {% active_link 'list-of-grantees || grantees-summary || application-summary || tuition-summary || stipend-summary || partner-schools || approvals ' 'show' %}"
           id="nav-reports"
         >
           <ul class="nav">
             <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'grantees-list' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#"
-              >
+              <a class="nav-link {% active_link 'list-of-grantees' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'list-of-grantees' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">list</i>
                 </span>
@@ -289,21 +235,70 @@
             </li>
 
             <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'stipend-source' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="#"
-              >
+              <a class="nav-link {% active_link 'grantees-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'grantees-summary' %}">
                 <span class="sidenav-mini-icon">
                   <i class="material-symbols-rounded opacity-5">monitoring</i>
                 </span>
-                <span class="sidenav-normal ms-1">Grantees Report</span>
+                <span class="sidenav-normal ms-1">Grantees Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'application-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'application-summary' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">fact_check</i>
+                </span>
+                <span class="sidenav-normal ms-1">Applications Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'stipend-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'stipend-summary' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">credit_score</i>
+                </span>
+                <span class="sidenav-normal ms-1">Stipend Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'tuition-summary' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'tuition-summary' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">finance_mode</i>
+                </span>
+                <span class="sidenav-normal ms-1">Tuition Summary Report</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a class="nav-link {% active_link 'partner-schools' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}" href="{% url 'partner-schools' %}">
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">two_pager_store</i>
+                </span>
+                <span class="sidenav-normal ms-1">Partner Schools</span>
+              </a>
+            </li>
+
+            <li class="nav-item ps-2">
+              <a
+                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'approvals' %}"
+              >
+                <span class="sidenav-mini-icon">
+                  <i class="material-symbols-rounded opacity-5">list</i>
+                </span>
+                <span class="sidenav-normal ms-1">Approved Forms</span>
               </a>
             </li>
           </ul>
         </div>
       </li>
 
+      
+      
+
       <!-- Administration Dropdown -->
+       {% if request.user|has_role:"Super Administrator,EPA,Finance, Admin" %}
       <li class="nav-item">
         <a
           data-bs-toggle="collapse"
@@ -495,9 +490,23 @@
                 <span class="sidenav-normal ms-1">School List</span>
               </a>
             </li>
+            <li class="nav-item ps-2">
+             <a
+                class="nav-link {% active_link 'audit_logs' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
+                href="{% url 'audit_logs' %}"
+              > 
+                <span class="sidenav-mini-icon"
+                  ><i class="material-symbols-rounded opacity-5"
+                    >content_paste_search</i
+                  ></span
+                >
+                <span class="sidenav-normal ms-1">Audit Logs</span>
+              </a>
+            </li>
           </ul>
         </div>
       </li>
+       {% endif %}
     </ul>
   </div>
 

@@ -39,12 +39,13 @@ class AttachmentForm(forms.ModelForm):
         model = Attachment
         fields = ['filename', 'attachment']
 
+
 AttachmentFormSet = inlineformset_factory(
     Application,
     Attachment,
     form=AttachmentForm,
     extra=1,
-    can_delete=True
+    
 )
 
 
@@ -116,7 +117,7 @@ class ApplicationLimitedForm(forms.ModelForm):
         label="Year Level",
         required=True,
         widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm select2',
+            'class': 'fform-control form-control-sm border border-radius-md select2',
             'id': 'id_educyr_level',
             'style': 'width:100%',
         }),

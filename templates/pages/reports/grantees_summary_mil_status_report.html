@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EBSO GIMS | Grantees by Military Status Report</title>
+    <style>
+        @page {
+            size: 8.27in 11.69in portrait;
+            margin: 0.5in 0.8in 0.5in;
+
+            @frame footer_page_number{
+                -pdf-frame-content: footer_page_number;
+                bottom: 0px;
+                height: 20px;
+                margin: 0in 0.2in 0in;
+            }
+
+            @frame footer_content{
+                -pdf-frame-content: footer_content;
+                bottom: 5px;
+                height: 40px;
+                margin: 0.2in 0in 0in;
+            }
+
+            @frame header_content{
+                -pdf-frame-content: header_content;
+                top: 20px;
+                height: 40px;
+                margin: 0in 0.2in 0in;
+            }
+        }
+        body { font-family: Arial, sans-serif; font-size: 11px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #000; padding: 3px; text-align: left; vertical-align: middle;}
+        th { background-color: #f2f2f2; }
+        .header { font-size: 14px; font-weight: bold; text-align: center; margin-top: 20px; }
+        .period { font-size: 14px; font-weight: normal; text-align: center;}
+
+        /* Specific Widths for Columns */
+        .col-military-status { width: 30%; }
+        .col-military-status-total { width: 30%; }
+    </style>
+</head>
+<body>
+    <div id="header_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Vision 2028: A World-class Armed Forces, Source of National Pride
+    </div>
+
+    <div class="header-container" style="text-align: center;">
+        <table style="width: fit-content;">
+            <tr>
+                {% if image_afp_base64 %}
+                <td style="text-align: right; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_afp_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+                <td style="width: 70%; border-style: none;">
+                    <div style="font-size: 13px; text-align: center; margin: 0; padding: 0;">ARMED FORCES OF THE PHILIPPINES</div>
+                    <div style="font-size: 15px; text-align: center; margin: 0; padding: 0;"><strong>AFP EDUCATIONAL BENEFIT SYSTEM OFFICE</strong></div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Gen Arturo Enrile Ave, Camp General Emilio Aguinaldo, Quezon City</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Phones - (02)426-2239 Telefax - (02)912-9606; AFPTEX - (774)8724/6009/6010</div>
+                    <div style="font-size: 12px; text-align: center; margin: 0; padding: 0;">Email: <span style="text-decoration: underline; color: #0000EE;">afpebso@gmail.com</span></div>
+                </td>
+                {% if image_ima_base64 %}
+                <td style="text-align: left; vertical-align: middle; border-style: none;">
+                    <img src="data:image/png;base64,{{ image_ima_base64 }}" alt="Report Logo" style="height: 90px;">
+                </td>
+                {%endif%}
+            </tr>
+        </table>
+    </div>
+
+    <div class="header">
+        GRANTEES BY MILITARY STATUS
+    </div>
+
+    {% if start_date != "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ start_date }} - {{ end_date }}
+        </div>
+    {% elif start_date != "N/A" and end_date == "N/A" %}
+        <div class="period">
+            As of: {{ start_date }}
+        </div>
+    {% elif start_date == "N/A" and end_date != "N/A" %}
+        <div class="period">
+            As of: {{ end_date }}
+        </div>
+    {% endif %}
+    <table align="center">
+        <thead>
+            <tr>
+                <th class="col-military-status" style="text-align: center; font-size: large;">MILITARY STATUS</th>
+                <th class="col-military-status-total" style="text-align: center; font-size: large;">NUMBER OF GRANTEES</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in military_status_counts %}
+            <tr>
+                <td class="col-military-status-name">{{ item.status }}</td>
+                <td class="col-military-status-count" style="text-align: center;">{{ item.count }}</td>
+            </tr>
+        {% endfor  %}
+            <tr>
+                <td style="font-weight: bold;">TOTAL</td>
+                <td style="text-align: center; font-weight: bold;">{{ total_military_status_count }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    {% if chart_base64 %}
+        <div style="text-align: center; margin-top: 50px; border-style: solid; border-color: #ebebeb;">
+            <img src="data:image/png;base64,{{ chart_base64 }}" alt="Pie Chart" style="width: 350px; height: auto;">
+        </div>
+    {% endif %}
+
+    <div id="footer_page_number" style="text-align: right; font-style: italic, bold; font-size: 10px;">
+        Page <pdf:pagenumber> of <pdf:pagecount>
+    </div>
+    
+    <div id="footer_content" style="text-align: center; font-style: italic; font-size: 12px;">
+        AFP Core Values: Honor, Service, Patriotism
+    </div>
+</body>
+</html>
