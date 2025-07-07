@@ -20,6 +20,8 @@ from django.db.models import Avg
 from grantees.models import *
 from application.models import *
 from tuition.models import *
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
 
 def is_ajax(meta):
   if 'HTTP_X_REQUESTED_WITH' not in meta:
@@ -243,7 +245,8 @@ def create_user(request):
 @allowed_users(allowed_roles=['System Administrator'])
 def update_user(request, pk):
   template = 'pages/users/form_user.html'
-  user = User.objects.get(id=pk)
+  from django.shortcuts import get_object_or_404
+  user = get_object_or_404(User, id=pk)
   form = UpdateUserForm(instance=user)
   profile = Profile.objects.get(user=int(user.id))
   profileForm = ProfileForm(instance=profile)
@@ -283,7 +286,7 @@ class UserDeleteView(BSModalDeleteView):
     return ctx
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+# @allowed_users(allowed_roles=['System Administrator'])
 def change_password_user(request, pk):
   template = 'pages/users/change-password.html'
  
@@ -306,6 +309,31 @@ def change_password_user(request, pk):
   }
   return render(request, template, context)
 
+
+
+@login_required(login_url='login')
+def user_change_password(request):
+    template = 'pages/users/change-password.html'
+    user = request.user
+    form = PasswordChangeForm(user=user)
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=user, data=request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, form.user)  # Keep user logged in
+            messages.success(request, 'Your password was successfully updated!')
+            return redirect('profile')
+        else:
+            messages.error(request, 'Please correct the error below.')
+    context = {
+        'options': get_settings(),
+        'form': form,
+        'segment': 'User',
+        'mode': 'Change Password',
+        'full_name': f"{user.first_name} {user.last_name}",
+    }
+    return render(request, template, context)
+   
 # Rank Management
 @login_required(login_url='login')
 @allowed_users(allowed_roles=['Super Administrator'])
