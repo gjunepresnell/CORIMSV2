@@ -61,36 +61,31 @@ from django.views.generic.edit import UpdateView
 
 
 
-def get_educ_year_levels(request):
+def ajax_get_educyr_levels(request):
     educ_level_id = request.GET.get('educ_level_id')
-    print("Received educ_level_id:", educ_level_id)
-    choices = []
+    data = []
 
     if educ_level_id:
-        try:
-            educ_level = EducLevel.objects.get(id=educ_level_id)
-            print("EducLevel name:", educ_level.educ_level)
-            name = educ_level.educ_level.lower().replace(" ", "")
-            if 'elementary' in name:
-                choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
-            elif 'highschool' in name:
-                choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
-            elif 'college' in name:
-                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
-                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
-                           for i in range(1, 7)]
-            elif 'graduate' in name:
-                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
-                            f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
-            elif 'tech' in name or 'voc' in name:
-                choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year', f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
+        grade_levels = EducGradeLevel.objects.filter(educ_level_id=educ_level_id)
+        data = [{'id': gl.id, 'name': gl.educ_grade_level} for gl in grade_levels]
 
-        except EducLevel.DoesNotExist:
-            pass
-
-    return JsonResponse([{'value': val, 'display': disp} for val, disp in choices], safe=False)
+    return JsonResponse(data, safe=False)
 
 
+def ajax_get_semester(request):
+    educyr_id = request.GET.get('educyr_id')
+
+    try:
+        grade_level = EducGradeLevel.objects.get(id=educyr_id)
+        data = {
+            'semester': grade_level.semester
+        }
+    except EducGradeLevel.DoesNotExist:
+        data = {
+            'semester': ''
+        }
+
+    return JsonResponse(data)
 
 
 
@@ -250,6 +245,7 @@ class RecordsCreateView(BSModalCreateView):
         else:
             context['formset'] = AttachmentFormSet(prefix='attachment_set')
 
+
         context.update({
             'grantee': grantee,
             'segment': 'Add Record',
@@ -270,7 +266,7 @@ class RecordsCreateView(BSModalCreateView):
         if formset.is_valid():
             self.object = form.save()
 
-            # Save attachments
+            
             attachments = formset.save(commit=False)
             for attachment in attachments:
                 attachment.application = self.object

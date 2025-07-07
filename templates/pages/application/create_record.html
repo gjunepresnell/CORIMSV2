@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
+
 {% block content %}
 <link href="{% static 'assets/css/custom.css' %}" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -10,7 +11,7 @@
   <div class="container-fluid py-2">
     <div class="row">
 
-      <!-- LEFT PANEL: Grantee Info -->
+      <!-- LEFT PANEL -->
       <div class="col-md-4">
         <div class="ms-3">
           <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Administration</small></h3>
@@ -38,15 +39,15 @@
               </div>
             </div>
             <ul class="list-group">
-              <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong class="text-dark">Full Name:</strong>&nbsp; {{ grantee }}</li>
+              <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong>Full Name:</strong> {{ grantee }}</li>
               {% if grantee.cp_number %}
-                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Mobile:</strong>&nbsp;{{ grantee.cp_number }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong>Mobile:</strong> {{ grantee.cp_number }}</li>
               {% endif %}
               {% if grantee.grantee_email %}
-                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Email:</strong>&nbsp;{{ grantee.grantee_email }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong>Email:</strong> {{ grantee.grantee_email }}</li>
               {% endif %}
               {% if grantee.dob %}
-                <li class="list-group-item border-0 ps-0 text-sm"><strong class="text-dark">Date of Birth:</strong>&nbsp;{{ grantee.dob }}</li>
+                <li class="list-group-item border-0 ps-0 text-sm"><strong>Date of Birth:</strong> {{ grantee.dob }}</li>
               {% endif %}
             </ul>
           </div>
@@ -56,7 +57,7 @@
           <div class="card-header p-2 ps-3">
             <div class="d-flex justify-content-between">
               <div>
-                <p class="text-sm mb-0 text-capitalize">Total Records</p>
+                <p class="text-sm mb-0">Total Records</p>
                 <h4 class="mb-0">{{ num_records }}</h4>
               </div>
               <div class="icon icon-md icon-shape bg-gradient-dark shadow-dark text-center border-radius-lg">
@@ -67,35 +68,27 @@
         </div>
       </div>
 
-      <!-- RIGHT PANEL: Form -->
+      <!-- RIGHT PANEL -->
       <div class="col-md-8">
         <div class="card card-{{ options.theme_color }} card-outline">
           <div class="card-body">
-            <form id="create_application_form"
-                  method="post"
-                  action="{% url 'create-grantee-records' grantee_uuid=grantee.unique_id %}"
-                  enctype="multipart/form-data">
+            <form id="create_application_form" method="post" action="{% url 'create-grantee-records' grantee_uuid=grantee.unique_id %}" enctype="multipart/form-data">
               {% csrf_token %}
 
               <!-- Education Section -->
               <div class="row">
-                <!-- Education Level -->
                 <div class="col-md-4">
                   <div class="form-group">
                     <label>Education Level <span class="text-danger">*</span></label>
                     {{ form.educ_level }}
                   </div>
                 </div>
-
-                <!-- Year Level -->
                 <div class="col-md-4">
                   <div class="form-group">
                     <label>Year Level <span class="text-danger">*</span></label>
                     {{ form.educyr_level }}
                   </div>
                 </div>
-
-                <!-- Semester -->
                 <div class="col-md-4" id="semester-container" style="display: none;">
                   <div class="form-group">
                     <label>Semester</label>
@@ -118,7 +111,7 @@
                 {% endfor %}
               </div>
 
-              <!-- Attachments Section -->
+              <!-- Attachments -->
               <hr>
               <h5>Attachments (*PDF files only)</h5>
               <div id="attachment-formset">
@@ -126,11 +119,19 @@
                 {% for form in formset %}
                   <div class="attachment-form border p-2 mb-3">
                     {% for field in form.visible_fields %}
-                      <div class="form-group">
-                        <label>{{ field.label }}</label>
-                        {{ field }}
-                      </div>
+                      {% if field.name != 'DELETE' %}
+                        <div class="form-group">
+                          <label>{{ field.label }}</label>
+                          {{ field }}
+                        </div>
+                      {% endif %}
                     {% endfor %}
+                    {% if form.can_delete %}
+                      <div class="form-group">
+                        <label for="{{ form.DELETE.id_for_label }}">Delete</label><br>
+                        {{ form.DELETE }}
+                      </div>
+                    {% endif %}
                   </div>
                 {% endfor %}
               </div>
@@ -153,73 +154,85 @@
 
 {% block extra_js %}
 <script>
-  $(document).ready(function () {
-    $('.select2').select2({ placeholder: "Choose from the list", allowClear: true });
+$(document).ready(function() {
+    const semesterApplicableLevels = ['College', 'Graduate School', 'Tech-Voc'];
 
-    // Populate year levels when education level changes
-    $('#id_educ_level').on('change', function () {
-      const selectedId = $(this).val();
-      const yearLevelSelect = $('#id_educyr_level');
-      yearLevelSelect.empty().append(new Option('Choose from the list', '', false, false));
-
-      if (selectedId) {
-        fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
-          .then(response => response.json())
-          .then(data => {
-            data.forEach(option => {
-              const newOption = new Option(option.display, option.value, false, false);
-              yearLevelSelect.append(newOption);
-            });
-            yearLevelSelect.trigger('change');
-          });
-      }
-
-      toggleSemester();
-    });
-
-    function toggleSemester() {
-      const selectedText = $('#id_educ_level option:selected').text().toLowerCase();
-      if (selectedText.includes('college') || selectedText.includes('graduate') || selectedText.includes('tech') || selectedText.includes('voc')) {
-        $('#semester-container').show();
-      } else {
-        $('#semester-container').hide();
-        $('#id_semester').val('').trigger('change');
-      }
+    function checkSemesterVisibility() {
+        const educLevelText = $('#id_educ_level option:selected').text().trim();
+        const semesterContainer = $('#semester-container');
+        if (semesterApplicableLevels.includes(educLevelText)) {
+            semesterContainer.show();
+        } else {
+            semesterContainer.hide();
+            $('#id_semester').val('');
+        }
     }
 
-    toggleSemester();
+    $('#id_educ_level').on('change', function() {
+        const educ_level_id = $(this).val();
+        const yearLevelSelect = $('#id_educyr_level');
 
-    $('#create_application_form').on('submit', function (e) {
-      e.preventDefault();
-      const form = this;
-      Swal.fire({
-        title: 'Are you sure?',
-        text: 'Would you like to proceed?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Proceed!',
-        cancelButtonText: 'No, cancel!',
-      }).then((result) => {
-        if (result.isConfirmed) form.submit();
-      });
+        yearLevelSelect.empty().append(new Option('Select Year Level', '', false, false));
+        checkSemesterVisibility();
+
+        if (educ_level_id) {
+            $.ajax({
+                url: '{% url "ajax_get_educyr_levels" %}',
+                data: { 'educ_level_id': educ_level_id },
+                success: function(data) {
+                    data.forEach(function(item) {
+                        yearLevelSelect.append(new Option(item.name, item.id, false, false));
+                    });
+                    yearLevelSelect.trigger('change');
+                }
+            });
+        } else {
+            $('#id_semester').val('');
+            $('#semester-container').hide();
+        }
     });
 
-    // Add Attachment Form Dynamically
+    $('#id_educyr_level').on('change', function() {
+        const educyr_id = $(this).val();
+        if (educyr_id) {
+            $.ajax({
+                url: '{% url "ajax_get_semester" %}',
+                data: { 'educyr_id': educyr_id },
+                success: function(data) {
+                    $('#id_semester').val(data.semester || '');
+                }
+            });
+        } else {
+            $('#id_semester').val('');
+        }
+    });
+
+    // Run on page load
+    checkSemesterVisibility();
+
+    $('.select2').select2({
+        width: '100%',
+        placeholder: 'Select an option',
+        allowClear: true,
+    });
+
     $('#add-more-attachments').on('click', function () {
-      const totalForms = $('#id_attachment_set-TOTAL_FORMS');
-      const formCount = parseInt(totalForms.val());
-      const formContainer = $('#attachment-formset');
-      const formCopy = formContainer.find('.attachment-form').first().clone(true);
+        const totalForms = $('#id_attachment_set-TOTAL_FORMS');
+        const formCount = parseInt(totalForms.val());
+        const formContainer = $('#attachment-formset');
+        const formCopy = formContainer.find('.attachment-form').first().clone(true);
 
-      formCopy.find(':input').each(function () {
-        const name = $(this).attr('name').replace(/-\d+-/, `-${formCount}-`);
-        const id = $(this).attr('id').replace(/-\d+-/, `-${formCount}-`);
-        $(this).attr({ name, id }).val('');
-      });
+        formCopy.find(':input').each(function () {
+            const name = $(this).attr('name').replace(/-(\d+)-/, `-${formCount}-`);
+            const id = $(this).attr('id').replace(/-(\d+)-/, `-${formCount}-`);
+            $(this).attr({ name, id });
 
-      formContainer.append(formCopy);
-      totalForms.val(formCount + 1);
+            if (this.type !== 'hidden') $(this).val('');
+        });
+
+        formContainer.append(formCopy);
+        totalForms.val(formCount + 1);
     });
-  });
+});
 </script>
 {% endblock %}

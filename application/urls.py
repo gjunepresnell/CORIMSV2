@@ -12,7 +12,11 @@ urlpatterns = [
     path('grantee-records/update/<int:pk>/<uuid:grantee_uuid>', views.RecordsUpdateView.as_view(), name="update-grantee-records"),
     path('grantee-records/delete/<int:pk>/<uuid:grantee_uuid>/',  views.RecordsDeleteView.as_view(),  name="delete-grantee-records"),
     path('generate-application/<uuid:unique_id>/', views.generate_pdf_application, name='generate-application'),
-    path('ajax/get-educ-year-levels/', views.get_educ_year_levels, name='ajax_get_educ_year_levels'),
+    
+    path('ajax/get-educyr-levels/', views.ajax_get_educyr_levels, name='ajax_get_educyr_levels'),
+    path('ajax/get-semester/', views.ajax_get_semester, name='ajax_get_semester'),
+
+
 
 
 ]

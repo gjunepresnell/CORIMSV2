@@ -153,68 +153,99 @@
 
 {% block extra_js %}
 <script>
-  $(document).ready(function () {
-    // Initialize Select2
+$(document).ready(function () {
+    // ✅ Initialize Select2
     $('.select2').select2({ 
       placeholder: "Choose from the list", 
       allowClear: true, 
       width: '100%' 
     });
 
-    $('#id_educ_level').select2({ 
-      placeholder: "Choose Education Level", 
-      allowClear: true, 
-      width: '100%' 
+    $('#id_educ_level, #id_educyr_level').select2({
+      placeholder: "Choose from the list",
+      allowClear: true,
+      width: '100%'
     });
 
-    $('#id_educyr_level').select2({ 
-      placeholder: "Choose Year Level", 
-      allowClear: true, 
-      width: '100%' 
-    });
+    // ✅ Show/Disable Semester Based on Educ Level
+    function toggleSemester() {
+        const educLevelText = ($('#id_educ_level option:selected').text() || "").trim().toLowerCase();
 
-    // Handle Year Level Fetching
+        const keywords = ['college', 'graduate school', 'tech-voc'];
+
+        const shouldEnable = keywords.some(word => educLevelText.includes(word));
+
+        const semesterField = $('#id_semester');
+
+        if (shouldEnable) {
+            semesterField.prop('disabled', false);
+        } else {
+            semesterField.prop('disabled', true);
+            semesterField.val('').trigger('change');
+        }
+    }
+
+ 
+    function loadYearLevels(selectedEducLevelId, preselectedValue = null) {
+      const yearLevelSelect = $('#id_educyr_level');
+      yearLevelSelect.empty().append(new Option('Choose Year Level', '', false, false));
+
+      if (!selectedEducLevelId) return;
+
+      $.ajax({
+          url: '{% url "ajax_get_educyr_levels" %}',
+          data: { 'educ_level_id': selectedEducLevelId },
+          success: function (data) {
+              data.forEach(item => {
+                  const option = new Option(item.name, item.id, false, false);
+                  yearLevelSelect.append(option);
+              });
+              if (preselectedValue) {
+                  yearLevelSelect.val(preselectedValue).trigger('change');
+              }
+          }
+      });
+    }
+
+
     $('#id_educ_level').on('change', function () {
       const selectedId = $(this).val();
-      const yearLevelSelect = $('#id_educyr_level');
-
-      yearLevelSelect.empty().append(new Option('Choose from the list', '', false, false));
-
-      if (!selectedId) return;
-
-      fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
-        .then(response => response.json())
-        .then(data => {
-          data.forEach(option => {
-            const newOption = new Option(option.display, option.value, false, false);
-            yearLevelSelect.append(newOption);
-          });
-          yearLevelSelect.trigger('change');
-        })
-        .catch(error => console.error("Error fetching year levels:", error));
+      loadYearLevels(selectedId);
+      toggleSemester();
     });
-  });
-</script>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("add-more-attachments").addEventListener("click", function () {
-      const totalForms = document.querySelector('#id_attachment_set-TOTAL_FORMS');
-      const container = document.getElementById('attachment-formset');
-      const currentFormCount = parseInt(totalForms.value);
-      const formCopyTarget = container.querySelector('.attachment-form');
-      const newForm = formCopyTarget.cloneNode(true);
+   
+    const initialEducLevel = $('#id_educ_level').val();
+    const initialYearLevel = $('#id_educyr_level').val();
 
-      newForm.querySelectorAll('input, select, textarea').forEach(function (input) {
-        input.name = input.name.replace(/-(\d+)-/, `-${currentFormCount}-`);
-        input.id = input.id.replace(/-(\d+)-/, `-${currentFormCount}-`);
-        if (input.type !== 'hidden') input.value = '';
-      });
+    if (initialEducLevel) {
+        loadYearLevels(initialEducLevel, initialYearLevel);
+    }
 
-      container.appendChild(newForm);
-      totalForms.value = currentFormCount + 1;
+    toggleSemester();
+
+   
+    $('#add-more-attachments').on('click', function () {
+        const totalForms = $('#id_attachment_set-TOTAL_FORMS');
+        const formCount = parseInt(totalForms.val());
+        const formContainer = $('#attachment-formset');
+        const formCopy = formContainer.find('.attachment-form').first().clone(true);
+
+        formCopy.find(':input').each(function () {
+            const name = $(this).attr('name').replace(/-(\d+)-/, `-${formCount}-`);
+            const id = $(this).attr('id').replace(/-(\d+)-/, `-${formCount}-`);
+            $(this).attr({ name, id });
+
+            if (this.type !== 'hidden') $(this).val('');
+        });
+
+        formContainer.append(formCopy);
+        totalForms.val(formCount + 1);
     });
-  });
+});
 </script>
 {% endblock %}
+
+
+
 
