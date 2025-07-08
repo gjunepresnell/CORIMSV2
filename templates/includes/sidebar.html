@@ -497,6 +497,20 @@
         </div>
       </li>
        {% endif %}
+
+      <!-- Settings  -->
+      {% if request.user|has_role:"Super Administrator" %}
+      <li class="nav-item">
+
+        <a class="nav-link {% active_link 'settings' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'settings' %}">
+
+          <i class="material-symbols-rounded opacity-5">credit_card</i>
+          <span class="nav-link-text ms-1">Settings</span>
+        </a>
+      </li>
+      {% endif %}
+
+       
     </ul>
   </div>
 

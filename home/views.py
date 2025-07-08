@@ -54,6 +54,67 @@ def user_logout_view(request):
   logout(request)
   return redirect('login')
 
+
+
+# Settings
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def settings(request):
+  template = 'pages/settings.html'
+  
+  colors = [
+    "primary",
+    "secondary",
+    "info",
+    "success",
+    "danger",
+    "indigo",
+    "purple",
+    "pink",
+    "navy",
+    "lightblue",
+    "teal",
+    "cyan",
+    "gray-dark",
+    "gray",
+    "light",
+    "warning",
+    "orange",
+  ]
+  
+  options = Option.objects.first()
+  form = OptionForm(instance=options)
+  if request.method == 'POST':
+    form = OptionForm(request.POST, request.FILES, instance=options)
+    if form.is_valid():
+      
+      form.save()
+  
+      messages.success(request, 'Registration successful!')
+      return redirect('settings')
+    else:
+      context = {
+        'title' : 'System Settings',
+        'uri' : 'settings',
+        'options': get_settings(),
+        'form' : form,
+        'colors' : colors,
+      
+      }
+      messages.error(request, 'Please correct the error below.')
+  else:
+    context = {
+      'title' : 'System Settings',
+      'uri' : 'settings',
+      'options': get_settings(),
+      'form' : form,
+      'colors' : colors,
+      
+    }
+  
+  
+  return render(request, template, context)
+
 # User Management
 @login_required(login_url='login')
 #@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
