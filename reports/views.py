@@ -1085,6 +1085,32 @@ class StipendSummaryAjaxDatatableView(AjaxDatatableView):
     except ValueError:
         pass
 
+    # ADDITIONAL FILTERS
+    # Filter by grantee (GranteeProfile primary key)
+    grantee = self.request.GET.get('grantee', None)
+    if grantee:
+        queryset = queryset.filter(application__profile_id=grantee)
+
+    # Filter by program
+    program = self.request.GET.get('program', None)
+    if program:
+        queryset = queryset.filter(application__program_id=program)
+
+    # Filter by school
+    school = self.request.GET.get('school', None)
+    if school:
+        queryset = queryset.filter(application__app_school_id=school)
+
+    # Filter by education level
+    educ_level = self.request.GET.get('educ_level', None)
+    if educ_level:
+        queryset = queryset.filter(application__educ_level_id=educ_level)
+
+    # Filter by education year level (string match)
+    educyr_level = self.request.GET.get('educyr_level', None)
+    if educyr_level:
+        queryset = queryset.filter(application__educyr_level__icontains=educyr_level)
+
     return queryset
   
   def customize_row(self, row, obj):
@@ -1110,6 +1136,11 @@ def stipend_summary_report(request):
     end_date = request.GET.get('end_date', None)
     stipend_status = request.GET.get('stipend_status', None)
     stipend_source = request.GET.get('stipend_source', None)
+    grantee = request.GET.get('grantee')
+    program = request.GET.get('program')
+    school = request.GET.get('school')
+    educ_level = request.GET.get('educ_level')
+    educyr_level = request.GET.get('educyr_level')
 
     # Format dates
     def format_date(date_str):
@@ -1129,7 +1160,10 @@ def stipend_summary_report(request):
         except (ValueError, TypeError):
             return "0.00"
 
-    stipend = Stipend.objects.all()
+    stipend = Stipend.objects.select_related(
+        'application', 'application__profile', 'application__program',
+        'application__app_school', 'application__educ_level'
+    ).all()
 
     # Apply filters
     if stipend_status:
@@ -1138,6 +1172,23 @@ def stipend_summary_report(request):
     if stipend_source:
         stipend = stipend.filter(stipend_source_id__id=stipend_source)
 
+    # New filters
+    if grantee:
+        stipend = stipend.filter(application__profile_id=grantee)
+
+    if program:
+        stipend = stipend.filter(application__program_id=program)
+
+    if school:
+        stipend = stipend.filter(application__app_school_id=school)
+
+    if educ_level:
+        stipend = stipend.filter(application__educ_level_id=educ_level)
+
+    if educyr_level:
+        stipend = stipend.filter(application__educyr_level__icontains=educyr_level)
+
+    # Date filters
     start_date = request.GET.get('start_date', None)
     end_date = request.GET.get('end_date', None)
 
@@ -1296,6 +1347,32 @@ class TuitionSummaryAjaxDatatableView(AjaxDatatableView):
     except ValueError:
         pass
 
+    # ADDITIONAL FILTERS
+    # Filter by grantee (GranteeProfile primary key)
+    grantee = self.request.GET.get('grantee', None)
+    if grantee:
+        queryset = queryset.filter(application__profile_id=grantee)
+
+    # Filter by program
+    program = self.request.GET.get('program', None)
+    if program:
+        queryset = queryset.filter(application__program_id=program)
+
+    # Filter by school
+    school = self.request.GET.get('school', None)
+    if school:
+        queryset = queryset.filter(application__app_school_id=school)
+
+    # Filter by education level
+    educ_level = self.request.GET.get('educ_level', None)
+    if educ_level:
+        queryset = queryset.filter(application__educ_level_id=educ_level)
+
+    # Filter by education year level (string match)
+    educyr_level = self.request.GET.get('educyr_level', None)
+    if educyr_level:
+        queryset = queryset.filter(application__educyr_level__icontains=educyr_level)
+
     return queryset
   
   def customize_row(self, row, obj):
@@ -1321,6 +1398,12 @@ def tuition_summary_report(request):
     end_date = request.GET.get('end_date', None)
     tuition_status = request.GET.get('tuition_status', None)
     tuition_source = request.GET.get('tuition_source', None)
+    # New filters
+    grantee = request.GET.get('grantee', None)
+    program = request.GET.get('program', None)
+    school = request.GET.get('school', None)
+    educ_level = request.GET.get('educ_level', None)
+    educyr_level = request.GET.get('educyr_level', None)
 
     # Format dates
     def format_date(date_str):
@@ -1340,7 +1423,10 @@ def tuition_summary_report(request):
         except (ValueError, TypeError):
             return "0.00"
 
-    tuition = TuitionFee.objects.all()
+    tuition = TuitionFee.objects.select_related(
+        'application', 'application__profile', 'application__program',
+        'application__app_school', 'application__educ_level'
+    ).all()
 
     # Apply filters
     if tuition_status:
@@ -1349,6 +1435,23 @@ def tuition_summary_report(request):
     if tuition_source:
         tuition = tuition.filter(tuition_source_id__id=tuition_source)
 
+    # Apply additional filters
+    if grantee:
+        tuition = tuition.filter(application__profile_id=grantee)
+
+    if program:
+        tuition = tuition.filter(application__program_id=program)
+
+    if school:
+        tuition = tuition.filter(application__app_school_id=school)
+
+    if educ_level:
+        tuition = tuition.filter(application__educ_level_id=educ_level)
+
+    if educyr_level:
+        tuition = tuition.filter(application__educyr_level__icontains=educyr_level)
+    
+    # Date filters
     start_date = request.GET.get('start_date', None)
     end_date = request.GET.get('end_date', None)
 

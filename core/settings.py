@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "detailed_reports",
     "reports",
     'easyaudit',
+    'captcha',
 ]
 
 
@@ -198,3 +199,7 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # __CELERY__
 
 # __OAUTH_GITHUB__
+#DJANGO SIMPLE CAPTCHA
+CAPTCHA_FONT_SIZE = 30
+CAPTCHA_IMAGE_SIZE = (140,40)
+CAPTCHA_LETTER_ROTATION = (-20,20)

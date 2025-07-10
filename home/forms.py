@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from captcha.fields import CaptchaField
 
 class RegistrationForm(UserCreationForm):
   password1 = forms.CharField(
@@ -35,7 +36,9 @@ class LoginForm(AuthenticationForm):
   }))
   password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
       'class': 'form-control'
+    
   }))
+  captcha = CaptchaField()
     
   def clean_username(self):
     username = self.cleaned_data['username']
@@ -238,16 +241,8 @@ class UpdateMyUserForm(UserChangeForm):
 
 
 class ProfileUserChangePassForm(BSModalModelForm, UserCreationForm):
-    # is_staff = forms.BooleanField(required=False, initial=False, label="Staff Status")
-    # is_superuser = forms.BooleanField(required=False, initial=False, label="Superuser Status")
-    # is_active = forms.BooleanField(required=False, initial=True, label="Active Status")
-    # groups = forms.ModelMultipleChoiceField(
-    #     queryset=Group.objects.all(),
-    #     required=False,
-    #     widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
-    #     # required=False,
-    #     label="Groups"
-    # )
+    required_css_class = 'required'
+    
 
     class Meta:
         model = User

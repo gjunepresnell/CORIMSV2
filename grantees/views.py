@@ -153,7 +153,7 @@ class GranteeAjaxDatatableView(AjaxDatatableView):
             f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal update-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-edit"></i> View</a></li>'
             f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-credit-card"></i> Stipends</a></li>'
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{stipend_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal delete-data" data-form-url="{tuition_url}"><i class="fas fa-money-check"></i> Tuitions</a></li>'
             f'</ul></div>'
         )
 
