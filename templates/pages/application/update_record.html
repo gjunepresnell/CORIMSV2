@@ -116,26 +116,66 @@
 
 
 
-              <!-- Attachments Section -->
-              <hr>
+              
               <h5>Attachments</h5>
+              {{ formset.management_form }}
+
+              {% if formset.non_form_errors %}
+                <div class="alert alert-danger">
+                  {{ formset.non_form_errors }}
+                </div>
+              {% endif %}
+
               <div id="attachment-formset">
-                {{ formset.management_form }}
                 {% for form in formset %}
-                  <div class="attachment-form border p-2 mb-3">
-                    {% for field in form.visible_fields %}
-                      <div class="form-group">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                          <div class="text-danger">{{ field.errors }}</div>
+                  <div class="attachment-form border p-3 mb-3 rounded">
+                    {% for hidden in form.hidden_fields %}
+                      {{ hidden }}
+                    {% endfor %}
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          {{ form.filename.label_tag }} {{ form.filename }}
+                          {% if form.filename.errors %}
+                            <div class="text-danger">{{ form.filename.errors }}</div>
+                          {% endif %}
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          {{ form.attachment.label_tag }} {{ form.attachment }}
+                          {% if form.attachment.errors %}
+                            <div class="text-danger">{{ form.attachment.errors }}</div>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+
+                    {% if form.instance.pk %}
+                      <div class="mt-2">
+                        📎 <strong>{{ form.instance.filename }}</strong>
+                        {% if form.instance.attachment %}
+                          <a href="{{ form.instance.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
                         {% endif %}
                       </div>
-                    {% endfor %}
+                    {% endif %}
+
+                    {% if form.fields.DELETE %}
+                      <div class="form-check mt-2">
+                        {{ form.DELETE }} {{ form.DELETE.label_tag }}
+                      </div>
+                    {% endif %}
                   </div>
                 {% endfor %}
               </div>
-              <button type="button" class="btn btn-outline-primary btn-sm" id="add-more-attachments">+ Add another attachment</button>
+
+              <button type="button" class="btn btn-outline-primary btn-sm" id="add-more-attachments">
+                + Add another attachment
+              </button>
+
+
 
               <div class="mt-4 text-end">
                 <button type="button" class="btn btn-default" onclick="history.back()">Close</button>
@@ -154,77 +194,79 @@
 {% block extra_js %}
 <script>
 $(document).ready(function () {
-    // ✅ Initialize Select2
-    $('.select2').select2({ 
-      placeholder: "Choose from the list", 
-      allowClear: true, 
-      width: '100%' 
-    });
+    const semesterField = $('#id_semester');
+    const semesterContainer = $('#semester-container');
+    const educLevelSelect = $('#id_educ_level');
+    const yearLevelSelect = $('#id_educyr_level');
+    const savedSemester = "{{ form.instance.semester|default:''|escapejs }}";
 
-    $('#id_educ_level, #id_educyr_level').select2({
-      placeholder: "Choose from the list",
-      allowClear: true,
-      width: '100%'
-    });
-
-    // ✅ Show/Disable Semester Based on Educ Level
-    function toggleSemester() {
-        const educLevelText = ($('#id_educ_level option:selected').text() || "").trim().toLowerCase();
-
-        const keywords = ['college', 'graduate school', 'tech-voc'];
-
-        const shouldEnable = keywords.some(word => educLevelText.includes(word));
-
-        const semesterField = $('#id_semester');
-
-        if (shouldEnable) {
-            semesterField.prop('disabled', false);
+    function checkSemesterVisibility() {
+        const levelText = educLevelSelect.find('option:selected').text().trim();
+        const shouldShow = ['College', 'Graduate School', 'Tech-Voc'].includes(levelText);
+        if (shouldShow) {
+            semesterContainer.show();
         } else {
-            semesterField.prop('disabled', true);
-            semesterField.val('').trigger('change');
+            semesterContainer.hide();
+            semesterField.empty().append(new Option('Select Semester', '', false, false));
         }
     }
 
- 
-    function loadYearLevels(selectedEducLevelId, preselectedValue = null) {
-      const yearLevelSelect = $('#id_educyr_level');
-      yearLevelSelect.empty().append(new Option('Choose Year Level', '', false, false));
+    function loadSemesters(levelId, gradeLevelText) {
+        if (levelId && gradeLevelText) {
+            $.get("{% url 'ajax_get_semester' %}", {
+                'educ_level_id': levelId,
+                'educ_grade_level': gradeLevelText
+            }, function(data) {
+                semesterField.empty().append(new Option('Select Semester', '', false, false));
+                data.semesters.forEach(function(sem) {
+                    const isSelected = sem.trim() === savedSemester.trim();
+                    semesterField.append(new Option(sem, sem, isSelected, isSelected));
+                });
 
-      if (!selectedEducLevelId) return;
-
-      $.ajax({
-          url: '{% url "ajax_get_educyr_levels" %}',
-          data: { 'educ_level_id': selectedEducLevelId },
-          success: function (data) {
-              data.forEach(item => {
-                  const option = new Option(item.name, item.id, false, false);
-                  yearLevelSelect.append(option);
-              });
-              if (preselectedValue) {
-                  yearLevelSelect.val(preselectedValue).trigger('change');
-              }
-          }
-      });
+                if (data.semesters.length > 0) {
+                    semesterContainer.show();
+                }
+            });
+        }
     }
 
+    educLevelSelect.on('change', function () {
+        const levelId = $(this).val();
+        yearLevelSelect.empty().append(new Option('Select Year Level', '', false, false));
+        semesterField.empty();
+        checkSemesterVisibility();
 
-    $('#id_educ_level').on('change', function () {
-      const selectedId = $(this).val();
-      loadYearLevels(selectedId);
-      toggleSemester();
+        if (levelId) {
+            $.get("{% url 'ajax_get_educyr_levels' %}", { educ_level_id: levelId }, function (data) {
+                data.forEach(item => {
+                    yearLevelSelect.append(new Option(item.name, item.id));
+                });
+            });
+        }
     });
 
-   
-    const initialEducLevel = $('#id_educ_level').val();
-    const initialYearLevel = $('#id_educyr_level').val();
+    yearLevelSelect.on('change', function () {
+        const levelId = educLevelSelect.val();
+        const gradeLevelText = yearLevelSelect.find('option:selected').text().trim();
+        loadSemesters(levelId, gradeLevelText);
+    });
 
-    if (initialEducLevel) {
-        loadYearLevels(initialEducLevel, initialYearLevel);
+    // On page load - load semesters if values exist
+    if (educLevelSelect.val() && yearLevelSelect.val()) {
+        const levelId = educLevelSelect.val();
+        const gradeLevelText = yearLevelSelect.find('option:selected').text().trim();
+        checkSemesterVisibility();
+        loadSemesters(levelId, gradeLevelText);
+    } else {
+        checkSemesterVisibility();
     }
 
-    toggleSemester();
+    $('.select2').select2({
+        width: '100%',
+        placeholder: 'Select an option',
+        allowClear: true,
+    });
 
-   
     $('#add-more-attachments').on('click', function () {
         const totalForms = $('#id_attachment_set-TOTAL_FORMS');
         const formCount = parseInt(totalForms.val());
@@ -235,7 +277,6 @@ $(document).ready(function () {
             const name = $(this).attr('name').replace(/-(\d+)-/, `-${formCount}-`);
             const id = $(this).attr('id').replace(/-(\d+)-/, `-${formCount}-`);
             $(this).attr({ name, id });
-
             if (this.type !== 'hidden') $(this).val('');
         });
 
@@ -245,6 +286,7 @@ $(document).ready(function () {
 });
 </script>
 {% endblock %}
+
 
 
 

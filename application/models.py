@@ -39,7 +39,8 @@ class Application(CommonInfo):
     schoolyr_applied = models.CharField(max_length=30, null=True, blank=True)
     schoolyr_approved = models.CharField(max_length=30, null=True, blank=True)
     educ_level = models.ForeignKey(EducLevel, null=True, blank=True, related_name="level", on_delete=models.RESTRICT,)
-    semester = models.CharField(max_length=50, null=True, blank=True)
+    semester = models.CharField(max_length=30, null=True, blank=True)
+
     educyr_level = models.ForeignKey(EducGradeLevel, null=True, blank=True, on_delete=models.RESTRICT, related_name="grade_level")
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)

@@ -89,10 +89,15 @@
                     {{ form.educyr_level }}
                   </div>
                 </div>
-                <div class="col-md-4" id="semester-container" style="display: none;">
+                <div class="col-md-4" id="semester-container" style="display: {% if form.instance.educyr_level and form.instance.educyr_level.semester %}block{% else %}none{% endif %};">
                   <div class="form-group">
-                    <label>Semester</label>
-                    {{ form.semester }}
+                    <label for="id_semester">Semester</label>
+                    <select name="semester" id="id_semester" class="form-control select2">
+                      {% if form.instance.educyr_level.semester %}
+                        <option value="{{ form.instance.educyr_level.semester }}" selected>{{ form.instance.educyr_level.semester }}</option>
+                      {% endif %}
+                    </select>
+
                   </div>
                 </div>
               </div>
@@ -154,68 +159,64 @@
 
 {% block extra_js %}
 <script>
-$(document).ready(function() {
-    const semesterApplicableLevels = ['College', 'Graduate School', 'Tech-Voc'];
+$(document).ready(function () {
+    const semesterContainer = $('#semester-container');
+    const semesterSelect = $('#id_semester');
 
-    function checkSemesterVisibility() {
-        const educLevelText = $('#id_educ_level option:selected').text().trim();
-        const semesterContainer = $('#semester-container');
-        if (semesterApplicableLevels.includes(educLevelText)) {
-            semesterContainer.show();
-        } else {
-            semesterContainer.hide();
-            $('#id_semester').val('');
-        }
-    }
-
-    $('#id_educ_level').on('change', function() {
+    // On Education Level change, reload Year Levels
+    $('#id_educ_level').on('change', function () {
         const educ_level_id = $(this).val();
         const yearLevelSelect = $('#id_educyr_level');
 
         yearLevelSelect.empty().append(new Option('Select Year Level', '', false, false));
-        checkSemesterVisibility();
+        semesterSelect.empty().append(new Option('Select Semester', '', false, false));
+        semesterContainer.hide();
 
         if (educ_level_id) {
             $.ajax({
                 url: '{% url "ajax_get_educyr_levels" %}',
                 data: { 'educ_level_id': educ_level_id },
-                success: function(data) {
-                    data.forEach(function(item) {
-                        yearLevelSelect.append(new Option(item.name, item.id, false, false));
+                success: function (data) {
+                    data.forEach(function (item) {
+                        yearLevelSelect.append(new Option(item.name, item.id));
                     });
-                    yearLevelSelect.trigger('change');
                 }
             });
-        } else {
-            $('#id_semester').val('');
-            $('#semester-container').hide();
         }
     });
 
-    $('#id_educyr_level').on('change', function() {
-        const educyr_id = $(this).val();
-        if (educyr_id) {
+    // On Year Level change, fetch semester and show it
+    $('#id_educyr_level').on('change', function () {
+        const educyr_level_id = $(this).val();
+        semesterSelect.empty().append(new Option('Select Semester', '', false, false));
+
+        if (educyr_level_id) {
             $.ajax({
-                url: '{% url "ajax_get_semester" %}',
-                data: { 'educyr_id': educyr_id },
-                success: function(data) {
-                    $('#id_semester').val(data.semester || '');
+                url: '{% url "ajax_get_educyr_level_info" %}',
+                data: { 'educyr_level_id': educyr_level_id },
+                success: function (data) {
+                    if (data.semester) {
+                        semesterSelect.append(new Option(data.semester, data.semester, true, true));
+                        semesterContainer.show();
+                        semesterSelect.trigger('change.select2');
+                    } else {
+                        semesterContainer.hide();
+                    }
                 }
             });
         } else {
-            $('#id_semester').val('');
+            semesterContainer.hide();
         }
     });
 
-    // Run on page load
-    checkSemesterVisibility();
-
+    // Initialize Select2
     $('.select2').select2({
         width: '100%',
         placeholder: 'Select an option',
-        allowClear: true,
+        allowClear: true
     });
 
+    // Attachment formset
     $('#add-more-attachments').on('click', function () {
         const totalForms = $('#id_attachment_set-TOTAL_FORMS');
         const formCount = parseInt(totalForms.val());
@@ -226,7 +227,6 @@ $(document).ready(function() {
             const name = $(this).attr('name').replace(/-(\d+)-/, `-${formCount}-`);
             const id = $(this).attr('id').replace(/-(\d+)-/, `-${formCount}-`);
             $(this).attr({ name, id });
-
             if (this.type !== 'hidden') $(this).val('');
         });
 

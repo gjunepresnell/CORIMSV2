@@ -14,7 +14,9 @@ urlpatterns = [
     path('generate-application/<uuid:unique_id>/', views.generate_pdf_application, name='generate-application'),
     
     path('ajax/get-educyr-levels/', views.ajax_get_educyr_levels, name='ajax_get_educyr_levels'),
-    path('ajax/get-semester/', views.ajax_get_semester, name='ajax_get_semester'),
+    path('ajax/get-semester/', views.ajax_get_semesters, name='ajax_get_semester'),
+    path('ajax/educyr-level-info/', views.ajax_get_educyr_level_info, name='ajax_get_educyr_level_info'),
+
 
 
 

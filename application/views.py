@@ -56,8 +56,22 @@ from .utils import get_changes
 from django.db import transaction
 from .models import *
 from django.views.generic.edit import UpdateView 
+from django.db.models import OuterRef, Subquery
 
 
+
+def ajax_get_educyr_level_info(request):
+    educyr_level_id = request.GET.get('educyr_level_id')
+    semester = ''
+
+    if educyr_level_id:
+        try:
+            grade_level = EducGradeLevel.objects.get(id=educyr_level_id)
+            semester = grade_level.semester or ''
+        except EducGradeLevel.DoesNotExist:
+            semester = ''
+
+    return JsonResponse({'semester': semester})
 
 
 
@@ -72,20 +86,22 @@ def ajax_get_educyr_levels(request):
     return JsonResponse(data, safe=False)
 
 
-def ajax_get_semester(request):
-    educyr_id = request.GET.get('educyr_id')
+def ajax_get_semesters(request):
+    educ_level_id = request.GET.get('educ_level_id')
+    grade_level = request.GET.get('educ_grade_level')
 
-    try:
-        grade_level = EducGradeLevel.objects.get(id=educyr_id)
-        data = {
-            'semester': grade_level.semester
-        }
-    except EducGradeLevel.DoesNotExist:
-        data = {
-            'semester': ''
-        }
+    semesters = EducGradeLevel.objects.filter(
+        educ_level_id=educ_level_id,
+        educ_grade_level=grade_level
+    ).exclude(semester__isnull=True)\
+     .exclude(semester__exact='')\
+     .values_list('semester', flat=True).distinct()
 
-    return JsonResponse(data)
+    return JsonResponse({
+        'semesters': sorted(set(s.strip() for s in semesters))  
+    })
+
+
 
 
 
@@ -109,62 +125,88 @@ def records(request):
   return render(request, template, context)
 
 class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
-  model = GranteeProfile
-  title = 'Grantees'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
+    model = GranteeProfile
+    title = 'Grantees'
 
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
-    {'name': 'fullname', 'title': 'Full Name', 'searchable': True, 'orderable': True, 'className': 'text-center'},
-    {'name': 'grantee_afpcaa', 'visible': True, 'title': 'AFPCAA', 'width': '250px', 'max_length': 40, },
-    {'name': 'sex', 'visible': True, 'width': '250px' },
-    {'name': 'fulladdress','title': 'Full Address', 'searchable': True, 'max_length': 70, },
-    {'name': 'grantee_status', 'visible': True, 'width': '250px' },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px', },    
-  ]
+    initial_order = [["id", "asc"]]
+    length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+    search_values_separator = '+'
 
-  def get_initial_queryset(self, request=None):
-    queryset = super().get_initial_queryset(request)
+    column_defs = [
+        {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'fullname', 'title': 'Full Name', 'searchable': True, 'orderable': True, 'className': 'text-center'},
+        {'name': 'latest_school', 'title': 'School', 'searchable': False, 'orderable': False, 'className': 'text-center'},
+        {'name': 'educ_year_level', 'title': 'Year Level', 'searchable': False, 'orderable': False, 'className': 'text-center'},
+        {'name': 'school_year', 'title': 'School Year', 'searchable': False, 'orderable': False, 'className': 'text-center'},
+        {'name': 'application_status', 'title': 'Application Status', 'searchable': False, 'orderable': False, 'className': 'text-center'},
+        {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', 'width': '175px'},
+    ]
 
-    grantee = self.request.GET.get('grantee', None)
-    if grantee:
-        queryset = queryset.filter(id=grantee)
-    
-    
-    status = self.request.GET.get('grantee_status', None)
-    if status:
-        queryset = queryset.filter(grantee_status=status)
+    def get_initial_queryset(self, request=None):
+     
+        latest_app = Application.objects.filter(
+            profile=OuterRef('pk')
+        ).order_by('-created_at')
+
+        
+        queryset = GranteeProfile.objects.annotate(
+            latest_status=Subquery(latest_app.values('status')[:1]),
+            latest_school=Subquery(latest_app.values('app_school')[:1]),
+            latest_educyr_level=Subquery(latest_app.values('educyr_level')[:1])
+        )
+
+       
+        app_status = self.request.GET.get('application_status')
+        if app_status:
+            queryset = queryset.filter(latest_status=app_status)
+
+        school = self.request.GET.get('school')
+        if school:
+            queryset = queryset.filter(latest_school=school)
+
+        year_level = self.request.GET.get('year_level')
+        if year_level:
+            queryset = queryset.filter(latest_educyr_level=year_level)
+
+        grantee = self.request.GET.get('grantee')
+        if grantee:
+            queryset = queryset.filter(id=grantee)
+
+        return queryset.distinct()
 
 
-    return queryset
+
+    def customize_row(self, row, obj):
+        row['fullname'] = f"{obj.lastname}, {obj.firstname} {obj.middle_name or ''} {obj.ext_name or ''}".strip()
+
+        latest_application = obj.granteeprofile.order_by('-created_at').first()
+
+        if latest_application:
+            row['latest_school'] = str(latest_application.app_school) if latest_application.app_school else "N/A"
+            row['application_status'] = str(latest_application.status) if latest_application.status else "N/A"
+            row['educ_year_level'] = str(latest_application.educyr_level) if latest_application.educyr_level else "N/A"
+            row['school_year'] = latest_application.schoolyr_applied or "N/A"
+        else:
+            row['latest_school'] = "N/A"
+            row['application_status'] = "N/A"
+            row['educ_year_level'] = "N/A"
+            row['school_year'] = "N/A"
+
+        records_url = reverse('grantee-records', kwargs={'grantee_uuid': obj.unique_id})
+        view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
+
+        row['tools'] = (
+            f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{view_url}\'"><i class="fas fa-eye"></i> Details</a></li>'
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{records_url}\'"><i class="fas fa-eye"></i> Records</a></li>'
+       
+            f'</ul></div>'
+        )
+        return row
 
 
 
-  def customize_row(self, row, obj):
-    row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
-    row['fulladdress'] = f"{obj.house_number} {obj.street} {obj.barangay} {obj.municipality} {obj.province} {obj.region}"
 
-    if obj.grantee_afpcaa:
-      afpcaa = obj.grantee_afpcaa
-      row['grantee_afpcaa'] = f"{afpcaa.afpcaa_rank} {afpcaa.afpcaa_first_name} {afpcaa.afpcaa_middle_name or ''} {afpcaa.afpcaa_last_name} {afpcaa.afpcaa_ext_name or ''} {afpcaa.afpcaa_bos}"
-    else:
-      row['grantee_afpcaa'] = "N/A"
-
-    records_url = reverse('grantee-records', kwargs={'grantee_uuid': obj.unique_id})
-    view_url = reverse('view-grantee', kwargs={'unique_id': obj.unique_id})
-
-    row['tools'] = (
-      f'<div class="btn-group">'
-      f'<a type="button" class="btn btn-sm btn-outline-secondary mb-0" href="{view_url}"><i class="far fa-eye"></i> Details</a>'
-      f'<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" onclick="window.location.href=\'{records_url}\'">'
-      f'<i class="fas fa-wallet"></i> Records</button>'
-      f'</div>'
-    )
-    return row
 
 @login_required(login_url='login')
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
@@ -216,14 +258,18 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
         print_url = reverse('generate-application', kwargs={'unique_id': str(obj.unique_id)})
 
         row['tools'] = (
-            f'<div class="btn-group">'
-            f'<a href="{update_url}" class="btn btn-sm btn-info mb-0"><i class="fas fa-edit"></i> View</a>'
-            f'<button type="button" class="btn btn-sm btn-outline-danger mb-0 delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</button>'
+            f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+           
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{update_url}\'"><i class="fas fa-eye"></i> View</a></li>'
+            f'<li><a href="#" class="dropdown-item delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
 
-            f'<a href="{print_url}" class="btn btn-sm btn-secondary mb-0" target="_blank"><i class="fas fa-print"></i> Print</a>'
-            f'</div>'
+            
+
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{print_url}\'"><i class="fas fa-print"></i> Print</a></li>'
+            
+            f'</ul></div>'
         )
-        print("DEBUG UNIQUE ID:", obj.unique_id)
+        
 
         return row
 
@@ -286,13 +332,22 @@ class RecordsUpdateView(UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # context['form'] = self.get_form()
+
         grantee_uuid = self.kwargs.get('grantee_uuid')
         grantee = get_object_or_404(GranteeProfile, unique_id=grantee_uuid)
 
-        if self.request.POST:
-            context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES, instance=self.object, prefix='attachment_set')
+        if self.request.method == 'POST':
+            context['formset'] = AttachmentFormSet(
+                self.request.POST, self.request.FILES,
+                instance=self.object,
+                prefix='attachment_set'
+            )
         else:
-            context['formset'] = AttachmentFormSet(instance=self.object, prefix='attachment_set')
+            context['formset'] = AttachmentFormSet(
+                instance=self.object,
+                prefix='attachment_set'
+            )
 
         is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA'
 
@@ -300,7 +355,7 @@ class RecordsUpdateView(UpdateView):
             'grantee': grantee,
             'options': get_settings(),
             'is_epa': is_epa,
-            'application': self.object,  
+            'application': self.object,
             'segment': 'Update Record',
             'num_records': Application.objects.filter(profile=grantee).count(),
             'status_choices': AppStatus.objects.all() if is_epa else None
@@ -308,12 +363,29 @@ class RecordsUpdateView(UpdateView):
         return context
 
     def form_valid(self, form):
-        self.object = form.save(commit=False)
-        formset = AttachmentFormSet(self.request.POST, self.request.FILES, instance=self.object, prefix='attachment_set')
+        self.object = form.save()
 
+        formset = AttachmentFormSet(
+            self.request.POST,
+            self.request.FILES,
+            instance=self.object,
+            prefix='attachment_set'
+        )
+
+        if formset.is_valid():
+            
+            instances = formset.save(commit=False)
+            for obj in formset.deleted_objects:
+                obj.delete()
+            for instance in instances:
+                instance.updatedby = self.request.user
+                instance.save()
+            formset.save_m2m()
+        else:
+            return self.render_to_response(self.get_context_data(form=form, formset=formset))
+
+       
         is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA'
-
-
         if is_epa:
             new_status_id = self.request.POST.get('status')
             if new_status_id:
@@ -321,31 +393,23 @@ class RecordsUpdateView(UpdateView):
                     new_status = AppStatus.objects.get(id=new_status_id)
                     if self.object.status != new_status:
                         old_status = self.object.status.app_status if self.object.status else "None"
-                        new_status_name = new_status.app_status
-
                         self.object.status = new_status
                         self.object.updated_by = self.request.user
                         self.object.save()
-
                         ApplicationLog.objects.create(
                             application=self.object,
                             user=self.request.user,
                             action='status changed',
-                            note=f'Status changed from \"{old_status}\" to \"{new_status_name}\"'
+                            note=f'Status changed from "{old_status}" to "{new_status.app_status}"'
                         )
                 except AppStatus.DoesNotExist:
                     messages.error(self.request, 'Invalid status selected.')
                     return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
-        self.object.save()
-
-        if formset.is_valid():
-            formset.save()
-        else:
-            return self.render_to_response(self.get_context_data(form=form, formset=formset))
-
         messages.success(self.request, 'Record was successfully updated.')
         return redirect('grantee-records', grantee_uuid=self.kwargs.get('grantee_uuid'))
+        
+
 
 
 

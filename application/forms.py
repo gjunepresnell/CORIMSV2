@@ -39,19 +39,46 @@ class AttachmentForm(forms.ModelForm):
         model = Attachment
         fields = ['filename', 'attachment']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only make attachment required if it's a new instance (no file yet)
+        if self.instance and self.instance.pk and self.instance.attachment:
+            self.fields['attachment'].required = False
 
 AttachmentFormSet = inlineformset_factory(
     Application,
     Attachment,
     form=AttachmentForm,
     extra=1,
-    
+    can_delete=True
 )
 
 
 class GranteeListForm(forms.Form):
-  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee Name Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
-  grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
+    grantee = forms.ModelChoiceField(
+        queryset=GranteeProfile.objects.all(),
+        label="Grantee Name",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    application_status = forms.ModelChoiceField(
+        queryset=AppStatus.objects.all(),
+        label="Application Status",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    school = forms.ModelChoiceField(
+        queryset=SchoolList.objects.all(),
+        label="School",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    year_level = forms.ModelChoiceField(
+        queryset=EducGradeLevel.objects.all(),
+        label="Year Level",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
 
 
 class ApplicationLimitedForm(forms.ModelForm):
@@ -125,14 +152,16 @@ class ApplicationLimitedForm(forms.ModelForm):
 
     semester = forms.ChoiceField(
         label="Semester",
-        choices=get_semester_choices(),
         required=False,
+        choices=[],
         widget=forms.Select(attrs={
             'class': 'form-control form-control-sm select2',
             'id': 'id_semester',
             'style': 'width:100%',
-        })
+        }),
     )
+
+
 
 
 
@@ -162,6 +191,8 @@ class ApplicationLimitedForm(forms.ModelForm):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
 
+        self.fields['semester'].choices = get_semester_choices()
+
         if 'educ_level' in self.data:
             try:
                 educ_level_id = int(self.data.get('educ_level'))
@@ -182,6 +213,11 @@ class ApplicationLimitedForm(forms.ModelForm):
         elif self.instance.pk and self.instance.educyr_level:
             self.fields['semester'].initial = self.instance.educyr_level.semester if self.instance.educyr_level.semester else ''
 
+        # Set semester initial value from educyr_level (only if no POST value)
+        if self.instance.pk and self.instance.educyr_level and not self.data.get('semester'):
+            semester_val = self.instance.educyr_level.semester
+            if semester_val:
+                self.fields['semester'].initial = semester_val
 
     class Meta:
         model = Application
