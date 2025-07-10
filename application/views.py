@@ -273,6 +273,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
 
         return row
 
+
 class RecordsCreateView(BSModalCreateView):
     model = Application
     template_name = 'pages/application/create_record.html'
@@ -287,7 +288,6 @@ class RecordsCreateView(BSModalCreateView):
             context['formset'] = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
         else:
             context['formset'] = AttachmentFormSet(prefix='attachment_set')
-
 
         context.update({
             'grantee': grantee,
@@ -309,18 +309,19 @@ class RecordsCreateView(BSModalCreateView):
         if formset.is_valid():
             self.object = form.save()
 
-            
             attachments = formset.save(commit=False)
             for attachment in attachments:
                 attachment.application = self.object
                 attachment.save()
 
+            messages.success(self.request, 'Record was successfully created.')
             return redirect('grantee-records', grantee_uuid=grantee_uuid)
 
         return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
     def get_success_url(self):
         return reverse('grantee-records', kwargs={'grantee_uuid': self.kwargs.get('grantee_uuid')})
+
 
 
 

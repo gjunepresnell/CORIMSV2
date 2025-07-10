@@ -159,6 +159,25 @@
 
 {% block extra_js %}
 <script>
+$(document).on('submit', '#create_application_form', function (e) {
+          e.preventDefault();
+          const form = this; 
+
+          Swal.fire({
+            title: 'Are you sure?',
+            text: 'Would you like to proceed?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Proceed!',
+            cancelButtonText: 'No, cancel!',
+            reverseButtons: true
+          }).then((result) => {
+            if (result.isConfirmed) {
+              form.submit(); 
+            }
+          });
+        });
+
 $(document).ready(function () {
     const semesterContainer = $('#semester-container');
     const semesterSelect = $('#id_semester');
@@ -233,6 +252,17 @@ $(document).ready(function () {
         formContainer.append(formCopy);
         totalForms.val(formCount + 1);
     });
+
+    
 });
 </script>
+<script>
+  // Toast notifications initialization
+      $('[name="message[]"]').each(function() {
+        Toast.fire({
+          icon: $(this).data('tags'),
+          title: $(this).val()
+        });
+      });
+</script>>
 {% endblock %}

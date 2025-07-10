@@ -162,9 +162,6 @@ class ApplicationLimitedForm(forms.ModelForm):
     )
 
 
-
-
-
     course = forms.CharField(
         label='Course',
         max_length=30,
@@ -193,31 +190,34 @@ class ApplicationLimitedForm(forms.ModelForm):
 
         self.fields['semester'].choices = get_semester_choices()
 
+        # Populate Year Level (educyr_level) based on selected educ_level
         if 'educ_level' in self.data:
             try:
                 educ_level_id = int(self.data.get('educ_level'))
                 self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level_id=educ_level_id)
             except (ValueError, TypeError):
                 self.fields['educyr_level'].queryset = EducGradeLevel.objects.none()
-        elif self.instance.pk:
+        elif self.instance.pk and self.instance.educ_level:
             self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level=self.instance.educ_level)
 
-        
+        # Preload semester from the selected educyr_level (if available)
+        semester_val = None
         if 'educyr_level' in self.data:
             try:
                 educyr_id = int(self.data.get('educyr_level'))
                 educyr = EducGradeLevel.objects.get(id=educyr_id)
-                self.fields['semester'].initial = educyr.semester if educyr.semester else ''
+                semester_val = educyr.semester
             except (ValueError, TypeError, EducGradeLevel.DoesNotExist):
-                self.fields['semester'].initial = ''
+                pass
         elif self.instance.pk and self.instance.educyr_level:
-            self.fields['semester'].initial = self.instance.educyr_level.semester if self.instance.educyr_level.semester else ''
-
-        # Set semester initial value from educyr_level (only if no POST value)
-        if self.instance.pk and self.instance.educyr_level and not self.data.get('semester'):
             semester_val = self.instance.educyr_level.semester
-            if semester_val:
-                self.fields['semester'].initial = semester_val
+
+        # Only set the initial semester if there’s no POST value yet (to preserve user input)
+        if semester_val and not self.data.get('semester'):
+            self.fields['semester'].initial = semester_val
+
+
+
 
     class Meta:
         model = Application
