@@ -19,26 +19,46 @@
 
     <!-- ✅ Filter Accordion -->
     <div class="accordion mb-4" id="filterAccordion">
-      <div class="accordion-item">
-        <h2 class="accordion-header" id="filterHeading">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-            data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
-            Filter Options
-          </button>
-        </h2>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="filterHeading">
+                <button style="padding: 1rem;" class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                  <span class="material-icons me-2">manage_search</span>
+                  Filter Options
+                </button>
+              </h2>
 
         <style>
-          .select2-container .select2-selection--single {
-            height: 35px !important;
-          }
+                .accordion-button {
+                  background-color: #ffffff; /* light blue */
+                  color: #000;
+                  font-size: 14px;
+                }
 
-          #avatar-preview {
-            border: 3px solid #000000;
-            border-radius: 8px;
-            padding: 2px;
-            background: #fff;
-          }
-        </style>
+                .accordion-button:not(.collapsed) {
+                  background-color: #ffffff; /* slightly darker blue when expanded */
+                  color: #000;
+                }
+
+                .accordion-body {
+                  background-color: #FFFFFF; /* Change this to any color you want */
+                  border-radius: 0 0 10px 10px;
+                  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                  border: 0 0 0 1px solid #e5e5e5;
+                  padding: 1rem;
+                }
+
+
+                .select2-container .select2-selection--single {
+                  height: 35px !important;  
+                }
+
+                #avatar-preview {
+                  border: 3px solid #000000;
+                  border-radius: 8px;
+                  padding: 2px;
+                  background: #fff;
+                }
+              </style>
 
         <div id="filterCollapse" class="accordion-collapse collapse" aria-labelledby="filterHeading"
           data-bs-parent="#filterAccordion">
@@ -49,8 +69,16 @@
                   {{ form.grantee.label_tag }} {{ form.grantee }}
                 </div>
                 <div class="col-md-4">
-                  {{ form.grantee_status.label_tag }} {{ form.grantee_status }}
+                  {{ form.application_status.label_tag }} {{ form.application_status }}
                 </div>
+
+                <div class="col-md-4">
+                  {{ form.school.label_tag }} {{ form.school }}
+                </div>
+                <div class="col-md-4">
+                  {{ form.year_level.label_tag }} {{ form.year_level }}
+                </div>
+
                 <div class="col-md-4 d-flex align-items-end">
                   <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button" style="margin-bottom: 6px;">
                     <i class="fas fa-eraser me-1"></i> Clear Filter
@@ -64,9 +92,9 @@
         </div>
       </div>
     </div>
-    <!-- ✅ End Filter Accordion -->
+    <!-- End Filter Accordion -->
 
-    <!-- ✅ Table -->
+    <!--  Table -->
     <div class="row mb-4">
       <div class="col-12">
         <div class="card card-{{ options.theme_color }} card-outline">
@@ -79,7 +107,7 @@
       </div>
     </div>
 
-    <!-- ✅ Modal -->
+    <!-- Modal -->
     <div class="modal fade" tabindex="-1" role="dialog" id="modal">
       <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content"></div>
@@ -116,26 +144,36 @@
       {}
     );
 
-    // Filter by Grantee
-    $('#id_grantee').on('change', function () {
-      const granteeId = $(this).val();
-      const url = `all/?grantee=${granteeId}`;
-      $('#tbl_data').DataTable().ajax.url(url).load();
-    });
+   // Unified filter function
+  function applyFilters() {
+    const grantee = $('#id_grantee').val();
+    const status = $('#id_application_status').val();
+    const school = $('#id_school').val();
+    const yearLevel = $('#id_year_level').val();
 
-    // Filter by Grantee Status
-    $('#id_grantee_status').on('change', function () {
-      const statusId = $(this).val();
-      const url = `all/?grantee_status=${statusId}`;
-      $('#tbl_data').DataTable().ajax.url(url).load();
-    });
+    const params = new URLSearchParams();
 
-    // Clear Filters
-    $('#clear-filter').on('click', function () {
-      $('#filter-form')[0].reset();
-      $('#filter-form select').val(null).trigger('change');
-      $('#tbl_data').DataTable().ajax.url("all/").load();
-    });
+    if (grantee) params.set('grantee', grantee);
+    if (status) params.set('application_status', status);
+    if (school) params.set('school', school);
+    if (yearLevel) params.set('year_level', yearLevel);
+
+    const url = `all/?${params.toString()}`;
+    $('#tbl_data').DataTable().ajax.url(url).load();
+  }
+
+  // Bind change event to all filters
+  $('#id_grantee, #id_application_status, #id_school, #id_year_level').on('change', applyFilters);
+
+  // Clear filters
+  $('#clear-filter').on('click', function () {
+    $('#filter-form')[0].reset();
+    $('#filter-form select').val(null).trigger('change');
+
+    // Clear and reload
+    $('#tbl_data').DataTable().ajax.url("all/").load();
+  });
+
 
     // DataTable init customization
     $('#tbl_data').on('initComplete', function () {

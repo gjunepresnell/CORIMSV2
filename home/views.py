@@ -79,11 +79,11 @@ def index(request):
 
   retention_rate = round(prev_sy_grantees / present_sy_continuing_grantees * 100) if present_sy_continuing_grantees > 0 else 0
 
-  college_graduates = Application.objects.filter( profile__grantee_status__grantee_status__iexact="Graduated",
-    educ_level__educ_level__iexact="College").count()
-  expected_college_grads = Application.objects.filter(educ_level__educ_level__icontains = "College").filter(educyr_level__in=['4th Year', '5th Year']).count()
+  # college_graduates = Application.objects.filter( profile__grantee_status__grantee_status__iexact="Graduated",
+  #   educ_level__educ_level__iexact="College").count()
+  # expected_college_grads = Application.objects.filter(educ_level__educ_level__icontains = "College").filter(educyr_level__in=['4th Year', '5th Year']).count()
 
-  graduation_rate = round(college_graduates / expected_college_grads * 100) if expected_college_grads > 0 else 0
+  # graduation_rate = round(college_graduates / expected_college_grads * 100) if expected_college_grads > 0 else 0
 
   terminated_grantees_current_year = Application.objects.filter(schoolyr_approved=current_sy, profile__grantee_status__grantee_status__icontains="Disconnected/Terminated").count()
   total_grantees_current_year = Application.objects.filter( schoolyr_approved=current_sy).count()
@@ -153,7 +153,7 @@ def index(request):
     'educ_lvl': educ_lvl,
     'educlvl_count': educlvl_count,
     'retention_rate': retention_rate,
-    'graduation_rate': graduation_rate,
+    # 'graduation_rate': graduation_rate,
     'termination_rate': termination_rate,
     'doc_compliance_rate': doc_compliance_rate,
     'ave_gwa_current_year': ave_gwa_current_year,

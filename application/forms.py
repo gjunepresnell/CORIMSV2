@@ -26,6 +26,9 @@ def generate_year_choices(years_back=10, years_forward=10):
         for year in reversed(range(current_year - years_back, current_year + years_forward + 1))
     ]
 
+def get_semester_choices():
+    semesters = EducGradeLevel.objects.exclude(semester__isnull=True).exclude(semester__exact='').values_list('semester', flat=True).distinct()
+    return [(s, s) for s in semesters]
 
 
 
@@ -36,19 +39,46 @@ class AttachmentForm(forms.ModelForm):
         model = Attachment
         fields = ['filename', 'attachment']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only make attachment required if it's a new instance (no file yet)
+        if self.instance and self.instance.pk and self.instance.attachment:
+            self.fields['attachment'].required = False
 
 AttachmentFormSet = inlineformset_factory(
     Application,
     Attachment,
     form=AttachmentForm,
     extra=1,
-    
+    can_delete=True
 )
 
 
 class GranteeListForm(forms.Form):
-  grantee = forms.ModelChoiceField(queryset=GranteeProfile.objects.all(), label="Grantee Name Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
-  grantee_status = forms.ModelChoiceField(queryset=GranteeStatus.objects.all(), label="Grantee Status Filter", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:60%;', }), required=False)
+    grantee = forms.ModelChoiceField(
+        queryset=GranteeProfile.objects.all(),
+        label="Grantee Name",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    application_status = forms.ModelChoiceField(
+        queryset=AppStatus.objects.all(),
+        label="Application Status",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    school = forms.ModelChoiceField(
+        queryset=SchoolList.objects.all(),
+        label="School",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
+    year_level = forms.ModelChoiceField(
+        queryset=EducGradeLevel.objects.all(),
+        label="Year Level",
+        widget=forms.Select(attrs={'class': 'form-control select2'}),
+        required=False
+    )
 
 
 class ApplicationLimitedForm(forms.ModelForm):
@@ -56,8 +86,8 @@ class ApplicationLimitedForm(forms.ModelForm):
         queryset=Program.objects.all(),
         label="Program",
         widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm border border-radius-md select2',
-            'style': 'width:100%;',
+            'class': 'form-control form-control-sm select2',
+            'style': 'width:100%',
         }),
         required=True
     )
@@ -66,8 +96,8 @@ class ApplicationLimitedForm(forms.ModelForm):
         queryset=SchoolList.objects.all(),
         label="School",
         widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm border border-radius-md select2',
-            'style': 'width:100%;',
+            'class': 'form-control form-control-sm select2',
+            'style': 'width:100%',
         }),
         required=True
     )
@@ -75,39 +105,27 @@ class ApplicationLimitedForm(forms.ModelForm):
     date_applied = forms.DateField(
         label='Date Applied',
         required=True,
-        widget=forms.DateInput(attrs={
-            'class': 'form-control form-control-sm border border-radius',
-            'type': 'date'
-        }),
+        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
 
     date_approved = forms.DateField(
         label='Date Approved',
         required=False,
-        widget=forms.DateInput(attrs={
-            'class': 'form-control form-control-sm border border-radius',
-            'type': 'date'
-        }),
+        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
 
     schoolyr_applied = forms.ChoiceField(
         label='School Year Applied',
-        choices=[] + generate_school_year_choices(),
+        choices=generate_school_year_choices(),
         required=False,
-        widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm border border-radius-md select2',
-            'style': 'width:100%;',
-        }),
+        widget=forms.Select(attrs={'class': 'form-control form-control-sm select2', 'style': 'width:100%'}),
     )
 
     schoolyr_approved = forms.ChoiceField(
         label='School Year Approved',
         choices=generate_school_year_choices(),
         required=False,
-        widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm border border-radius-md select2',
-            'style': 'width:100%;',
-        }),
+        widget=forms.Select(attrs={'class': 'form-control form-control-sm select2', 'style': 'width:100%'}),
     )
 
     educ_level = forms.ModelChoiceField(
@@ -115,28 +133,40 @@ class ApplicationLimitedForm(forms.ModelForm):
         label="Educational Level",
         required=True,
         widget=forms.Select(attrs={
-            'class': 'form-control form-control-sm border border-radius-md select2',
-            'style': 'width:100%;',
+            'class': 'form-control form-control-sm select2',
+            'style': 'width:100%',
             'id': 'id_educ_level',
         }),
     )
 
-    educyr_level = forms.ChoiceField(
-        choices=[], 
-        label="Educational Year Level",
+    educyr_level = forms.ModelChoiceField(
+        queryset=EducGradeLevel.objects.none(),
+        label="Year Level",
         required=True,
         widget=forms.Select(attrs={
             'class': 'fform-control form-control-sm border border-radius-md select2',
             'id': 'id_educyr_level',
-            'style': 'width:100%;',
+            'style': 'width:100%',
         }),
     )
+
+    semester = forms.ChoiceField(
+        label="Semester",
+        required=False,
+        choices=[],
+        widget=forms.Select(attrs={
+            'class': 'form-control form-control-sm select2',
+            'id': 'id_semester',
+            'style': 'width:100%',
+        }),
+    )
+
 
     course = forms.CharField(
         label='Course',
         max_length=30,
         required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius'}),
+        widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
     )
 
     gwa = forms.DecimalField(
@@ -144,60 +174,49 @@ class ApplicationLimitedForm(forms.ModelForm):
         max_digits=4,
         decimal_places=2,
         required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius'}),
+        widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
     )
 
     y_e_t_graduate_col = forms.ChoiceField(
-        choices=[('', '---------')] + generate_year_choices(),
         label='Expected Year to Graduate',
+        choices=generate_year_choices(),
         required=False,
         widget=forms.Select(attrs={'class': 'form-control form-control-sm select2'}),
     )
-
-    # status = forms.ModelChoiceField(
-    #     queryset=AppStatus.objects.all(),
-    #     label="Status",
-    #     widget=forms.Select(attrs={
-    #         'class': 'form-control form-control-sm border border-radius-md select2',
-    #         'style': 'width:100%;',
-    #     }),
-    #     required=False
-    # )
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
 
-        # Check POST data first
-        educ_level_id = self.data.get('educ_level')
-        # If not POST, check instance (for update)
-        if not educ_level_id and self.instance and self.instance.educ_level_id:
-            educ_level_id = self.instance.educ_level_id
+        self.fields['semester'].choices = get_semester_choices()
 
-        if educ_level_id:
+        # Populate Year Level (educyr_level) based on selected educ_level
+        if 'educ_level' in self.data:
             try:
-                educ_level = EducLevel.objects.get(id=educ_level_id)
-                name = educ_level.educ_level.lower().replace(" ", "")
-                if 'elementary' in name:
-                    choices = [(f'Grade {i}', f'Grade {i}') for i in range(1, 7)]
-                elif 'highschool' in name:
-                    choices = [(f'Grade {i}', f'Grade {i}') for i in range(7, 13)]
-                elif 'college' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year',
-                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year' if i == 3 else f'{i}th Year')
-                            for i in range(1, 7)]
-                elif 'graduate' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year',
-                                f'{i}st Year' if i == 1 else f'{i}nd Year' if i == 2 else f'{i}rd Year') for i in range(1, 4)]
-                elif 'tech' in name or 'voc' in name:
-                    choices = [(f'{i}st Year' if i == 1 else f'{i}nd Year', f'{i}st Year' if i == 1 else f'{i}nd Year') for i in range(1, 3)]
-                else:
-                    choices = []
+                educ_level_id = int(self.data.get('educ_level'))
+                self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level_id=educ_level_id)
+            except (ValueError, TypeError):
+                self.fields['educyr_level'].queryset = EducGradeLevel.objects.none()
+        elif self.instance.pk and self.instance.educ_level:
+            self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level=self.instance.educ_level)
 
-                self.fields['educyr_level'].choices = choices
+        # Preload semester from the selected educyr_level (if available)
+        semester_val = None
+        if 'educyr_level' in self.data:
+            try:
+                educyr_id = int(self.data.get('educyr_level'))
+                educyr = EducGradeLevel.objects.get(id=educyr_id)
+                semester_val = educyr.semester
+            except (ValueError, TypeError, EducGradeLevel.DoesNotExist):
+                pass
+        elif self.instance.pk and self.instance.educyr_level:
+            semester_val = self.instance.educyr_level.semester
 
-            except EducLevel.DoesNotExist:
-                self.fields['educyr_level'].choices = []
+        # Only set the initial semester if there’s no POST value yet (to preserve user input)
+        if semester_val and not self.data.get('semester'):
+            self.fields['semester'].initial = semester_val
+
+
 
 
     class Meta:
@@ -211,9 +230,9 @@ class ApplicationLimitedForm(forms.ModelForm):
             'schoolyr_approved',
             'educ_level',
             'educyr_level',
+            'semester',
             'course',
             'gwa',
             'y_e_t_graduate_col',
-            # 'status',
         ]
 
