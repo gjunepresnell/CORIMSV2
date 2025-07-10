@@ -109,20 +109,22 @@ def ajax_get_semesters(request):
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
 
 def records(request):
-  template = 'pages/application/table-modal-lg.html'
-  form = GranteeListForm(request.GET or None)
-  
-  
+    template = 'pages/application/table-modal-lg.html'
+    form = GranteeListForm(request.GET or None)
 
-  context = {
-    'segment' : 'Records',
-    'uri' : 'grantees-records',
-    'options': get_settings(),
-    'form': form,
     
-    
-  }
-  return render(request, template, context)
+
+
+    context = {
+        'segment': 'Records',
+        'uri': 'grantees-records',
+        'options': get_settings(),
+        'form': form,
+       
+    }
+
+    return render(request, template, context)
+
 
 class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
     model = GranteeProfile
@@ -210,12 +212,19 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
 
 @login_required(login_url='login')
 #@allowed_users(allowed_roles=['Super Administrator', 'EPA', 'Finance', 'EBSO'])
+@login_required
 def educ_records(request, grantee_uuid):
     grantee = GranteeProfile.objects.get(unique_id=grantee_uuid)
     application = Application.objects.filter(profile=grantee).order_by('-created_at').first()
-
-
     num_records = Application.objects.filter(profile=grantee).count()
+
+    user = request.user
+    role_obj = getattr(getattr(user, 'profile', None), 'role', None)
+    user_role = getattr(role_obj, 'role', '').lower() if role_obj else ''
+
+    allowed_roles = ['epa', 'admin', 'css']
+    can_add_record = user_role in allowed_roles #or user.is_superuser
+
 
     template = 'pages/application/records.html'
     context = {
@@ -225,8 +234,12 @@ def educ_records(request, grantee_uuid):
         'grantee': grantee,
         'application': application,
         'num_records': num_records,
+        'can_add_record': can_add_record,
     }
     return render(request, template, context)
+
+
+
 
 class RecordsAjaxDatatableView(AjaxDatatableView):
   model = Application
@@ -252,26 +265,40 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     return qs
   
   def customize_row(self, row, obj):
-    
-        update_url = reverse('update-grantee-records', kwargs={'pk': obj.id, 'grantee_uuid': obj.profile.unique_id, })
-        delete_url = reverse('delete-grantee-records', kwargs={'pk': obj.id, 'grantee_uuid': obj.profile.unique_id, })
-        print_url = reverse('generate-application', kwargs={'unique_id': str(obj.unique_id)})
+    user = self.request.user
+    user_role = getattr(getattr(user, 'profile', None), 'role', None)
+    user_role_name = getattr(user_role, 'role', '').strip().upper()
 
-        row['tools'] = (
-            f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
-           
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{update_url}\'"><i class="fas fa-eye"></i> View</a></li>'
-            f'<li><a href="#" class="dropdown-item delete-data" data-form-url="{delete_url}"><i class="fas fa-trash"></i> Delete</a></li>'
+    update_url = reverse('update-grantee-records', kwargs={'pk': obj.id, 'grantee_uuid': obj.profile.unique_id})
+    delete_url = reverse('delete-grantee-records', kwargs={'pk': obj.id, 'grantee_uuid': obj.profile.unique_id})
+    print_url = reverse('generate-application', kwargs={'unique_id': str(obj.unique_id)})
 
-            
+   
+    tools = (
+        f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" '
+        f'data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
+    )
 
-            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" onclick="window.location.href=\'{print_url}\'"><i class="fas fa-print"></i> Print</a></li>'
-            
-            f'</ul></div>'
+   
+    if user_role_name in ['CSS', 'EPA', 'ADMIN']:
+        tools += (
+            f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
+            f'onclick="window.location.href=\'{update_url}\'"><i class="fas fa-eye"></i> Update</a></li>'
+            f'<li><a href="#" class="dropdown-item delete-data" data-form-url="{delete_url}">'
+            f'<i class="fas fa-trash"></i> Delete</a></li>'
         )
-        
 
-        return row
+    
+    tools += (
+        f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
+        f'onclick="window.location.href=\'{print_url}\'"><i class="fas fa-print"></i> Print</a></li>'
+        f'</ul></div>'
+    )
+
+    row['tools'] = tools
+    return row
+
+
 
 
 class RecordsCreateView(BSModalCreateView):
