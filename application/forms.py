@@ -171,10 +171,15 @@ class ApplicationLimitedForm(forms.ModelForm):
 
     gwa = forms.DecimalField(
         label='General Weighted Average',
-        max_digits=4,
+        max_digits=5,
         decimal_places=2,
         required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control form-control-sm'}),
+        widget=forms.NumberInput(attrs={
+        'class': 'form-control form-control-sm',
+        'step': '0.01',    
+        'min': '0',         
+        'max': '100'      
+    }),
     )
 
     y_e_t_graduate_col = forms.ChoiceField(

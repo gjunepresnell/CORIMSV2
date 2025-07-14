@@ -283,7 +283,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     if user_role_name in ['CSS', 'EPA', 'ADMIN']:
         tools += (
             f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
-            f'onclick="window.location.href=\'{update_url}\'"><i class="fas fa-eye"></i> Update</a></li>'
+            f'onclick="window.location.href=\'{update_url}\'"><i class="fas fa-edit"></i> Update</a></li>'
             f'<li><a href="#" class="dropdown-item delete-data" data-form-url="{delete_url}">'
             f'<i class="fas fa-trash"></i> Delete</a></li>'
         )
