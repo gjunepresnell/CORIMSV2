@@ -195,17 +195,40 @@ class ApplicationLimitedForm(forms.ModelForm):
 
         self.fields['semester'].choices = get_semester_choices()
 
-        # Populate Year Level (educyr_level) based on selected educ_level
-        if 'educ_level' in self.data:
+        def get_distinct_educyr_queryset(educ_level_id):
+            grade_names = (
+                EducGradeLevel.objects
+                .filter(educ_level_id=educ_level_id)
+                .values_list('educ_grade_level', flat=True)
+                .distinct()
+            )
+            
+            educyr_list = []
+            for name in grade_names:
+                obj = EducGradeLevel.objects.filter(
+                    educ_level_id=educ_level_id, educ_grade_level=name
+                ).first()
+                if obj:
+                    educyr_list.append(obj.id)
+            return EducGradeLevel.objects.filter(id__in=educyr_list)
+
+        
+        if self.data.get('educ_level'):
             try:
                 educ_level_id = int(self.data.get('educ_level'))
-                self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level_id=educ_level_id)
+                self.fields['educyr_level'].queryset = get_distinct_educyr_queryset(educ_level_id)
             except (ValueError, TypeError):
                 self.fields['educyr_level'].queryset = EducGradeLevel.objects.none()
         elif self.instance.pk and self.instance.educ_level:
-            self.fields['educyr_level'].queryset = EducGradeLevel.objects.filter(educ_level=self.instance.educ_level)
+            educ_level_id = self.instance.educ_level.id
+            self.fields['educyr_level'].queryset = get_distinct_educyr_queryset(educ_level_id)
+        else:
+            self.fields['educyr_level'].queryset = EducGradeLevel.objects.none()
 
-        # Preload semester from the selected educyr_level (if available)
+        
+        self.fields['educyr_level'].label_from_instance = lambda obj: obj.educ_grade_level
+
+        
         semester_val = None
         if 'educyr_level' in self.data:
             try:
@@ -217,7 +240,6 @@ class ApplicationLimitedForm(forms.ModelForm):
         elif self.instance.pk and self.instance.educyr_level:
             semester_val = self.instance.educyr_level.semester
 
-        # Only set the initial semester if there’s no POST value yet (to preserve user input)
         if semester_val and not self.data.get('semester'):
             self.fields['semester'].initial = semester_val
 
@@ -225,6 +247,7 @@ class ApplicationLimitedForm(forms.ModelForm):
 
 
     class Meta:
+
         model = Application
         fields = [
             'program',
@@ -240,4 +263,3 @@ class ApplicationLimitedForm(forms.ModelForm):
             'gwa',
             'y_e_t_graduate_col',
         ]
-
