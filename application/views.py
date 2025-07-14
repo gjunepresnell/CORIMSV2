@@ -292,7 +292,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     delete_url = reverse('delete-grantee-records', kwargs={'pk': obj.id, 'grantee_uuid': obj.profile.unique_id})
     print_url = reverse('generate-application', kwargs={'unique_id': str(obj.unique_id)})
 
-    # ✅ Customize Year Level column
+   
     year = obj.educyr_level.educ_grade_level if obj.educyr_level else "-"
     sem = obj.semester or ""
     row["educyr_level"] = f"{year} - {sem}" if sem else year
