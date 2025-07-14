@@ -54,6 +54,67 @@ def user_logout_view(request):
   logout(request)
   return redirect('login')
 
+
+
+# Settings
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def settings(request):
+  template = 'pages/settings.html'
+  
+  colors = [
+    "primary",
+    "secondary",
+    "info",
+    "success",
+    "danger",
+    "indigo",
+    "purple",
+    "pink",
+    "navy",
+    "lightblue",
+    "teal",
+    "cyan",
+    "gray-dark",
+    "gray",
+    "light",
+    "warning",
+    "orange",
+  ]
+  
+  options = Option.objects.first()
+  form = OptionForm(instance=options)
+  if request.method == 'POST':
+    form = OptionForm(request.POST, request.FILES, instance=options)
+    if form.is_valid():
+      
+      form.save()
+  
+      messages.success(request, 'Registration successful!')
+      return redirect('settings')
+    else:
+      context = {
+        'title' : 'System Settings',
+        'uri' : 'settings',
+        'options': get_settings(),
+        'form' : form,
+        'colors' : colors,
+      
+      }
+      messages.error(request, 'Please correct the error below.')
+  else:
+    context = {
+      'title' : 'System Settings',
+      'uri' : 'settings',
+      'options': get_settings(),
+      'form' : form,
+      'colors' : colors,
+      
+    }
+  
+  
+  return render(request, template, context)
+
 # User Management
 @login_required(login_url='login')
 #@allowed_users(allowed_roles=['Super Administrator', 'Applicant'])
@@ -205,7 +266,16 @@ class UserAjaxDatatableView(AjaxDatatableView):
   def customize_row(self, row, obj):
     row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
     # row['tools'] = '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown"><i class="fas fa-sliders-h"></i></button><div class="dropdown-menu"><a href="#" class="dropdown-item py-2 bs-modal update-data" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a><a href="#" class="dropdown-item py-2 bs-modal change-password-data" data-form-url="change-password/%s/"><i class="fas fa-key"></i> Change Password</a><div class="dropdown-divider"></div><a href="#" class="dropdown-item py-2 text-danger bs-modal delete-data" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></div>' % (obj.user.id, obj.user.id, obj.user.id)
-    row['tools'] = '<div class="dropdown"><button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu"><li><a class="dropdown-item bs-modal update-data" href="#" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a></li><li><a class="dropdown-item bs-modal change-password-data" href="#" data-form-url="change-password/%s/"><i class="fas fa-key"></i> Change Password</a></li><li><a class="dropdown-item text-danger bs-modal delete-data" href="#" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></li></ul></div>' % (obj.user.id, obj.user.id, obj.user.id)
+    row['tools'] = (
+    '<div class="dropdown">'
+    '<button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
+    '<i class="fas fa-sliders-h"></i></button>'
+    '<ul class="dropdown-menu">'
+    '<li><a class="dropdown-item bs-modal update-data" href="#" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</a></li>'
+    '<li><a class="dropdown-item change-password-data" href="change-password/%s/"><i class="fas fa-key"></i> Change Password</a></li>'
+    '<li><a class="dropdown-item text-danger bs-modal delete-data" href="#" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</a></li>'
+    '</ul></div>'
+) % (obj.user.id, obj.user.id, obj.user.id)
     return
   
 @login_required(login_url='login')

@@ -30,6 +30,25 @@ class RegistrationForm(UserCreationForm):
       })
     }
 
+
+class OptionForm(forms.ModelForm):
+  app_name = forms.CharField(label='Application Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  app_brand = forms.CharField(label='Application Brand', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  app_description = forms.CharField(label='Application Description', widget=forms.Textarea(attrs={'class': 'form-control form-control-sm', 'rows': 3}), required=True)
+  app_logo = forms.ImageField(allow_empty_file=True, widget=forms.FileInput(attrs={'class': 'custom-file-input'}), required=False)
+  THEME_CHOICES = (
+    ('dark', 'Dark'),
+    ('light', 'Light'),
+  )
+  theme = forms.ChoiceField(label='Theme', widget=forms.RadioSelect(attrs={'class': 'd-flex justify-content-between w-50',}), required=True, choices=THEME_CHOICES)
+  theme_color = forms.CharField(label='Theme Color', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm', 'readonly': True}), required=True)
+  upload_max_size = forms.IntegerField(label='Upload Max Size', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+
+  class Meta:
+    model = Option
+    fields = ['app_name', 'app_brand', 'app_description', 'app_logo', 'theme', 'theme_color', 'upload_max_size']
+
+    
 class LoginForm(AuthenticationForm):
   username = UsernameField(widget=forms.TextInput(attrs={
       'class': 'form-control',

@@ -55,7 +55,7 @@ class Attachment(CommonInfo):
   updatedby = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_attachment', )
   application = models.ForeignKey(Application, verbose_name='Application', null=False, blank=False, default=None, on_delete=models.CASCADE, related_name='attachment_engagement', )
   filename = models.CharField(verbose_name='Filename', max_length=255, null=False, blank=False, )
-  attachment = models.FileField(upload_to='application',verbose_name="Attachment", blank=False, null=False, validators=[FileExtensionValidator(['pdf'])])
+  attachment = models.FileField(upload_to='application',verbose_name="Attachment", blank=True, null=False, validators=[FileExtensionValidator(['pdf'])])
 
   def __str__(self):
     return self.filename

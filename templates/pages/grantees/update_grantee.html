@@ -282,7 +282,19 @@
             
                 <div class="card-header bg-light font-weight-bold">Contact Information</div>
                 <div class="card-body row">
-                  <div class="col-md-6"><label>Phone Number:</label>{{ form.phone_number }}{% if form.phone_number.errors %}<div class="text-danger small">{{ form.phone_number.errors.0 }}</div>{% endif %}</div>
+                  <div class="col-md-6">
+                    <label>{{ form.phone_number.label }}
+                      {% if form.phone_number.field.required %}
+                        <span style="color:red">*</span>
+                      {% endif %}
+                    </label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                      <div class="text-danger small">{{ form.phone_number.errors.0 }}</div>
+                    {% endif %}
+                  </div>
+
+
                   <div class="col-md-6"><label>Mobile Number:</label>{{ form.cp_number }}{% if form.cp_number.errors %}<div class="text-danger small">{{ form.cp_number.errors.0 }}</div>{% endif %}</div>
                   <div class="col-md-6"><label>Email Address:</label>{{ form.grantee_email }}{% if form.grantee_email.errors %}<div class="text-danger small">{{ form.grantee_email.errors.0 }}</div>{% endif %}</div>
                 </div>
@@ -331,6 +343,17 @@
           });
         });
 
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('input[type="text"][inputmode="numeric"]').forEach(function(input) {
+      input.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '');
+      });
+    });
+  });
 </script>
 
 
