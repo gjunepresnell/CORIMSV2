@@ -312,7 +312,7 @@ def create_user(request):
   return render(request, template, context)
 
 @login_required(login_url='login')
-@allowed_users(allowed_roles=['System Administrator'])
+@allowed_users(allowed_roles=['Super Administrator'])
 def update_user(request, pk):
   template = 'pages/users/form_user.html'
   from django.shortcuts import get_object_or_404
@@ -1419,5 +1419,5 @@ class ProfileUpdateView(BSModalUpdateView):
   context = {
     'segment': 'Profile',
     'mode': 'Change Password',
-    'options': get_settings(),
+    # 'options': get_settings(),
   }
