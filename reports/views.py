@@ -31,6 +31,9 @@ from django.shortcuts import render, redirect
 
 from django.urls import reverse
 
+import openpyxl
+from openpyxl.styles import Font, Alignment
+
 # ---------------------------------------------------------------- LIST OF GRANTEES ---------------------------------------------------------------- #
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
@@ -1542,3 +1545,177 @@ def tuition_summary_report(request):
     if pisa_status.err:
         return HttpResponse('We had some errors <pre>' + html + '</pre>')
     return response
+
+#---------------------------------------------------------------EXPORT GRANTEES SUMMARY REPORT TO EXCEL-----------------------------------------------------#
+def export_grantees_summary_report(request):
+    # Get filter parameters (you can apply these filters later if needed)
+    start_date_raw = request.GET.get('start_date')
+    end_date_raw = request.GET.get('end_date')
+    grantee_status = request.GET.get('grantee_status', None)
+    sex = request.GET.get('sex', None)
+    region = request.GET.get('region', None)
+    province = request.GET.get('province', None)
+    municipality = request.GET.get('municipality', None)
+    mil_status = request.GET.get('mil_status', None)
+
+    def format_date(date_str):
+        try:
+            return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+
+    formatted_start_date = format_date(start_date_raw)
+    formatted_end_date = format_date(end_date_raw)
+
+    # Create workbook
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Grantees Summary Report"
+    worksheet.freeze_panes = "A2"
+
+    headers = [
+        "NR", "FULLNAME", "EMAIL ADDRESS", "CELLPHONE NUMBER", "PHONE NUMBER", "DATE OF BIRTH", "PLACE OF BIRTH",
+        "RELIGION", "CIVIL STATUS", "SEX", "OFFICE",
+        "ADDRESS", "AFPCAA", "MILITARY STATUS", "RELATIONSHIP", "GRANTEE STATUS"
+    ]
+    worksheet.append(headers)
+
+    header_font = Font(bold=True, size=12)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for cell in worksheet[1]:
+        cell.font = header_font
+        cell.alignment = header_alignment
+
+    # Build queryset
+    grantees = GranteeProfile.objects.select_related(
+        'rank', 'bos', 'region', 'province', 'municipality', 'barangay', 'office',
+        'grantee_afpcaa', 'grantee_status'
+    ).prefetch_related('granteestatuslogs_set')
+
+     # Subquery: Get latest status log date per grantee
+    latest_log = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at')
+
+    # Annotate grantee with latest log date
+    grantees = grantees.annotate(
+        latest_log_date=Subquery(latest_log.values('created_at')[:1])
+    )
+
+    # Filter only those whose latest log date is within the given range
+    if start_date_raw:
+        try:
+            start_date = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_log_date__date__gte=start_date)
+        except ValueError:
+            pass
+
+    if end_date_raw:
+        try:
+            end_date = datetime.strptime(end_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_log_date__date__lte=end_date)
+        except ValueError:
+            pass
+
+    # Other filters
+    if grantee_status:
+        grantees = grantees.filter(grantee_status_id=grantee_status)
+
+    if sex:
+        grantees = grantees.filter(sex=sex)
+
+    if region:
+        grantees = grantees.filter(region_id=region)
+
+    if province:
+        grantees = grantees.filter(province_id=province)
+
+    if municipality:
+        grantees = grantees.filter(municipality_id=municipality)
+
+    if mil_status:
+        grantees = grantees.filter(grantee_afpcaa__afpcaa_mil_status_id=mil_status)
+
+    for index, grantee in enumerate(grantees, start=1):
+        # FULLNAME
+        full_name = ""
+        if grantee.rank: full_name += f"{grantee.rank.rank} "
+        if grantee.firstname: full_name += f"{grantee.firstname} "
+        if grantee.middle_name:
+            initials = ''.join([n[0].upper() for n in grantee.middle_name.split()])
+            full_name += f"{initials} "
+        if grantee.lastname: full_name += f"{grantee.lastname} "
+        if grantee.ext_name: full_name += f"{grantee.ext_name} "
+        if grantee.bos: full_name += f"{grantee.bos.bos} "
+        full_name = full_name.strip()
+
+        # ADDRESS
+        address_parts = [
+            grantee.house_number,
+            grantee.street,
+            grantee.barangay.name if grantee.barangay else "",
+            grantee.municipality.name if grantee.municipality else "",
+            grantee.province.name if grantee.province else "",
+            grantee.region.name if grantee.region else "",
+        ]
+        address = ", ".join(filter(None, address_parts))
+
+        # AFPCAA name
+        afpcaa_obj = grantee.afpcaa_set.first()
+        afpcaa_name = str(afpcaa_obj) if afpcaa_obj else "N/A"
+        afpcaa_mil_status = afpcaa_obj.afpcaa_mil_status.mil_status if afpcaa_obj and afpcaa_obj.afpcaa_mil_status else "N/A"
+
+        row = [
+            index,
+            full_name,
+            grantee.grantee_email or "",
+            grantee.cp_number or "",
+            grantee.phone_number or "",
+            grantee.dob.strftime("%d-%b-%Y") if grantee.dob else "",
+            grantee.pob or "",
+            grantee.religion or "",
+            grantee.civil_status or "",
+            grantee.sex or "",
+            str(grantee.office) if grantee.office else "",
+            address,
+            afpcaa_name,
+            afpcaa_mil_status,
+            grantee.afpcaa_relationship or "",
+            str(grantee.grantee_status) if grantee.grantee_status else "",
+        ]
+        worksheet.append(row)
+
+        for col_num, _ in enumerate(row, 1):
+            cell = worksheet.cell(row=worksheet.max_row, column=col_num)
+            cell.alignment = Alignment(wrap_text=True, vertical='top', horizontal='left')
+
+    # Column widths (optional)
+    col_widths = {
+        1: 5, 
+        2: 30, 
+        3: 25, 
+        4: 25, 
+        5: 20, 
+        6: 18, 
+        7: 25,
+        8: 20, 
+        9: 15, 
+        10: 10, 
+        11: 18, 
+        12: 45,
+        13: 35, 
+        14: 25, 
+        15: 15, 
+        16: 25
+    }
+    for col_num, width in col_widths.items():
+        col_letter = worksheet.cell(row=1, column=col_num).column_letter
+        worksheet.column_dimensions[col_letter].width = width
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    filename = f"Grantees Summary Report ({formatted_start_date} - {formatted_end_date}).xlsx" if formatted_start_date != "N/A" else "Grantees Summary Report.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    workbook.save(response)
+    return response
+#--------------------------------------------------------------------END OF CODE---------------------------------------------------------------------#

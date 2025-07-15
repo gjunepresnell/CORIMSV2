@@ -11,6 +11,7 @@ urlpatterns = [
     path('grantees-summary/', views.grantees_summary, name="grantees-summary"),
     path('grantees-summary/all/', views.GranteesSummaryAjaxDatatableView.as_view(), name="view-grantees-summary"),
     path('grantees-summary-report/', views.grantees_summary_report, name='grantees_summary_report'),
+    path('export-grantees-summary-report/', views.export_grantees_summary_report, name='export-grantees-summary-report'),
 
     # Application Summary
     path('application-summary/', views.application_summary, name="application-summary"),
