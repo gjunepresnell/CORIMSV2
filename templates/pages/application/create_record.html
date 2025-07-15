@@ -8,6 +8,13 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <div class="content">
+  {% for message in messages %}
+    {% if message.tags == 'error' %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+    {% else %}
+      <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+    {% endif %}
+  {% endfor %}
   <div class="container-fluid py-2">
     <div class="row">
 
@@ -160,23 +167,23 @@
 {% block extra_js %}
 <script>
 $(document).on('submit', '#create_application_form', function (e) {
-          e.preventDefault();
-          const form = this; 
+    e.preventDefault();
+    const form = this;
 
-          Swal.fire({
-            title: 'Are you sure?',
-            text: 'Would you like to proceed?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Proceed!',
-            cancelButtonText: 'No, cancel!',
-            reverseButtons: true
-          }).then((result) => {
-            if (result.isConfirmed) {
-              form.submit(); 
-            }
-          });
-        });
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'Would you like to proceed?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Proceed!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+});
 
 $(document).ready(function () {
     const semesterContainer = $('#semester-container');
@@ -204,27 +211,32 @@ $(document).ready(function () {
         }
     });
 
-    // On Year Level change, fetch semester and show it
+    
     $('#id_educyr_level').on('change', function () {
         const educyr_level_id = $(this).val();
-        semesterSelect.empty().append(new Option('Select Semester', '', false, false));
+        const educ_level_id = $('#id_educ_level').val();
+        const grade_level_text = $('#id_educyr_level option:selected').text().trim();
 
-        if (educyr_level_id) {
+        semesterSelect.empty().append(new Option('Select Semester', '', false, false));
+        semesterContainer.hide();
+
+        if (educ_level_id && grade_level_text) {
             $.ajax({
-                url: '{% url "ajax_get_educyr_level_info" %}',
-                data: { 'educyr_level_id': educyr_level_id },
+                url: '{% url "ajax_get_semester" %}',
+                data: {
+                    'educ_level_id': educ_level_id,
+                    'educ_grade_level': grade_level_text
+                },
                 success: function (data) {
-                    if (data.semester) {
-                        semesterSelect.append(new Option(data.semester, data.semester, true, true));
+                    if (data.semesters.length > 0) {
+                        data.semesters.forEach(function (sem) {
+                            semesterSelect.append(new Option(sem, sem));
+                        });
                         semesterContainer.show();
                         semesterSelect.trigger('change.select2');
-                    } else {
-                        semesterContainer.hide();
                     }
                 }
             });
-        } else {
-            semesterContainer.hide();
         }
     });
 
@@ -235,7 +247,7 @@ $(document).ready(function () {
         allowClear: true
     });
 
-    // Attachment formset
+    // Attachment formset logic
     $('#add-more-attachments').on('click', function () {
         const totalForms = $('#id_attachment_set-TOTAL_FORMS');
         const formCount = parseInt(totalForms.val());
@@ -252,17 +264,17 @@ $(document).ready(function () {
         formContainer.append(formCopy);
         totalForms.val(formCount + 1);
     });
-
-    
 });
 </script>
+
 <script>
   // Toast notifications initialization
-      $('[name="message[]"]').each(function() {
-        Toast.fire({
-          icon: $(this).data('tags'),
-          title: $(this).val()
-        });
-      });
-</script>>
+  $('[name="message[]"]').each(function() {
+    Toast.fire({
+      icon: $(this).data('tags'),
+      title: $(this).val()
+    });
+  });
+</script>
 {% endblock %}
+

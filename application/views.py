@@ -77,13 +77,32 @@ def ajax_get_educyr_level_info(request):
 
 def ajax_get_educyr_levels(request):
     educ_level_id = request.GET.get('educ_level_id')
-    data = []
+    results = []
 
     if educ_level_id:
-        grade_levels = EducGradeLevel.objects.filter(educ_level_id=educ_level_id)
-        data = [{'id': gl.id, 'name': gl.educ_grade_level} for gl in grade_levels]
+        # Get distinct educ_grade_level names
+        grade_names = (
+            EducGradeLevel.objects
+            .filter(educ_level_id=educ_level_id)
+            .order_by('educ_grade_level')
+            .values_list('educ_grade_level', flat=True)
+            .distinct()
+        )
 
-    return JsonResponse(data, safe=False)
+        
+        for name in grade_names:
+            obj = (
+                EducGradeLevel.objects
+                .filter(educ_level_id=educ_level_id, educ_grade_level=name)
+                .first()
+            )
+            if obj:
+                results.append({'id': obj.id, 'name': obj.educ_grade_level})
+
+    return JsonResponse(results, safe=False)
+
+
+
 
 
 def ajax_get_semesters(request):
@@ -274,6 +293,11 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     print_url = reverse('generate-application', kwargs={'unique_id': str(obj.unique_id)})
 
    
+    year = obj.educyr_level.educ_grade_level if obj.educyr_level else "-"
+    sem = obj.semester or ""
+    row["educyr_level"] = f"{year} - {sem}" if sem else year
+
+   
     tools = (
         f'<div class="dropdown"><button class="btn dropdown-toggle mb-0" type="button" '
         f'data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-sliders-h"></i></button><ul class="dropdown-menu">'
@@ -301,7 +325,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
 
 
 
-class RecordsCreateView(BSModalCreateView):
+class RecordsCreateView(LoginRequiredMixin, BSModalCreateView):
     model = Application
     template_name = 'pages/application/create_record.html'
     form_class = ApplicationLimitedForm
@@ -329,11 +353,15 @@ class RecordsCreateView(BSModalCreateView):
         formset = AttachmentFormSet(self.request.POST, self.request.FILES, prefix='attachment_set')
         grantee_uuid = self.kwargs.get('grantee_uuid')
         grantee = get_object_or_404(GranteeProfile, unique_id=grantee_uuid)
+
         form.instance.profile = grantee
         form.instance.status = AppStatus.objects.get(app_status='Pending')
         form.instance.updated_by = self.request.user
 
-        if formset.is_valid():
+        is_form_valid = form.is_valid()
+        is_formset_valid = formset.is_valid()
+
+        if is_form_valid and is_formset_valid:
             self.object = form.save()
 
             attachments = formset.save(commit=False)
@@ -344,10 +372,17 @@ class RecordsCreateView(BSModalCreateView):
             messages.success(self.request, 'Record was successfully created.')
             return redirect('grantee-records', grantee_uuid=grantee_uuid)
 
+        
+        # for i, f in enumerate(formset):
+        #     print(f"Formset [{i}] errors:", f.errors)
+        # print("=================================\n")
+
+        messages.error(self.request, "There was an error saving the record.")
         return self.render_to_response(self.get_context_data(form=form, formset=formset))
 
-    def get_success_url(self):
-        return reverse('grantee-records', kwargs={'grantee_uuid': self.kwargs.get('grantee_uuid')})
+
+
+
 
 
 
