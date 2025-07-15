@@ -164,19 +164,25 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
     ]
 
     def get_initial_queryset(self, request=None):
-     
         latest_app = Application.objects.filter(
             profile=OuterRef('pk')
         ).order_by('-created_at')
 
-        
         queryset = GranteeProfile.objects.annotate(
             latest_status=Subquery(latest_app.values('status')[:1]),
             latest_school=Subquery(latest_app.values('app_school')[:1]),
             latest_educyr_level=Subquery(latest_app.values('educyr_level')[:1])
         )
 
-       
+      
+        queryset = queryset.filter(grantee_status__grantee_status__in=[
+            'New Grantee',
+            'Continuing Grantee',
+            'Graduated'
+        ])
+
+
+      
         app_status = self.request.GET.get('application_status')
         if app_status:
             queryset = queryset.filter(latest_status=app_status)
@@ -194,6 +200,7 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
             queryset = queryset.filter(id=grantee)
 
         return queryset.distinct()
+
 
 
 
