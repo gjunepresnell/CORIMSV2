@@ -78,10 +78,15 @@
                 <div class="btn-group float-end" id="tbl-toolbar">
                   
             
-                  <button id="create-data" class="btn btn-primary" type="button"
-                        onclick="window.location.href='{% url 'create-grantee-records' grantee.unique_id %}'">
-                    <i class="material-symbols-rounded">add</i> Add New
-                  </button>
+                  {% if can_add_record %}
+                    <div class="d-flex justify-content-end mb-2">
+                      <a href="{% url 'create-grantee-records' grantee.unique_id %}" class="btn btn-primary">
+                        <i class="material-symbols-rounded">add</i> Add New
+                      </a>
+                    </div>
+                  {% endif %}
+
+
 
                 
                 </div>

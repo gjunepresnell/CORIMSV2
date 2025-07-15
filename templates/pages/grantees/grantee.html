@@ -89,15 +89,16 @@
               <div class="card-body table-responsive">
 
 
-                <div class="btn-group float-end" id="tbl-toolbar">
-                  
-                  <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
-                    <i class="fas fa-eraser me-1"></i> Clear Filter</button>
-                  <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-grantee' %}'">
-                    <i class="material-symbols-rounded">add</i> Add New
-                  </button>
-                </div>
-                <div>
+                {% if request.user.profile.role.role == 'CSS' or request.user.profile.role.role == 'Super Administrator' %}
+                  <div class="btn-group float-end" id="tbl-toolbar">
+                    
+                    <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
+                      <i class="fas fa-eraser me-1"></i> Clear Filter</button>
+                    <button id="create-data" class="btn btn-primary" type="button" onclick="window.location.href='{% url 'create-grantee' %}'">
+                      <i class="material-symbols-rounded">add</i> Add New
+                    </button>
+                  </div>
+                {% endif %}
                   <table class="table align-items-center mb-0" id="tbl_data">
                   </table>
                 </div>

@@ -279,17 +279,7 @@
               </a>
             </li>
 
-            <li class="nav-item ps-2">
-              <a
-                class="nav-link {% active_link 'approvals' 'bg-gradient-dark text-white' 'text-dark' 'collapse' %}"
-                href="{% url 'approvals' %}"
-              >
-                <span class="sidenav-mini-icon">
-                  <i class="material-symbols-rounded opacity-5">list</i>
-                </span>
-                <span class="sidenav-normal ms-1">Approved Forms</span>
-              </a>
-            </li>
+            
           </ul>
         </div>
       </li>
@@ -507,6 +497,20 @@
         </div>
       </li>
        {% endif %}
+
+      <!-- Settings  -->
+      {% if request.user|has_role:"Super Administrator" %}
+      <li class="nav-item">
+
+        <a class="nav-link {% active_link 'settings' 'bg-gradient-dark text-white' 'text-dark'  %}" href="{% url 'settings' %}">
+
+          <i class="material-symbols-rounded opacity-5">credit_card</i>
+          <span class="nav-link-text ms-1">Settings</span>
+        </a>
+      </li>
+      {% endif %}
+
+       
     </ul>
   </div>
 

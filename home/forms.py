@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from bootstrap_modal_forms.forms import BSModalModelForm
 from .models import *
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from captcha.fields import CaptchaField
 
 class RegistrationForm(UserCreationForm):
   password1 = forms.CharField(
@@ -29,13 +30,34 @@ class RegistrationForm(UserCreationForm):
       })
     }
 
+
+class OptionForm(forms.ModelForm):
+  app_name = forms.CharField(label='Application Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  app_brand = forms.CharField(label='Application Brand', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+  app_description = forms.CharField(label='Application Description', widget=forms.Textarea(attrs={'class': 'form-control form-control-sm', 'rows': 3}), required=True)
+  app_logo = forms.ImageField(allow_empty_file=True, widget=forms.FileInput(attrs={'class': 'custom-file-input'}), required=False)
+  THEME_CHOICES = (
+    ('dark', 'Dark'),
+    ('light', 'Light'),
+  )
+  theme = forms.ChoiceField(label='Theme', widget=forms.RadioSelect(attrs={'class': 'd-flex justify-content-between w-50',}), required=True, choices=THEME_CHOICES)
+  theme_color = forms.CharField(label='Theme Color', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm', 'readonly': True}), required=True)
+  upload_max_size = forms.IntegerField(label='Upload Max Size', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=True)
+
+  class Meta:
+    model = Option
+    fields = ['app_name', 'app_brand', 'app_description', 'app_logo', 'theme', 'theme_color', 'upload_max_size']
+
+    
 class LoginForm(AuthenticationForm):
   username = UsernameField(widget=forms.TextInput(attrs={
       'class': 'form-control',
   }))
   password = forms.CharField(max_length=50, widget=forms.PasswordInput(attrs={
       'class': 'form-control'
+    
   }))
+  captcha = CaptchaField()
     
   def clean_username(self):
     username = self.cleaned_data['username']
@@ -238,16 +260,8 @@ class UpdateMyUserForm(UserChangeForm):
 
 
 class ProfileUserChangePassForm(BSModalModelForm, UserCreationForm):
-    # is_staff = forms.BooleanField(required=False, initial=False, label="Staff Status")
-    # is_superuser = forms.BooleanField(required=False, initial=False, label="Superuser Status")
-    # is_active = forms.BooleanField(required=False, initial=True, label="Active Status")
-    # groups = forms.ModelMultipleChoiceField(
-    #     queryset=Group.objects.all(),
-    #     required=False,
-    #     widget=forms.SelectMultiple(attrs={'class': 'form-control'}),
-    #     # required=False,
-    #     label="Groups"
-    # )
+    required_css_class = 'required'
+    
 
     class Meta:
         model = User

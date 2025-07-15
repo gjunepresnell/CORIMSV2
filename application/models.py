@@ -21,6 +21,11 @@ class CommonInfo(models.Model):
 def get_pending_status():
     return AppStatus.objects.get(app_status="Pending").pk
 
+SEMESTER_CHOICES = [
+    ('1st Sem', '1st Sem'),
+    ('2nd Sem', '2nd Sem'),
+    ('3rd Sem', '3rd Sem'),
+]
 
 class Application(CommonInfo):
     unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
@@ -34,7 +39,9 @@ class Application(CommonInfo):
     schoolyr_applied = models.CharField(max_length=30, null=True, blank=True)
     schoolyr_approved = models.CharField(max_length=30, null=True, blank=True)
     educ_level = models.ForeignKey(EducLevel, null=True, blank=True, related_name="level", on_delete=models.RESTRICT,)
-    educyr_level = models.CharField(max_length=30, null=True, blank=True)
+    semester = models.CharField(max_length=30, null=True, blank=True)
+
+    educyr_level = models.ForeignKey(EducGradeLevel, null=True, blank=True, on_delete=models.RESTRICT, related_name="grade_level")
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
@@ -48,7 +55,7 @@ class Attachment(CommonInfo):
   updatedby = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_attachment', )
   application = models.ForeignKey(Application, verbose_name='Application', null=False, blank=False, default=None, on_delete=models.CASCADE, related_name='attachment_engagement', )
   filename = models.CharField(verbose_name='Filename', max_length=255, null=False, blank=False, )
-  attachment = models.FileField(upload_to='application',verbose_name="Attachment", blank=False, null=False, validators=[FileExtensionValidator(['pdf'])])
+  attachment = models.FileField(upload_to='application',verbose_name="Attachment", blank=True, null=False, validators=[FileExtensionValidator(['pdf'])])
 
   def __str__(self):
     return self.filename

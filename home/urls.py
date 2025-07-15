@@ -12,6 +12,8 @@ urlpatterns = [
   path('users/update/<int:pk>/', views.update_user, name="update-user"),
   path('users/delete/<int:pk>/', views.UserDeleteView.as_view(), name="delete-user"),
   path('users/change-password/<int:pk>/', views.change_password_user, name="change-password-user"),
+  path('user-change-password/', views.user_change_password, name='user-change-password'),
+  path('settings/', views.settings, name="settings"),
 
   path('ranks/', views.ranks_view, name="ranks"),
   path('ranks/all/', views.RankAjaxDatatableView.as_view(), name="view-ranks"),  

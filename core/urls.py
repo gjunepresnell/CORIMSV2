@@ -25,6 +25,7 @@ urlpatterns = [
     path('', include('stipend.urls')),
     path('', include('reports.urls')),
     path('', include('audit_logs.urls')),
+    path('captcha/', include('captcha.urls')),  
 ]
 
 
