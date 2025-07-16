@@ -31,6 +31,9 @@ from django.shortcuts import render, redirect
 
 from django.urls import reverse
 
+import openpyxl
+from openpyxl.styles import Font, Alignment
+
 # ---------------------------------------------------------------- LIST OF GRANTEES ---------------------------------------------------------------- #
 @login_required(login_url='login')
 #@allowed_users(allowed_groups=['System Administrator','Admin','Secretariat'])
@@ -656,10 +659,6 @@ class ApplicationSummaryAjaxDatatableView(AjaxDatatableView):
     if course:
         queryset = queryset.filter(course=course)
 
-    educ_level = self.request.GET.get('educ_level', None)
-    if educ_level:
-        queryset = queryset.filter(educ_level_id=educ_level)
-
     educyr_level = self.request.GET.get('educyr_level', None)
     if educyr_level:
         queryset = queryset.filter(educyr_level=educyr_level)
@@ -826,6 +825,7 @@ def application_summary_report(request):
             'educ_level': app.educ_level.educ_level if app.educ_level else 'N/A',
             'educyr_level': app.educyr_level if app.educyr_level else 'N/A',
             'school': app.app_school.school_list if app.app_school else 'N/A',
+            'application_status': app.status.app_status if app.status else 'N/A',
         })
 
     # Get "New Grantee" applications grouped by program
@@ -848,7 +848,7 @@ def application_summary_report(request):
 
     # Group Disconnected/Terminated Grantees by program
     terminated_grantee_program_counts = application.filter(
-        profile__grantee_status__grantee_status='Disconnected/Terminated'
+        profile__grantee_status__grantee_status='Disconnected/ Terminated'
     ).values(
         'program__program_name'
     ).annotate(
@@ -1101,15 +1101,10 @@ class StipendSummaryAjaxDatatableView(AjaxDatatableView):
     if school:
         queryset = queryset.filter(application__app_school_id=school)
 
-    # Filter by education level
-    educ_level = self.request.GET.get('educ_level', None)
-    if educ_level:
-        queryset = queryset.filter(application__educ_level_id=educ_level)
-
     # Filter by education year level (string match)
     educyr_level = self.request.GET.get('educyr_level', None)
     if educyr_level:
-        queryset = queryset.filter(application__educyr_level__icontains=educyr_level)
+        queryset = queryset.filter(application__educyr_level=educyr_level)
 
     return queryset
   
@@ -1139,7 +1134,6 @@ def stipend_summary_report(request):
     grantee = request.GET.get('grantee')
     program = request.GET.get('program')
     school = request.GET.get('school')
-    educ_level = request.GET.get('educ_level')
     educyr_level = request.GET.get('educyr_level')
 
     # Format dates
@@ -1182,11 +1176,8 @@ def stipend_summary_report(request):
     if school:
         stipend = stipend.filter(application__app_school_id=school)
 
-    if educ_level:
-        stipend = stipend.filter(application__educ_level_id=educ_level)
-
     if educyr_level:
-        stipend = stipend.filter(application__educyr_level__icontains=educyr_level)
+        stipend = stipend.filter(application__educyr_level=educyr_level)
 
     # Date filters
     start_date = request.GET.get('start_date', None)
@@ -1363,15 +1354,10 @@ class TuitionSummaryAjaxDatatableView(AjaxDatatableView):
     if school:
         queryset = queryset.filter(application__app_school_id=school)
 
-    # Filter by education level
-    educ_level = self.request.GET.get('educ_level', None)
-    if educ_level:
-        queryset = queryset.filter(application__educ_level_id=educ_level)
-
     # Filter by education year level (string match)
     educyr_level = self.request.GET.get('educyr_level', None)
     if educyr_level:
-        queryset = queryset.filter(application__educyr_level__icontains=educyr_level)
+        queryset = queryset.filter(application__educyr_level=educyr_level)
 
     return queryset
   
@@ -1391,7 +1377,7 @@ class TuitionSummaryAjaxDatatableView(AjaxDatatableView):
 
     return row
   
-# ---------------------------------------------------------------- STIPEND SUMMARY REPORT REPORT PDF ---------------------------------------------------------------- #
+# ---------------------------------------------------------------- TUITION SUMMARY REPORT REPORT PDF ---------------------------------------------------------------- #
 def tuition_summary_report(request):
     # Retrieve query parameters
     start_date = request.GET.get('start_date', None)
@@ -1402,7 +1388,6 @@ def tuition_summary_report(request):
     grantee = request.GET.get('grantee', None)
     program = request.GET.get('program', None)
     school = request.GET.get('school', None)
-    educ_level = request.GET.get('educ_level', None)
     educyr_level = request.GET.get('educyr_level', None)
 
     # Format dates
@@ -1445,11 +1430,8 @@ def tuition_summary_report(request):
     if school:
         tuition = tuition.filter(application__app_school_id=school)
 
-    if educ_level:
-        tuition = tuition.filter(application__educ_level_id=educ_level)
-
     if educyr_level:
-        tuition = tuition.filter(application__educyr_level__icontains=educyr_level)
+        tuition = tuition.filter(application__educyr_level=educyr_level)
     
     # Date filters
     start_date = request.GET.get('start_date', None)
@@ -1541,4 +1523,787 @@ def tuition_summary_report(request):
 
     if pisa_status.err:
         return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
+
+#---------------------------------------------------------------EXPORT GRANTEES SUMMARY REPORT TO EXCEL-----------------------------------------------------#
+def export_grantees_summary_report(request):
+    # Get filter parameters (you can apply these filters later if needed)
+    start_date_raw = request.GET.get('start_date')
+    end_date_raw = request.GET.get('end_date')
+    grantee_status = request.GET.get('grantee_status', None)
+    sex = request.GET.get('sex', None)
+    region = request.GET.get('region', None)
+    province = request.GET.get('province', None)
+    municipality = request.GET.get('municipality', None)
+    mil_status = request.GET.get('mil_status', None)
+
+    def format_date(date_str):
+        try:
+            return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+
+    formatted_start_date = format_date(start_date_raw)
+    formatted_end_date = format_date(end_date_raw)
+
+    # Create workbook
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Grantees Summary Report"
+    worksheet.freeze_panes = "A2"
+
+    headers = [
+        "NR", "FULLNAME", "EMAIL ADDRESS", "CELLPHONE NUMBER", "PHONE NUMBER", "DATE OF BIRTH", "PLACE OF BIRTH",
+        "RELIGION", "CIVIL STATUS", "SEX", "OFFICE",
+        "ADDRESS", "AFPCAA", "MILITARY STATUS", "RELATIONSHIP", "GRANTEE STATUS"
+    ]
+    worksheet.append(headers)
+
+    header_font = Font(bold=True, size=12)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for cell in worksheet[1]:
+        cell.font = header_font
+        cell.alignment = header_alignment
+
+    # Build queryset
+    grantees = GranteeProfile.objects.select_related(
+        'rank', 'bos', 'region', 'province', 'municipality', 'barangay', 'office',
+        'grantee_afpcaa', 'grantee_status'
+    ).prefetch_related('granteestatuslogs_set')
+
+     # Subquery: Get latest status log date per grantee
+    latest_log = GranteeStatusLogs.objects.filter(
+        grantee=OuterRef('pk')
+    ).order_by('-created_at')
+
+    # Annotate grantee with latest log date
+    grantees = grantees.annotate(
+        latest_log_date=Subquery(latest_log.values('created_at')[:1])
+    )
+
+    # Filter only those whose latest log date is within the given range
+    if start_date_raw:
+        try:
+            start_date = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_log_date__date__gte=start_date)
+        except ValueError:
+            pass
+
+    if end_date_raw:
+        try:
+            end_date = datetime.strptime(end_date_raw, "%Y-%m-%d").date()
+            grantees = grantees.filter(latest_log_date__date__lte=end_date)
+        except ValueError:
+            pass
+
+    # Other filters
+    if grantee_status:
+        grantees = grantees.filter(grantee_status_id=grantee_status)
+
+    if sex:
+        grantees = grantees.filter(sex=sex)
+
+    if region:
+        grantees = grantees.filter(region_id=region)
+
+    if province:
+        grantees = grantees.filter(province_id=province)
+
+    if municipality:
+        grantees = grantees.filter(municipality_id=municipality)
+
+    if mil_status:
+        grantees = grantees.filter(grantee_afpcaa__afpcaa_mil_status_id=mil_status)
+
+    for index, grantee in enumerate(grantees, start=1):
+        # FULLNAME
+        full_name = ""
+        if grantee.rank: full_name += f"{grantee.rank.rank} "
+        if grantee.firstname: full_name += f"{grantee.firstname} "
+        if grantee.middle_name:
+            initials = ''.join([n[0].upper() for n in grantee.middle_name.split()])
+            full_name += f"{initials} "
+        if grantee.lastname: full_name += f"{grantee.lastname} "
+        if grantee.ext_name: full_name += f"{grantee.ext_name} "
+        if grantee.bos: full_name += f"{grantee.bos.bos} "
+        full_name = full_name.strip()
+
+        # ADDRESS
+        address_parts = [
+            grantee.house_number,
+            grantee.street,
+            grantee.barangay.name if grantee.barangay else "",
+            grantee.municipality.name if grantee.municipality else "",
+            grantee.province.name if grantee.province else "",
+            grantee.region.name if grantee.region else "",
+        ]
+        address = ", ".join(filter(None, address_parts))
+
+        # AFPCAA name
+        afpcaa_obj = grantee.afpcaa_set.first()
+        afpcaa_name = str(afpcaa_obj) if afpcaa_obj else "N/A"
+        afpcaa_mil_status = afpcaa_obj.afpcaa_mil_status.mil_status if afpcaa_obj and afpcaa_obj.afpcaa_mil_status else "N/A"
+
+        row = [
+            index,
+            full_name,
+            grantee.grantee_email or "",
+            grantee.cp_number or "",
+            grantee.phone_number or "",
+            grantee.dob.strftime("%d-%b-%Y") if grantee.dob else "",
+            grantee.pob or "",
+            grantee.religion or "",
+            grantee.civil_status or "",
+            grantee.sex or "",
+            str(grantee.office) if grantee.office else "",
+            address,
+            afpcaa_name,
+            afpcaa_mil_status,
+            grantee.afpcaa_relationship or "",
+            str(grantee.grantee_status) if grantee.grantee_status else "",
+        ]
+        worksheet.append(row)
+
+        for col_num, _ in enumerate(row, 1):
+            cell = worksheet.cell(row=worksheet.max_row, column=col_num)
+            cell.alignment = Alignment(wrap_text=True, vertical='top', horizontal='left')
+
+    # Column widths (optional)
+    col_widths = {
+        1: 5, 
+        2: 30, 
+        3: 25, 
+        4: 25, 
+        5: 20, 
+        6: 18, 
+        7: 25,
+        8: 20, 
+        9: 15, 
+        10: 10, 
+        11: 18, 
+        12: 45,
+        13: 35, 
+        14: 25, 
+        15: 15, 
+        16: 25
+    }
+    for col_num, width in col_widths.items():
+        col_letter = worksheet.cell(row=1, column=col_num).column_letter
+        worksheet.column_dimensions[col_letter].width = width
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Grantees Summary Report ({formatted_start_date} - {formatted_end_date}).xlsx"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"Grantees Summary Report ({formatted_start_date}).xlsx"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"Grantees Summary Report ({formatted_end_date}).xlsx"
+    else:
+        filename = "Grantees Summary Report.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    workbook.save(response)
+    return response
+#--------------------------------------------------------------------END OF CODE---------------------------------------------------------------------#
+
+#---------------------------------------------------------------EXPORT APPLICATION SUMMARY REPORT TO EXCEL-----------------------------------------------------#
+def export_application_summary_report(request):
+    # Get filter parameters (you can apply these filters later if needed)
+    granteeId = request.GET.get('grantee', None)
+    school = request.GET.get('school', None)
+    program = request.GET.get('program', None)
+    course = request.GET.get('course', None)
+    educ_level = request.GET.get('educ_level', None)
+    educyr_level = request.GET.get('educyr_level', None)
+    app_status = request.GET.get('status', None)
+    date_applied = request.GET.get('date_applied', None)
+    date_approved = request.GET.get('date_approved', None)
+    start_date_approved = request.GET.get('start_date_approved', None)
+    end_date_approved = request.GET.get('end_date_approved', None)
+
+    def format_date(date_str):
+        try:
+            return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+
+    formatted_start_date = format_date(start_date_approved)
+    formatted_end_date = format_date(end_date_approved)
+
+    # Create workbook
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Application Summary Report"
+    worksheet.freeze_panes = "A2"
+
+    headers = [
+        "NR", "FULLNAME", "ADDRESS", "GRANTEE STATUS", "EDUCATIONAL LEVEL", "YEAR LEVEL",
+        "SCHOOL", "PROGRAM", "APPLICATION STATUS", "DATE APPLIED", "DATE APPROVED",
+        "SCHOOL YEAR APPLIED", "SCHOOL YEAR APPROVED", "COURSE", "GWA",
+        "AFPCAA", "MILITARY STATUS", "RELATIONSHIP"
+    ]
+    worksheet.append(headers)
+
+    header_font = Font(bold=True, size=12)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for cell in worksheet[1]:
+        cell.font = header_font
+        cell.alignment = header_alignment
+
+    # Get all applications with related grantees
+    applications = Application.objects.select_related(
+        'profile', 'educ_level', 'educyr_level', 'program', 'app_school', 'status'
+    )
+
+    # Apply filters to Application queryset
+    if granteeId:
+        applications = applications.filter(profile_id=granteeId)
+    if school:
+        applications = applications.filter(app_school_id=school)
+    if program:
+        applications = applications.filter(program_id=program)
+    if course:
+        applications = applications.filter(course__icontains=course)
+    if educ_level:
+        applications = applications.filter(educ_level_id=educ_level)
+    if educyr_level:
+        applications = applications.filter(educyr_level_id=educyr_level)
+    if app_status:
+        applications = applications.filter(status_id=app_status)
+    if date_applied:
+        try:
+            applications = applications.filter(date_applied=datetime.strptime(date_applied, "%Y-%m-%d").date())
+        except ValueError:
+            pass
+    if date_approved:
+        try:
+            applications = applications.filter(date_approved=datetime.strptime(date_approved, "%Y-%m-%d").date())
+        except ValueError:
+            pass
+    if start_date_approved:
+        try:
+            start_date = datetime.strptime(start_date_approved, "%Y-%m-%d").date()
+            applications = applications.filter(date_approved__gte=start_date)
+        except ValueError:
+            pass
+    if end_date_approved:
+        try:
+            end_date = datetime.strptime(end_date_approved, "%Y-%m-%d").date()
+            applications = applications.filter(date_approved__lte=end_date)
+        except ValueError:
+            pass
+
+    applications = applications.order_by('profile__lastname', 'profile__firstname')
+
+    for index, app in enumerate(applications, start=1):
+        grantee = app.profile
+
+        # Full name
+        full_name = ""
+        if grantee.rank: full_name += f"{grantee.rank.rank} "
+        if grantee.firstname: full_name += f"{grantee.firstname} "
+        if grantee.middle_name:
+            initials = ''.join([n[0].upper() for n in grantee.middle_name.split()])
+            full_name += f"{initials} "
+        if grantee.lastname: full_name += f"{grantee.lastname} "
+        if grantee.ext_name: full_name += f"{grantee.ext_name} "
+        if grantee.bos: full_name += f"{grantee.bos.bos} "
+        full_name = full_name.strip()
+
+        # Address
+        address_parts = [
+            grantee.house_number,
+            grantee.street,
+            grantee.barangay.name if grantee.barangay else "",
+            grantee.municipality.name if grantee.municipality else "",
+            grantee.province.name if grantee.province else "",
+            grantee.region.name if grantee.region else "",
+        ]
+        address = ", ".join(filter(None, address_parts))
+
+        # AFPCAA
+        afpcaa_obj = grantee.afpcaa_set.first()
+        afpcaa_name = str(afpcaa_obj) if afpcaa_obj else "N/A"
+        afpcaa_mil_status = afpcaa_obj.afpcaa_mil_status.mil_status if afpcaa_obj and afpcaa_obj.afpcaa_mil_status else "N/A"
+
+        row = [
+            index,
+            full_name,
+            address,
+            str(grantee.grantee_status) if grantee.grantee_status else "",
+            str(app.educ_level) if app.educ_level else "",
+            str(app.educyr_level) if app.educyr_level else "",
+            str(app.app_school) if app.app_school else "",
+            str(app.program) if app.program else "",
+            str(app.status) if app.status else "",
+            app.date_applied.strftime('%d %B %Y') if app.date_applied else "",
+            app.date_approved.strftime('%d %B %Y') if app.date_approved else "",
+            app.schoolyr_applied or "",
+            app.schoolyr_approved or "",
+            app.course or "",
+            float(app.gwa) if app.gwa is not None else "",
+            afpcaa_name,
+            afpcaa_mil_status,
+            grantee.afpcaa_relationship or "",
+        ]
+        worksheet.append(row)
+
+        for col_num, _ in enumerate(row, 1):
+            cell = worksheet.cell(row=worksheet.max_row, column=col_num)
+            cell.alignment = Alignment(wrap_text=True, vertical='top', horizontal='left')
+
+    # Set column widths
+    col_widths = {
+        1: 5,
+        2: 30,
+        3: 40,
+        4: 20,
+        5: 20,
+        6: 15,
+        7: 25,
+        8: 20,
+        9: 20,
+        10: 15,
+        11: 15,
+        12: 20,
+        13: 20,
+        14: 20,
+        15: 10,
+        16: 25,
+        17: 20,
+        18: 15
+    }
+    for col_num, width in col_widths.items():
+        col_letter = worksheet.cell(row=1, column=col_num).column_letter
+        worksheet.column_dimensions[col_letter].width = width
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Application Summary Report ({formatted_start_date} - {formatted_end_date}).xlsx"
+    elif formatted_start_date != "N/A" and formatted_end_date == "N/A":
+        filename = f"Application Summary Report ({formatted_start_date}).xlsx"
+    elif formatted_start_date == "N/A" and formatted_end_date != "N/A":
+        filename = f"Application Summary Report ({formatted_end_date}).xlsx"
+    else:
+        filename = "Application Summary Report.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    workbook.save(response)
+    return response
+#--------------------------------------------------------------------END OF CODE---------------------------------------------------------------------#
+
+#---------------------------------------------------------------EXPORT STIPEND SUMMARY REPORT TO EXCEL-----------------------------------------------------#
+def export_stipend_summary_report(request):
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+    stipend_status = request.GET.get('stipend_status', None)
+    stipend_source = request.GET.get('stipend_source', None)
+    granteeId = request.GET.get('grantee')
+    program = request.GET.get('program')
+    school = request.GET.get('school')
+    educyr_level = request.GET.get('educyr_level')
+
+    def format_date(date_str):
+        try:
+            return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+
+    formatted_start_date = format_date(start_date)
+    formatted_end_date = format_date(end_date)
+
+    # Create Excel workbook
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Stipend Summary Report"
+    worksheet.freeze_panes = "A2"
+
+    headers = [
+        "NR", "FULLNAME", "ADDRESS", "GRANTEE STATUS", "EDUCATIONAL LEVEL", "YEAR LEVEL", "SCHOOL",
+        "DATE PROCESSED", "PAYMENT NUMBER", "PERIOD COVERED", "AMOUNT", "AMOUNT IN WORDS", "ADDRESSEE", "POSITION",
+        "DEMS NUMBER", "BANK NAME", "ACCOUNT NUMBER", "OR NUMBER", "OR DATE", "REMARKS", "DATE BOOKER", "PAYMENT ORDER",
+        "DATE ACCOUNTANT", "DV NUMBER", "CHECK NUMBER", "OPERATIONS MANAGER", "ACCOUNTANT", "CHIEF", "BATCH FILE",
+        "CREDIT CARD 1", "CREDIT CARD 2", "DEBIT CARD 1", "DEBIT CARD 2", "EBSO ACCOUNT", "MODE OF PAYMENT",
+        "STIPEND SOURCE", "PAYMENT STATUS"
+    ]
+    worksheet.append(headers)
+
+    header_font = Font(bold=True, size=12)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for cell in worksheet[1]:
+        cell.font = header_font
+        cell.alignment = header_alignment
+
+    # Get stipends and apply filters
+    stipends = Stipend.objects.select_related(
+        'application__profile', 'application__educ_level', 'application__educyr_level', 'application__app_school',
+        'batch_file', 'mode_payment', 'payment_status', 'stipend_source',
+        'debit1', 'debit2', 'credit1', 'credit2', 'ebso_acct'
+    )
+
+    if stipend_status:
+        stipends = stipends.filter(payment_status_id=stipend_status)
+    if stipend_source:
+        stipends = stipends.filter(stipend_source_id=stipend_source)
+    if start_date:
+        try:
+            stipends = stipends.filter(date_processed__gte=datetime.strptime(start_date, "%Y-%m-%d"))
+        except ValueError:
+            pass
+    if end_date:
+        try:
+            stipends = stipends.filter(date_processed__lte=datetime.strptime(end_date, "%Y-%m-%d"))
+        except ValueError:
+            pass
+    if granteeId:
+        stipends = stipends.filter(application__profile_id=granteeId)
+    if program:
+        stipends = stipends.filter(application__program_id=program)
+    if school:
+        stipends = stipends.filter(application__app_school_id=school)
+    if educyr_level:
+        stipends = stipends.filter(application__educyr_level_id=educyr_level)
+
+    stipends = stipends.order_by('application__profile__lastname')
+
+    for idx, stipend in enumerate(stipends, 1):
+        app = stipend.application
+        profile = app.profile
+
+        # Full name
+        full_name = ""
+        if profile.rank: full_name += f"{profile.rank.rank} "
+        if profile.firstname: full_name += f"{profile.firstname} "
+        if profile.middle_name:
+            initials = ''.join([n[0].upper() for n in profile.middle_name.split()])
+            full_name += f"{initials} "
+        if profile.lastname: full_name += f"{profile.lastname} "
+        if profile.ext_name: full_name += f"{profile.ext_name} "
+        if profile.bos: full_name += f"{profile.bos.bos}"
+        full_name = full_name.strip()
+
+        address_parts = [
+            profile.house_number,
+            profile.street,
+            profile.barangay.name if profile.barangay else "",
+            profile.municipality.name if profile.municipality else "",
+            profile.province.name if profile.province else "",
+            profile.region.name if profile.region else "",
+        ]
+        address = ", ".join(filter(None, address_parts))
+
+        row = [
+            idx,
+            full_name,
+            address,
+            str(profile.grantee_status) if profile.grantee_status else "",
+            str(app.educ_level) if app.educ_level else "",
+            str(app.educyr_level) if app.educyr_level else "",
+            str(app.app_school) if app.app_school else "",
+            stipend.date_processed.strftime('%d %B %Y') if stipend.date_processed else "",
+            stipend.payment_number or "",
+            stipend.period_covered or "",
+            float(stipend.amount),
+            stipend.amount_words or "",
+            stipend.addressee or "",
+            stipend.position or "",
+            stipend.dems_number or "",
+            stipend.bank_name or "",
+            stipend.acct_number or "",
+            stipend.or_number or "",
+            stipend.or_date.strftime('%d %B %Y') if stipend.or_date else "",
+            stipend.remarks or "",
+            stipend.date_booker.strftime('%d %B %Y') if stipend.date_booker else "",
+            stipend.payment_order or "",
+            stipend.date_accountant.strftime('%d %B %Y') if stipend.date_accountant else "",
+            stipend.dv_number or "",
+            stipend.check_number or "",
+            stipend.opns_manager or "",
+            stipend.accountant or "",
+            stipend.chief or "",
+            str(stipend.batch_file) if stipend.batch_file else "",
+            str(stipend.credit1) if stipend.credit1 else "",
+            str(stipend.credit2) if stipend.credit2 else "",
+            str(stipend.debit1) if stipend.debit1 else "",
+            str(stipend.debit2) if stipend.debit2 else "",
+            str(stipend.ebso_acct) if stipend.ebso_acct else "",
+            str(stipend.mode_payment) if stipend.mode_payment else "",
+            str(stipend.stipend_source) if stipend.stipend_source else "",
+            str(stipend.payment_status) if stipend.payment_status else "",
+        ]
+        worksheet.append(row)
+
+        for col_num, value in enumerate(row, 1):
+            cell = worksheet.cell(row=worksheet.max_row, column=col_num)
+            cell.alignment = Alignment(wrap_text=True, vertical='top', horizontal='left')
+
+            # Format AMOUNT column (Column 11) with commas and 2 decimal places
+            if col_num == 11 and isinstance(value, (int, float)):
+                cell.number_format = '#,##0.00'
+
+    # Set specific column widths for better readability
+    col_widths = {
+        1: 5,     # NR
+        2: 30,    # FULLNAME
+        3: 40,    # ADDRESS
+        4: 20,    # GRANTEE STATUS
+        5: 20,    # EDUCATIONAL LEVEL
+        6: 15,    # YEAR LEVEL
+        7: 25,    # SCHOOL
+        8: 18,    # DATE PROCESSED
+        9: 20,    # PAYMENT NUMBER
+        10: 20,   # PERIOD COVERED
+        11: 15,   # AMOUNT
+        12: 30,   # AMOUNT IN WORDS
+        13: 25,   # ADDRESSEE
+        14: 20,   # POSITION
+        15: 20,   # DEMS NUMBER
+        16: 25,   # BANK NAME
+        17: 20,   # ACCOUNT NUMBER
+        18: 20,   # OR NUMBER
+        19: 18,   # OR DATE
+        20: 30,   # REMARKS
+        21: 18,   # DATE BOOKER
+        22: 20,   # PAYMENT ORDER
+        23: 20,   # DATE ACCOUNTANT
+        24: 20,   # DV NUMBER
+        25: 20,   # CHECK NUMBER
+        26: 25,   # OPERATIONS MANAGER
+        27: 25,   # ACCOUNTANT
+        28: 25,   # CHIEF
+        29: 25,   # BATCH FILE
+        30: 20,   # CREDIT CARD 1
+        31: 20,   # CREDIT CARD 2
+        32: 20,   # DEBIT CARD 1
+        33: 20,   # DEBIT CARD 2
+        34: 20,   # EBSO ACCOUNT
+        35: 20,   # MODE OF PAYMENT
+        36: 20,   # STIPEND SOURCE
+        37: 20,   # PAYMENT STATUS
+    }
+
+    for col_num, width in col_widths.items():
+        col_letter = worksheet.cell(row=1, column=col_num).column_letter
+        worksheet.column_dimensions[col_letter].width = width
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Stipend Summary Report ({formatted_start_date} - {formatted_end_date}).xlsx"
+    elif formatted_start_date != "N/A":
+        filename = f"Stipend Summary Report ({formatted_start_date}).xlsx"
+    elif formatted_end_date != "N/A":
+        filename = f"Stipend Summary Report ({formatted_end_date}).xlsx"
+    else:
+        filename = "Stipend Summary Report.xlsx"
+
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    workbook.save(response)
+    return response
+#--------------------------------------------------------------------END OF CODE---------------------------------------------------------------------#
+#---------------------------------------------------------------EXPORT STIPEND SUMMARY REPORT TO EXCEL-----------------------------------------------------#
+def export_tuition_summary_report(request):
+    start_date = request.GET.get('start_date', None)
+    end_date = request.GET.get('end_date', None)
+    tuition_status = request.GET.get('tuition_status', None)
+    tuition_source = request.GET.get('tuition_source', None)
+    granteeId = request.GET.get('grantee')
+    program = request.GET.get('program')
+    school = request.GET.get('school')
+    educyr_level = request.GET.get('educyr_level')
+
+    def format_date(date_str):
+        try:
+            return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d %B %Y")
+        except (ValueError, TypeError):
+            return "N/A"
+
+    formatted_start_date = format_date(start_date)
+    formatted_end_date = format_date(end_date)
+
+    # Create Excel workbook
+    workbook = openpyxl.Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Tuition Summary Report"
+    worksheet.freeze_panes = "A2"
+
+    headers = [
+        "NR", "FULLNAME", "ADDRESS", "GRANTEE STATUS", "EDUCATIONAL LEVEL", "YEAR LEVEL", "SCHOOL",
+        "DATE PROCESSED", "PAYMENT NUMBER", "PERIOD COVERED", "AMOUNT", "AMOUNT IN WORDS", "ADDRESSEE", "POSITION",
+        "DEMS NUMBER", "BANK NAME", "ACCOUNT NUMBER", "OR NUMBER", "OR DATE", "REMARKS", "DATE BOOKER", "PAYMENT ORDER",
+        "DATE ACCOUNTANT", "DV NUMBER", "CHECK NUMBER", "OPERATIONS MANAGER", "ACCOUNTANT", "CHIEF", "BATCH FILE",
+        "CREDIT CARD 1", "CREDIT CARD 2", "DEBIT CARD 1", "DEBIT CARD 2", "EBSO ACCOUNT", "MODE OF PAYMENT",
+        "TUITION SOURCE", "PAYMENT STATUS"
+    ]
+    worksheet.append(headers)
+
+    header_font = Font(bold=True, size=12)
+    header_alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
+    for cell in worksheet[1]:
+        cell.font = header_font
+        cell.alignment = header_alignment
+
+    # Get tuition and apply filters
+    tuition = TuitionFee.objects.select_related(
+        'application__profile', 'application__educ_level', 'application__educyr_level', 'application__app_school',
+        'batch_file', 'mode_payment', 'payment_status', 'tuition_source',
+        'debit1', 'debit2', 'credit1', 'credit2', 'ebso_acct'
+    )
+
+    if tuition_status:
+        tuition = tuition.filter(payment_status_id=tuition_status)
+    if tuition_source:
+        tuition = tuition.filter(tuition_source_id=tuition_source)
+    if start_date:
+        try:
+            tuition = tuition.filter(date_processed__gte=datetime.strptime(start_date, "%Y-%m-%d"))
+        except ValueError:
+            pass
+    if end_date:
+        try:
+            tuition = tuition.filter(date_processed__lte=datetime.strptime(end_date, "%Y-%m-%d"))
+        except ValueError:
+            pass
+    if granteeId:
+        tuition = tuition.filter(application__profile_id=granteeId)
+    if program:
+        tuition = tuition.filter(application__program_id=program)
+    if school:
+        tuition = tuition.filter(application__app_school_id=school)
+    if educyr_level:
+        tuition = tuition.filter(application__educyr_level_id=educyr_level)
+
+    tuition = tuition.order_by('application__profile__lastname')
+
+    for idx, tuition in enumerate(tuition, 1):
+        app = tuition.application
+        profile = app.profile
+
+        # Full name
+        full_name = ""
+        if profile.rank: full_name += f"{profile.rank.rank} "
+        if profile.firstname: full_name += f"{profile.firstname} "
+        if profile.middle_name:
+            initials = ''.join([n[0].upper() for n in profile.middle_name.split()])
+            full_name += f"{initials} "
+        if profile.lastname: full_name += f"{profile.lastname} "
+        if profile.ext_name: full_name += f"{profile.ext_name} "
+        if profile.bos: full_name += f"{profile.bos.bos}"
+        full_name = full_name.strip()
+
+        address_parts = [
+            profile.house_number,
+            profile.street,
+            profile.barangay.name if profile.barangay else "",
+            profile.municipality.name if profile.municipality else "",
+            profile.province.name if profile.province else "",
+            profile.region.name if profile.region else "",
+        ]
+        address = ", ".join(filter(None, address_parts))
+
+        row = [
+            idx,
+            full_name,
+            address,
+            str(profile.grantee_status) if profile.grantee_status else "",
+            str(app.educ_level) if app.educ_level else "",
+            str(app.educyr_level) if app.educyr_level else "",
+            str(app.app_school) if app.app_school else "",
+            tuition.date_processed.strftime('%d %B %Y') if tuition.date_processed else "",
+            tuition.payment_number or "",
+            tuition.period_covered or "",
+            float(tuition.amount),
+            tuition.amount_words or "",
+            tuition.addressee or "",
+            tuition.position or "",
+            tuition.dems_number or "",
+            tuition.bank_name or "",
+            tuition.acct_number or "",
+            tuition.or_number or "",
+            tuition.or_date.strftime('%d %B %Y') if tuition.or_date else "",
+            tuition.remarks or "",
+            tuition.date_booker.strftime('%d %B %Y') if tuition.date_booker else "",
+            tuition.payment_order or "",
+            tuition.date_accountant.strftime('%d %B %Y') if tuition.date_accountant else "",
+            tuition.dv_number or "",
+            tuition.check_number or "",
+            tuition.opns_manager or "",
+            tuition.accountant or "",
+            tuition.chief or "",
+            str(tuition.batch_file) if tuition.batch_file else "",
+            str(tuition.credit1) if tuition.credit1 else "",
+            str(tuition.credit2) if tuition.credit2 else "",
+            str(tuition.debit1) if tuition.debit1 else "",
+            str(tuition.debit2) if tuition.debit2 else "",
+            str(tuition.ebso_acct) if tuition.ebso_acct else "",
+            str(tuition.mode_payment) if tuition.mode_payment else "",
+            str(tuition.tuition_source) if tuition.tuition_source else "",
+            str(tuition.payment_status) if tuition.payment_status else "",
+        ]
+        worksheet.append(row)
+
+        for col_num, value in enumerate(row, 1):
+            cell = worksheet.cell(row=worksheet.max_row, column=col_num)
+            cell.alignment = Alignment(wrap_text=True, vertical='top', horizontal='left')
+
+            # Format AMOUNT column (Column 11) with commas and 2 decimal places
+            if col_num == 11 and isinstance(value, (int, float)):
+                cell.number_format = '#,##0.00'
+
+    # Set specific column widths for better readability
+    col_widths = {
+        1: 5,     # NR
+        2: 30,    # FULLNAME
+        3: 40,    # ADDRESS
+        4: 20,    # GRANTEE STATUS
+        5: 20,    # EDUCATIONAL LEVEL
+        6: 15,    # YEAR LEVEL
+        7: 25,    # SCHOOL
+        8: 18,    # DATE PROCESSED
+        9: 20,    # PAYMENT NUMBER
+        10: 20,   # PERIOD COVERED
+        11: 15,   # AMOUNT
+        12: 30,   # AMOUNT IN WORDS
+        13: 25,   # ADDRESSEE
+        14: 20,   # POSITION
+        15: 20,   # DEMS NUMBER
+        16: 25,   # BANK NAME
+        17: 20,   # ACCOUNT NUMBER
+        18: 20,   # OR NUMBER
+        19: 18,   # OR DATE
+        20: 30,   # REMARKS
+        21: 18,   # DATE BOOKER
+        22: 20,   # PAYMENT ORDER
+        23: 20,   # DATE ACCOUNTANT
+        24: 20,   # DV NUMBER
+        25: 20,   # CHECK NUMBER
+        26: 25,   # OPERATIONS MANAGER
+        27: 25,   # ACCOUNTANT
+        28: 25,   # CHIEF
+        29: 25,   # BATCH FILE
+        30: 20,   # CREDIT CARD 1
+        31: 20,   # CREDIT CARD 2
+        32: 20,   # DEBIT CARD 1
+        33: 20,   # DEBIT CARD 2
+        34: 20,   # EBSO ACCOUNT
+        35: 20,   # MODE OF PAYMENT
+        36: 20,   # TUITION SOURCE
+        37: 20,   # PAYMENT STATUS
+    }
+
+    for col_num, width in col_widths.items():
+        col_letter = worksheet.cell(row=1, column=col_num).column_letter
+        worksheet.column_dimensions[col_letter].width = width
+
+    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    if formatted_start_date != "N/A" and formatted_end_date != "N/A":
+        filename = f"Tuition Summary Report ({formatted_start_date} - {formatted_end_date}).xlsx"
+    elif formatted_start_date != "N/A":
+        filename = f"Tuition Summary Report ({formatted_start_date}).xlsx"
+    elif formatted_end_date != "N/A":
+        filename = f"Tuition Summary Report ({formatted_end_date}).xlsx"
+    else:
+        filename = "Tuition Summary Report.xlsx"
+
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    workbook.save(response)
     return response
