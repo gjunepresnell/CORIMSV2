@@ -191,7 +191,7 @@
         }
 
         // Fetch year levels for selected education level
-        fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
+        fetch("{% url 'ajax_get_educyr_levels' %}?educ_level_id=" + selectedId)
             .then(response => response.json())
             .then(data => {
                 data.forEach(option => {
