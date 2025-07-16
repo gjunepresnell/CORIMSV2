@@ -85,16 +85,13 @@
                         {{ form.date_approved.label_tag }} {{ form.date_approved }}
                       </div>
                       <div class="col-md-3">
-                        {{ form.educ_level.label_tag }} {{ form.educ_level }}
+                        {{ form.year_level.label_tag }} {{ form.year_level }}
                       </div>
-                      <div class="col-md-3">
-                        {{ form.educyr_level.label_tag }} {{ form.educyr_level }}
-                      </div>
-                    </div>
-                    <div class="row g-3" style="margin-top: 3px;">
                       <div class="col-md-3">
                         {{ form.status.label_tag }} {{ form.status }}
                       </div>
+                    </div>
+                    <div class="row g-3" style="margin-top: 3px;">
                       <div class="col-md-3">
                         {{ form.start_date.label_tag }} {{ form.start_date }}
                       </div>
@@ -118,6 +115,10 @@
 
                   <button id="clear-filter" class="btn btn-outline-primary btn-sm" type="button">
                     <i class="fas fa-eraser me-1"></i> Clear Filter</button>
+
+                  <button id="export-data" class="btn btn-success" type="button">
+                    <i class="material-symbols-rounded">save_as</i> Export
+                  </button>
 
                   <button id="print-data" class="btn btn-primary" type="button">
                     <i class="material-symbols-rounded">print</i> Print
@@ -170,14 +171,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -187,14 +187,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -204,14 +203,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -221,31 +219,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
-      $('#tbl_data').DataTable().ajax.url(url).load();
-    });
-
-    // Handle Educational Level Filter Change
-    $('#id_educ_level').on('change', function () {
-      const granteeId = $('#id_grantee').val();
-      const school = $('#id_school').val();
-      const program = $('#id_program').val();
-      const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
-      const educyr_level = $('#id_educyr_level').val()|| '';
-      const date_applied = $('#id_date_applied').val();
-      const date_approved = $('#id_date_approved').val();
-      const start_date_approved = $('#id_start_date').val();
-      const end_date_approved = $('#id_end_date').val();
-      const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -255,14 +235,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -272,14 +251,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const status = $('#id_status').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -289,14 +267,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const status = $('#id_status').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
       const date_applied = $('#id_date_applied').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -306,14 +283,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const status = $('#id_status').val();
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const end_date_approved = $('#id_end_date').val();
       const start_date_approved = $('#id_start_date').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -323,14 +299,13 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const status = $('#id_status').val();
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const end_date_approved = $('#id_end_date').val();
       const start_date_approved = $('#id_start_date').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
 
@@ -340,45 +315,18 @@
       const school = $('#id_school').val();
       const program = $('#id_program').val();
       const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
       const educyr_level = $('#id_educyr_level').val()|| '';
       const status = $('#id_status').val();
       const date_applied = $('#id_date_applied').val();
       const date_approved = $('#id_date_approved').val();
       const start_date_approved = $('#id_start_date').val();
       const end_date_approved = $('#id_end_date').val();
-      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+      const url = `all/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
       $('#tbl_data').DataTable().ajax.url(url).load();
     });
   </script>
 
   <script>
-    $('#id_educ_level').on('change', function () {
-        const selectedId = $(this).val();
-
-        // Clear year level options
-        const yearLevelSelect = $('#id_educyr_level');
-        yearLevelSelect.empty();
-        yearLevelSelect.append(new Option('Choose from the list', '', false, false));
-
-        if (!selectedId) {
-            yearLevelSelect.trigger('change'); // Refresh Select2 UI
-            return;
-        }
-
-        // Fetch year levels for selected education level
-        fetch("{% url 'ajax_get_educ_year_levels' %}?educ_level_id=" + selectedId)
-            .then(response => response.json())
-            .then(data => {
-                data.forEach(option => {
-                    let newOption = new Option(option.display, option.value, false, false);
-                    yearLevelSelect.append(newOption);
-                });
-                yearLevelSelect.trigger('change'); // Refresh Select2 UI
-            })
-            .catch(error => console.error("Error fetching year levels:", error));
-    });
-
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
@@ -397,19 +345,75 @@
         $('#tbl_data').DataTable().ajax.reload(); // reload the table
       });
 
+      //Export Data
+      $(document).on('click', '#export-data', function () {
+        const granteeId = $('#id_grantee').val();
+        const school = $('#id_school').val();
+        const program = $('#id_program').val();
+        const course = $('#id_course').val();
+        const educyr_level = $('#id_educyr_level').val()|| '';
+        const status = $('#id_status').val();
+        const date_applied = $('#id_date_applied').val();
+        const date_approved = $('#id_date_approved').val();
+        const start_date_approved = $('#id_start_date').val();
+        const end_date_approved = $('#id_end_date').val();
+
+        // Validate that start date is earlier than or equal to end date
+        $('.help-block').remove();
+        $('#id_start_date, #id_end_date').removeClass('is-invalid');
+
+        let hasError = false;
+        if (start_date_approved && end_date_approved && new Date(start_date_approved) > new Date(end_date_approved)) {
+          $('#id_start_date, #id_end_date').addClass('is-invalid');
+          $('#id_end_date').after('<p class="help-block text-danger">Start date cannot be later than end date.</p>');
+          hasError = true;
+        }
+        if (hasError) return;
+
+        // Optional: Check if DataTable has data before exporting
+        let rowCount = $('#tbl_data').DataTable().rows({ search: 'applied' }).count();
+        if (rowCount === 0) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'No Data Available',
+            text: 'No records found to export with the selected filters.',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK'
+          });
+          return;
+        }
+
+        // Build query string
+        const params = new URLSearchParams({
+          granteeId: granteeId || '',
+          school: school || '',
+          program: program || '',
+          course: course || '',
+          educyr_level: educyr_level || '',
+          status: status || '',
+          date_applied: date_applied || '',
+          date_approved: date_approved || '',
+          start_date_approved: start_date_approved || '',
+          end_date_approved: end_date_approved || '',
+        });
+
+        // Trigger download
+        const url = `/export-application-summary-report/?${params.toString()}`;
+        window.open(url, '_blank');
+      });
+
       //Print Data
       $(document).on('click', '#print-data', function () {
         const granteeId = $('#id_grantee').val();
-      const school = $('#id_school').val();
-      const program = $('#id_program').val();
-      const course = $('#id_course').val();
-      const educ_level = $('#id_educ_level').val();
-      const educyr_level = $('#id_educyr_level').val()|| '';
-      const status = $('#id_status').val();
-      const date_applied = $('#id_date_applied').val();
-      const date_approved = $('#id_date_approved').val();
-      const start_date_approved = $('#id_start_date').val();
-      const end_date_approved = $('#id_end_date').val();
+        const school = $('#id_school').val();
+        const program = $('#id_program').val();
+        const course = $('#id_course').val();
+        const educyr_level = $('#id_educyr_level').val()|| '';
+        const status = $('#id_status').val();
+        const date_applied = $('#id_date_applied').val();
+        const date_approved = $('#id_date_approved').val();
+        const start_date_approved = $('#id_start_date').val();
+        const end_date_approved = $('#id_end_date').val();
 
         // Clear previous error messages
         $('.help-block').remove();
@@ -444,7 +448,7 @@
         }
 
         // Construct URL with query parameters
-        const url = `/application-summary-report/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educ_level=${educ_level}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
+        const url = `/application-summary-report/?grantee=${granteeId}&school=${school}&program=${program}&course=${course}&educyr_level=${educyr_level}&status=${status}&date_applied=${date_applied}&date_approved=${date_approved}&start_date_approved=${start_date_approved}&end_date_approved=${end_date_approved}`;
 
         // Open PDF in a new tab
         window.open(url, '_blank');
