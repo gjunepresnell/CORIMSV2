@@ -43,14 +43,15 @@
 
         /* Specific Widths for Columns */
         .col-number { width: 2%;}
-        .col-fullname { width: 18%;}
+        .col-fullname { width: 17%;}
         .col-afpcaa { width: 21%;}
         .col-program { width: 11%;}
         .col-grantee-status { width: 11%;}
         .col-military-status { width: 9%;}
-        .col-educ-level { width: 9%;}
+        .col-educ-level { width: 10%;}
         .col-year-level { width: 6%;}
         .col-school { width: 14%;}
+        .col-app-status { width: 9%;}
 
         .col-grantee-status-name { width: 12%; }
         .col-grantee-status-count { width: 18%; }
@@ -114,6 +115,7 @@
                 <th class="col-educ-level" style="text-align: center; font-size: large;">EDUCATIONAL LEVEL</th>
                 <th class="col-year-level" style="text-align: center; font-size: large;">YEAR LEVEL</th>
                 <th class="col-school" style="text-align: center; font-size: large;">SCHOOL</th>
+                <th class="col-app-status" style="text-align: center; font-size: large;">APPLICATION STATUS</th>
             </tr>
         </thead>
         <tbody>
@@ -128,6 +130,7 @@
                 <td style="text-align: center;">{{ app.educ_level }}</td>
                 <td style="text-align: center;">{{ app.educyr_level }}</td>
                 <td style="text-align: center;">{{ app.school }}</td>
+                <td style="text-align: center;">{{ app.application_status }}</td>
             </tr>
         {% empty %}
             <tr>
