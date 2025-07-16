@@ -311,7 +311,7 @@ class Command(BaseCommand):
                 {'grantee_status': 'Continuing Grantee'},
                 {'grantee_status': 'Inactive'},
                 {'grantee_status': 'Graduated'},
-                {'grantee_status': 'Disconnected/Terminated'},
+                {'grantee_status': 'Disconnected/ Terminated'},
         ]
         for row in rows:
             obj, created = GranteeStatus.objects.update_or_create(
