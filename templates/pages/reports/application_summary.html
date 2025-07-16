@@ -327,6 +327,32 @@
   </script>
 
   <script>
+    $('#id_educ_level').on('change', function () {
+        const selectedId = $(this).val();
+
+        // Clear year level options
+        const yearLevelSelect = $('#id_educyr_level');
+        yearLevelSelect.empty();
+        yearLevelSelect.append(new Option('Choose from the list', '', false, false));
+
+        if (!selectedId) {
+            yearLevelSelect.trigger('change'); // Refresh Select2 UI
+            return;
+        }
+
+        // Fetch year levels for selected education level
+        fetch("{% url 'ajax_get_educyr_levels' %}?educ_level_id=" + selectedId)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(option => {
+                    let newOption = new Option(option.display, option.value, false, false);
+                    yearLevelSelect.append(newOption);
+                });
+                yearLevelSelect.trigger('change'); // Refresh Select2 UI
+            })
+            .catch(error => console.error("Error fetching year levels:", error));
+    });
+
     $(document).ready(function() {
       $('#tbl_data').on('initComplete', function (event, table) {
         $(this).closest('.dt-container').find('.dt-length').append($('#tbl-toolbar'))
