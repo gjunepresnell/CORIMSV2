@@ -155,6 +155,7 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
 
     column_defs = [
         {'name': 'id', 'visible': False, 'orderable': True},
+        {'name': 'picture', 'title': 'Pic', 'searchable': False, 'orderable': False, 'visible': True, 'className': 'text-center', },
         {'name': 'fullname', 'title': 'Full Name', 'searchable': True, 'orderable': True, 'className': 'text-center'},
         {'name': 'latest_school', 'title': 'School', 'searchable': False, 'orderable': False, 'className': 'text-center'},
         {'name': 'educ_year_level', 'title': 'Year Level', 'searchable': False, 'orderable': False, 'className': 'text-center'},
@@ -206,6 +207,7 @@ class RecordsGranteeAjaxDatatableView(AjaxDatatableView):
 
     def customize_row(self, row, obj):
         row['fullname'] = f"{obj.lastname}, {obj.firstname} {obj.middle_name or ''} {obj.ext_name or ''}".strip()
+        row['picture'] = f'<a href="{ obj.picture.url }" target="_blank"><img class="img-fluid img-circle" width="50" src="{ obj.picture.url }" alt="User profile picture"></a>'
 
         latest_application = obj.granteeprofile.order_by('-created_at').first()
 
