@@ -70,7 +70,7 @@
                         <label for="{{ form.app_logo.id_for_label }}"
                           class="{% if form.app_logo.field.required %}required{% endif %}">{{ form.app_logo.label }}</label>                
                         <div class="text-center mb-2">
-                          <img src="{{ options.app_logo.url }}" alt="System Logo" class="img-circle" height="100">
+                          <img id="avatar-preview" src="{{ options.app_logo.url }}" alt="System Logo" class="img-circle" height="100">
                         </div>
                         <div class="custom-file">
                           {{ form.app_logo.as_widget }}
@@ -148,4 +148,18 @@
         </div>
       </div>
 </div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // Preview uploaded logo
+  document.getElementById('{{ form.app_logo.id_for_label }}').addEventListener('change', function (e) {
+    const [file] = e.target.files;
+    if (file) {
+      document.getElementById('avatar-preview').src = URL.createObjectURL(file);
+    }
+  });
+</script>
+
 {% endblock %}

@@ -248,7 +248,7 @@ def educ_records(request, grantee_uuid):
     role_obj = getattr(getattr(user, 'profile', None), 'role', None)
     user_role = getattr(role_obj, 'role', '').lower() if role_obj else ''
 
-    allowed_roles = ['epa', 'admin', 'css']
+    allowed_roles = ['epa', 'admin', 'css', 'super administrator']
     can_add_record = user_role in allowed_roles #or user.is_superuser
 
 

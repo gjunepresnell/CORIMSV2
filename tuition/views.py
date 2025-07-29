@@ -224,7 +224,7 @@ class GranteeTuitionReadView(BSModalReadView):
   
   def get_context_data(self, **kwargs):
     ctx = super(GranteeTuitionReadView, self).get_context_data(**kwargs)
-    application = Application.objects.filter(profile=self.object).order_by('-created_at').first()
+    application = Application.objects.filter(profile=self.object).order_by('-date_approved').first()
     tuition = TuitionFee.objects.filter(application__profile=self.object, is_active=True).order_by('-created_at')
     num_tuition = TuitionFee.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).count()
     total_amount = TuitionFee.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).aggregate(total_value=Sum('amount'))['total_value'] or 0.00
