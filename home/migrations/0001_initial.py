@@ -215,6 +215,7 @@ class Migration(migrations.Migration):
                 'ordering': ('created_at',),
             },
         ),
+        
         migrations.CreateModel(
             name='Profile',
             fields=[

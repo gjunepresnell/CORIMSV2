@@ -324,7 +324,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     
     tools += (
         f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
-        f'onclick="window.location.href=\'{print_url}\'"><i class="fas fa-print"></i> Print</a></li>'
+        f'onclick="window.open(\'{print_url}\', \'_blank\')"><i class="fas fa-print"></i> Print</a></li>'
         f'</ul></div>'
     )
 
