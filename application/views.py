@@ -313,7 +313,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     )
 
    
-    if user_role_name in ['CSS', 'EPA', 'ADMIN']:
+    if user_role_name in ['CSS', 'EPA', 'ADMIN', 'SUPER ADMINISTRATOR']:
         tools += (
             f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
             f'onclick="window.location.href=\'{update_url}\'"><i class="fas fa-edit"></i> Update</a></li>'

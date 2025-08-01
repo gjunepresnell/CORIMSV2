@@ -282,7 +282,7 @@ def granteerecords(request, unique_id):
     granteeprofile = GranteeProfile.objects.get(unique_id=unique_id)
     context = {
         'title': 'Grantee Records',
-        'uri': 'view_activity',
+        'uri': 'view_grantee',
         'options': get_settings(),
         'granteeprofile': granteeprofile,  # ✅ Correct key for use in the template
         'grantee_status_list': GranteeStatus.objects.all(),
