@@ -21,7 +21,8 @@ class CreateStipendForm(BSModalModelForm):
 
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
-    self.fields['application'].queryset = Application.objects.filter(status__app_status="Complete Requirements").order_by('profile_id', '-created_at').distinct('profile_id')
+    self.fields['application'].queryset = Application.objects.filter(status__app_status="Complete Requirements").order_by('profile_id', '-date_approved').distinct('profile_id')
+ 
   
   class Meta:
     model = Stipend
