@@ -18,6 +18,11 @@ class CreateStipendForm(BSModalModelForm):
   amount = forms.FloatField(label='Amount', widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=True)
   amount_words = forms.CharField(label='Amount in Words', max_length=250, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-',}), required=True)
   
+
+  def __init__(self, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.fields['application'].queryset = Application.objects.filter(status__app_status="Complete Requirements").order_by('profile_id', '-created_at').distinct('profile_id')
+  
   class Meta:
     model = Stipend
     fields = ['application', 'batch_file', 'mode_payment', 'stipend_source', 'date_processed', 'period_covered', 'amount', 'amount_words',]

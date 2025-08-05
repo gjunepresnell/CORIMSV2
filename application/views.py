@@ -421,7 +421,7 @@ class RecordsUpdateView(UpdateView):
                 prefix='attachment_set'
             )
 
-        is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA'
+        is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA','Super Administrator'
 
         context.update({
             'grantee': grantee,
