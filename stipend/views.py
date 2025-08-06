@@ -221,7 +221,7 @@ class GranteeStipendsReadView(BSModalReadView):
   
   def get_context_data(self, **kwargs):
     ctx = super(GranteeStipendsReadView, self).get_context_data(**kwargs)
-    application = Application.objects.filter(profile=self.object).order_by('-created_at').first()
+    application = Application.objects.filter(profile=self.object).order_by('-date_approved').first()
     stipends = Stipend.objects.filter(application__profile=self.object, is_active=True).order_by('-created_at')
     num_stipends = Stipend.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).count()
     total_amount = Stipend.objects.filter(application__profile=self.object, is_active=True, payment_status = PaymentStatus.objects.get(status="Paid")).aggregate(total_value=Sum('amount'))['total_value'] or 0.00

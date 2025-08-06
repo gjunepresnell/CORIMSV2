@@ -45,7 +45,7 @@ class Application(CommonInfo):
     course = models.CharField(max_length=30, null=True, blank=True)
     gwa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
     y_e_t_graduate_col = models.CharField(max_length=30, null=True, blank=True)
-    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="level", on_delete=models.RESTRICT, default=get_pending_status )
+    status = models.ForeignKey(AppStatus, null=True, blank=True, related_name="status", on_delete=models.RESTRICT, default=get_pending_status )
 
     def __str__(self):
         return f"Application {self.id} - {self.status}"

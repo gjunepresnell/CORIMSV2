@@ -58,8 +58,8 @@ class GranteeProfile(CommonInfo):
   def __str__(self):
     full_name = ""  # Renamed variable to avoid conflicts with the built-in `str`
     
-    if self.rank:
-        full_name += self.rank.rank + " "
+    # if self.rank:
+    #     full_name += self.rank.rank + " "
     if self.firstname:
         full_name += self.firstname + " "
     if self.middle_name:
@@ -69,14 +69,14 @@ class GranteeProfile(CommonInfo):
         full_name += self.lastname + " "
     if self.ext_name:
         full_name += self.ext_name + " "
-    if self.bos:
-        full_name += self.bos.bos + " "
-    if self.rank and self.rank.type == "Officer":
-        full_name = full_name.upper()
+    # if self.bos:
+    #     full_name += self.bos.bos + " "
+    # if self.rank and self.rank.type == "Officer":
+    #     full_name = full_name.upper()
     
     return full_name.strip()  # Removed unnecessary f-string
   
-
+ 
   @property
   def fullname(self):
       return str(self)

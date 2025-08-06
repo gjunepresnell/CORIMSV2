@@ -100,7 +100,7 @@
       {% else %}
         <div class="col-md-12">
           <label>Grantee Status:</label>
-          <p>{{ granteeprofile.grantee_status }}</p>
+          <p><strong>{{ granteeprofile.grantee_status }}</strong></p>
         </div>
       {% endif %}
 
@@ -198,6 +198,7 @@
       </div> 
 
     
+      
 
       
 
@@ -262,48 +263,41 @@
 
 
 
-  <script>
-    $(document).ready(function () {
-      $('#tbl_data').on('initComplete', function (event, table) {
-        $('.dataTables_filter').empty()
-        $('.datatable-column-filter-row').remove();
-        $('.dt-search').remove();
-        
-      });
-      
-      $('#tbl_data').on('draw.dt', function (table, settings) {
-        $(".update-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url") });
-        });
-    
-        $(".delete-data").each(function () {
-          $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
-        });
-      });
-    
-      AjaxDatatableViewUtils.initialize_table(
-          $('#tbl_data'),
-          "all/", // Match the Django URL pattern
-          {
-              processing: false,
-              autoWidth: false,
-              full_row_select: false,
-              scrollX: false
-          },
-          {}
-      );
-    
-      $.each($('[name="message[]"]'), function(){
-        Toast.fire({
-          icon: $(this).data('tags'),
-          title: $(this).val(),
-        });
-      })
+
+
+<script>
+  $(document).ready(function () {
+    $('#tbl_data').on('initComplete', function (event, table) {
+      $('.dataTables_filter').empty()
+      $('.datatable-column-filter-row').remove();
+      $('.dt-search').remove(); 
     });
-  </script>
-
-
-  <script>
+    
+    $('#tbl_data').on('draw.dt', function (table, settings) {
+      $(".update-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url") });
+      });
+  
+      $(".delete-data").each(function () {
+        $(this).modalForm({ formURL: $(this).data("form-url"), isDeleteForm: true });
+      });
+    });
+  
+    AjaxDatatableViewUtils.initialize_table(
+        $('#tbl_data'),
+        "all/", // Match the Django URL pattern
+        {
+            processing: false,
+            autoWidth: false,
+            full_row_select: false,
+            scrollX: false
+        },
+        {}
+    );
+  });
+</script>
+  
+<script>
     $(document).ready(function () {
       $.each($('[name="message[]"]'), function(){
         Toast.fire({
@@ -317,7 +311,9 @@
     });
   
   </script>
+
   
+
   <script>
   // profile.js
   (function($) {

@@ -250,7 +250,7 @@ def educ_records(request, grantee_uuid):
     role_obj = getattr(getattr(user, 'profile', None), 'role', None)
     user_role = getattr(role_obj, 'role', '').lower() if role_obj else ''
 
-    allowed_roles = ['epa', 'admin', 'css']
+    allowed_roles = ['epa', 'admin', 'css', 'super administrator']
     can_add_record = user_role in allowed_roles #or user.is_superuser
 
 
@@ -313,7 +313,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     )
 
    
-    if user_role_name in ['CSS', 'EPA', 'ADMIN']:
+    if user_role_name in ['CSS', 'EPA', 'ADMIN', 'SUPER ADMINISTRATOR']:
         tools += (
             f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
             f'onclick="window.location.href=\'{update_url}\'"><i class="fas fa-edit"></i> Update</a></li>'
@@ -324,7 +324,7 @@ class RecordsAjaxDatatableView(AjaxDatatableView):
     
     tools += (
         f'<li><a href="#" type="button" class="dropdown-item bs-modal view-data" '
-        f'onclick="window.location.href=\'{print_url}\'"><i class="fas fa-print"></i> Print</a></li>'
+        f'onclick="window.open(\'{print_url}\', \'_blank\')"><i class="fas fa-print"></i> Print</a></li>'
         f'</ul></div>'
     )
 
@@ -421,7 +421,7 @@ class RecordsUpdateView(UpdateView):
                 prefix='attachment_set'
             )
 
-        is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA'
+        is_epa = hasattr(self.request.user, 'profile') and self.request.user.profile.role.role == 'EPA','Super Administrator'
 
         context.update({
             'grantee': grantee,
