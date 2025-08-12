@@ -143,7 +143,7 @@ class GranteeProfileForm(forms.ModelForm):
   
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
   pob = forms.CharField(label='Place of Birth', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  religion = forms.CharField(label='Religion', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
+  religion = forms.CharField(label='Religion', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
   CIVIL_STATUS_CHOICES = (
     ('Single', 'Single'),
     ('Married', 'Married'),
@@ -190,7 +190,7 @@ class GranteeProfileForm(forms.ModelForm):
         'inputmode': 'numeric',
         'pattern': r'\d*'
     }),
-    required=False
+    required=True
   )
 
   zip_code = forms.CharField(
@@ -272,8 +272,8 @@ class GuardianListForm(forms.Form):
 class DependentForm(forms.ModelForm):
   full_name = forms.CharField(label='Full Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
   dob = forms.DateField(label='Date of Birth', required=True, widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius', 'type': 'date'}),)
-  year_level = forms.CharField(label='Year Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  educ_program = forms.ModelChoiceField(queryset=Program.objects.all(), label="Educational Program", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  year_level = forms.CharField(label='Year Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=False)
+  educ_program = forms.ModelChoiceField(queryset=Program.objects.all(), label="Educational Program", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
   
   class Meta:
       model = Dependent
