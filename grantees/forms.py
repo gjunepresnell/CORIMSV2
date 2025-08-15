@@ -278,3 +278,6 @@ class DependentForm(forms.ModelForm):
   class Meta:
       model = Dependent
       fields = ['full_name', 'dob', 'year_level', 'educ_program']
+
+class GranteeExcelUploadForm(forms.Form):
+    excel_file = forms.FileField(label="Upload Excel File")
