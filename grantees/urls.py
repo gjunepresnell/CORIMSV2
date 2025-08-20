@@ -13,7 +13,8 @@ urlpatterns = [
     path('grantee/history/<str:unique_id>/all/', views.StatusHistoryListAjaxDatatableView.as_view(), name="view-grantee-status-history"),
     path('grantee/delete/<uuid:unique_id>/', views.GranteeDeleteView.as_view(), name="delete-grantee"),
 
-    
+    path("upload-grantees/", views.upload_grantees, name="upload_grantees"),
+
     path('afpcaa/create/', views.AFPCAACreateView.as_view(), name="create-afpcaa"),
     path('afpcaa/update/<uuid:unique_id>/', views.AFPCAAUpdateView.as_view(), name="update-afpcaa"),
     

@@ -3,7 +3,8 @@ from home.models import *
 from grantees.models import *
 from django.contrib.auth.models import User
 import uuid
-from ph_geography.models import Region, Province, Municipality, Barangay
+
+from ph_geography.models import Region, Province, Municipality, Barangay # type: ignore
 
 class CommonInfo(models.Model):
   created_at = models.DateTimeField('Created At', null=False, blank=False, auto_now_add=True, )
@@ -17,8 +18,8 @@ class GranteeProfile(CommonInfo):
   office = models.ForeignKey(Office, verbose_name='Office', default=None, null=True, blank=True, related_name='granteeprofile_office', on_delete=models.RESTRICT, )
   rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='granteeprofile_rank', on_delete=models.RESTRICT, )
   bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='granteeprofile_bos', on_delete=models.RESTRICT, )
-  grantee_afpcaa = models.ForeignKey('grantees.AFPCAA', verbose_name='AFP/CAA Member', default=None, null=True, blank=True, related_name='granteeprofile_afpcaa', on_delete=models.RESTRICT, )
-  grantee_guardian = models.ForeignKey('grantees.Guardian', verbose_name='Guardian', default=None, null=True, blank=True, related_name='granteeprofile_guardian', on_delete=models.RESTRICT, )
+  grantee_afpcaa = models.ForeignKey('grantees.AFPCAA', verbose_name='AFP/CAA Member', default=None, null=True, blank=True, related_name='granteeprofile_afpcaa', on_delete=models.CASCADE, )
+  grantee_guardian = models.ForeignKey('grantees.Guardian', verbose_name='Guardian', default=None, null=True, blank=True, related_name='granteeprofile_guardian', on_delete=models.CASCADE, )
   firstname = models.CharField('First Name', max_length=150, default=None, null=True, blank=True, )
   lastname = models.CharField('First Name', max_length=150, default=None, null=True, blank=True, )
   middle_name = models.CharField('Middle Name', max_length=100, default=None, null=True, blank=True, )
@@ -108,11 +109,13 @@ class GranteeStatusLogs(CommonInfo):
     ordering = ('created_at', )
 
 class AFPCAA(models.Model):
-  grantee_profile = models.ForeignKey(
-        GranteeProfile,
-        on_delete=models.CASCADE,
-        related_name='afpcaa_set'
-    )
+  # grantee_profile = models.ForeignKey(
+  #       GranteeProfile,
+  #       on_delete=models.CASCADE,
+  #       related_name='afpcaa_set',
+  #       null=True,  # temporarily allow null
+  #       blank=True
+  #   )
   unique_id = models.UUIDField(default=uuid.uuid4, unique=True, null=True, blank=True)
   afpcaa_first_name = models.CharField('First Name', max_length=150, null=False, blank=False, )
   afpcaa_last_name = models.CharField('Last Name', max_length=150, null=False, blank=False, )
@@ -225,3 +228,5 @@ class Guardian(CommonInfo):
     verbose_name = "Guardian"
     verbose_name_plural = "Guardians"
     ordering = ('created_at', )
+
+

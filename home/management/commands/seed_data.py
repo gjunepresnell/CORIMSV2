@@ -276,7 +276,7 @@ class Command(BaseCommand):
             {'educ_level': 'Elementary', 'grades': ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6']},
             {'educ_level': 'High School', 'grades': ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10']},
             {'educ_level': 'Senior High School', 'grades': ['Grade 11', 'Grade 12']},
-            {'educ_level': 'College', 'grades': ['1st Year', '2nd Year', '3rd Year', '4th Year', '5th Year']},
+            {'educ_level': 'College', 'grades': ['1st Year - 1st Sem','1st Year - 2nd Sem', '1st Year - 3rd Sem', '2nd Year - 1st Sem', '2nd Year - 2nd Sem', '2nd Year - 3rd Sem', '3rd Year - 1st Sem', '3rd Year - 2nd Sem', '3rd Year - 3rd Sem', '4th Year - 1st Sem', '4th Year - 2nd Sem', '4th Year - 3rd Sem', '5th Year - 1st Sem', '5th Year - 2nd Sem', '5th Year - 3rd Sem']},
             {'educ_level': 'Graduate School', 'grades': ['Masteral', 'Doctorate']},
             {'educ_level': 'Tech-Voc', 'grades': ['NC I', 'NC II', 'NC III', 'NC IV']},
         ]
