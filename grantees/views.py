@@ -1001,4 +1001,9 @@ def upload_grantees(request):
     else:
         form = GranteeExcelUploadForm()
 
-    return render(request, "upload_grantees.html", {"form": form})
+    context = {
+        "form": form,
+        "options": get_settings(),
+    }
+
+    return render(request, "upload_grantees.html", context)

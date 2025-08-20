@@ -1,17 +1,46 @@
 
+{% extends "layouts/base.html" %}
+{% load static %}
 
 {% block content %}
-<h2>Upload Grantee Excel</h2>
+    <div class="container-fluid py-2">
+      <div class="row">
+        <div class="ms-3">
+          <h3 class="mb-0 h4 font-weight-bolder">{{ segment|title }} <small class="font-weight-normal h5 ms-1">Administration</small></h3>
+        </div>
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Upload</button>
-</form>
-
+      <div class="row mb-4">
+        <div class="col-12">
+            
 {% for message in messages %}
     <p style="color: {% if message.tags == 'success' %}green{% else %}red{% endif %};">
         {{ message }}
     </p>
 {% endfor %}
-{% endblock %}
+          <div class="card">
+            <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary" type="submit"><i class="material-symbols-rounded">add</i> Upload</button>
+            </form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      {% include "includes/footer.html" %}
+    </div>
+{% endblock content %}
+
+{% block extra_js %}  
+  
+{% endblock extra_js %}
+
+
+
+
+
+
+
+

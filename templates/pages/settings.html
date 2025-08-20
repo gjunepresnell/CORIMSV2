@@ -135,6 +135,12 @@
                         <input type="number" name="upload_max_size" id="id_upload_max_size" value="{{ settings.upload_max_size }}" class="form-control form-control-sm" placeholder=". . ." maxlength="11" required>
                       </div>
                       {% endcomment %}
+                      <div id="profile-footer" style="display: flex; gap: 20px;">
+                        <a href="{% url 'upload_grantees' %}" class="theme-border-btn" style="flex: 1; text-align: center;">
+                          <i class="fas fa-upload"></i> Upload Data
+                        </a>
+                        
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -144,7 +150,10 @@
                   <button type="submit" class="btn btn-primary float-right">Save changes</button>
                 </div>
               </div>
+              
             </form>
+
+            
         </div>
       </div>
 </div>
