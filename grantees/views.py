@@ -739,6 +739,7 @@ def generate_pdf_grantee_profile(request, unique_id):
     return response
 
 # ---------------Approval of Grantee Status----------------
+@login_required(login_url='login')
 def change_grantee_status(request, unique_id):
     grantee = get_object_or_404(GranteeProfile, unique_id=unique_id)
     if request.method == "POST":
@@ -767,6 +768,7 @@ def change_grantee_status(request, unique_id):
 import traceback
 from django.core.management.base import BaseCommand
 
+@login_required(login_url='login')
 def upload_grantees(request):
     if request.method == "POST":
         form = GranteeExcelUploadForm(request.POST, request.FILES)
