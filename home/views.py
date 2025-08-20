@@ -22,6 +22,7 @@ from application.models import *
 from tuition.models import *
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 def is_ajax(meta):
   if 'HTTP_X_REQUESTED_WITH' not in meta:
@@ -438,8 +439,9 @@ class RankAjaxDatatableView(AjaxDatatableView):
     if(row['type'] in ['Officer', 'EP']):
       row['grade'] = f"{row['type'][0]}-{row['grade']}"
     return
-  
-class RankCreateView(BSModalCreateView):
+
+
+class RankCreateView(LoginRequiredMixin, BSModalCreateView):
   template_name = 'layouts/form-data.html'
   form_class = RankModelForm
   success_message = 'Rank was successfully created.'
