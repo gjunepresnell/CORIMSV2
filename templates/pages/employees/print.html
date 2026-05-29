@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deductions Report – {{ employee.employee_id }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: #222;
+      background: #e8e8e8;
+    }
+
+    /* ── Screen wrapper ─────────────────────────────────── */
+    #page-wrap {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      background: #fff;
+      padding: 18mm 18mm 20mm;
+      box-shadow: 0 2px 12px rgba(0,0,0,.25);
+      position: relative;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .report-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid #003087;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .report-header img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+    }
+    .report-header .titles {
+      flex: 1;
+      text-align: center;
+    }
+    .report-header .titles .main-title {
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #003087;
+    }
+    .report-header .titles .sub-title {
+      font-size: 11px;
+      color: #444;
+      margin-top: 2px;
+    }
+    .report-header .print-date {
+      font-size: 10px;
+      color: #666;
+      text-align: right;
+      min-width: 90px;
+    }
+
+    /* ── Info block ─────────────────────────────────────── */
+    .info-block {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .info-block td {
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .info-block td.label {
+      font-weight: bold;
+      color: #003087;
+      width: 13%;
+      white-space: nowrap;
+    }
+    .info-block td.value {
+      width: 37%;
+      border-bottom: 1px solid #ddd;
+    }
+
+    /* ── Data table ─────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+    }
+    .data-table thead tr {
+      background: #003087;
+      color: #fff;
+    }
+    .data-table thead th {
+      padding: 6px 8px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .data-table tbody tr:nth-child(odd) {
+      background: #f5f8ff;
+    }
+    .data-table tbody td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #ddd;
+      font-size: 11px;
+    }
+    .data-table tfoot td {
+      padding: 6px 8px;
+      font-weight: bold;
+      border-top: 2px solid #003087;
+      font-size: 11px;
+    }
+
+    /* ── Footer ─────────────────────────────────────────── */
+    .report-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .sig-block {
+      text-align: center;
+      width: 180px;
+    }
+    .sig-block .sig-line {
+      border-top: 1px solid #333;
+      margin-top: 30px;
+      padding-top: 4px;
+      font-size: 10px;
+      color: #444;
+    }
+
+    /* ── Toolbar (screen only) ──────────────────────────── */
+    .toolbar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toolbar button {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .btn-print-now {
+      background: #003087;
+      color: #fff;
+    }
+    .btn-close-tab {
+      background: #6c757d;
+      color: #fff;
+    }
+
+    /* ── Print media ────────────────────────────────────── */
+    @media print {
+      body { background: #fff; }
+      #page-wrap {
+        width: 100%;
+        margin: 0;
+        padding: 10mm 12mm 12mm;
+        box-shadow: none;
+      }
+      .toolbar { display: none !important; }
+      @page {
+        size: A4;
+        margin: 10mm 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="page-wrap">
+
+  <!-- Header -->
+  <div class="report-header">
+    <div class="titles">
+      <div class="main-title">Certificate of Remittance</div>
+      <div class="sub-title">Employee Deductions Report</div>
+    </div>
+    <div class="print-date">
+      Date Printed:<br>
+      <strong id="js-date"></strong>
+    </div>
+  </div>
+
+  <!-- Employee Info -->
+  <table class="info-block">
+    <tr>
+      <td class="label">Employee ID</td>
+      <td class="value">{{ employee.employee_id }}</td>
+      <td class="label">Rank</td>
+      <td class="value">{% if employee.rank %}{{ employee.rank }}{% else %}—{% endif %}</td>
+    </tr>
+    <tr>
+      <td class="label">Last Name</td>
+      <td class="value">{{ employee.last_name }}</td>
+      <td class="label">First Name</td>
+      <td class="value">{{ employee.first_name }}{% if employee.middle_name %} {{ employee.middle_name }}{% endif %}{% if employee.ext_name %} {{ employee.ext_name }}{% endif %}</td>
+    </tr>
+    <tr>
+      <td class="label">Office</td>
+      <td class="value">{% if employee.office %}{{ employee.office }}{% else %}—{% endif %}</td>
+      <td class="label">BOS</td>
+      <td class="value">{% if employee.bos %}{{ employee.bos }}{% else %}—{% endif %}</td>
+    </tr>
+    <tr>
+      <td class="label">Date From</td>
+      <td class="value">{% if date_from %}{{ date_from }}{% else %}All{% endif %}</td>
+      <td class="label">Date To</td>
+      <td class="value">{% if date_to %}{{ date_to }}{% else %}All{% endif %}</td>
+    </tr>
+    <tr>
+      <td class="label">Ded. Type</td>
+      <td class="value" colspan="3">{{ deduction_type_label }}</td>
+    </tr>
+  </table>
+
+  <!-- Deductions Table -->
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Deduction Type</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th>Month</th>
+        <th>Year</th>
+        <th>Receipt No.</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in deductions %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ d.deduction_type }}</td>
+        <td>{{ d.amount }}</td>
+        <td>{{ d.date }}</td>
+        <td>{{ d.month }}</td>
+        <td>{{ d.year }}</td>
+        <td>{% if d.receipt_number %}{{ d.receipt_number }}{% else %}—{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align:center;color:#888;padding:12px;">No records found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" style="text-align:right;">Total Amount:</td>
+        <td colspan="5">{{ total_amount }}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Signature Block -->
+  <div class="report-footer">
+    <div class="sig-block">
+      <div class="sig-line">Prepared By / Authorized Signatory</div>
+    </div>
+  </div>
+
+</div><!-- /#page-wrap -->
+
+<!-- Toolbar (hidden on print) -->
+<div class="toolbar">
+  <button class="btn-print-now" onclick="window.print()">&#128424; Print / Save PDF</button>
+  <button class="btn-close-tab" onclick="window.close()">&#10005; Close</button>
+</div>
+
+<script>
+  document.getElementById('js-date').textContent = new Date().toLocaleDateString('en-PH', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+</script>
+</body>
+</html>

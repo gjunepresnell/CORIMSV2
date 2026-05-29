@@ -1,0 +1,254 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid py-2">
+  <div class="row">
+    <div class="col-12 ms-3">
+      <h3 class="mb-0 h4 font-weight-bolder">{{ segment }}
+        <small class="font-weight-normal h5 ms-1">Employee Deductions</small>
+      </h3>
+    </div>
+  </div>
+
+  {% for message in messages %}
+    <input type="hidden" name="message[]" value="{{ message }}" data-tags="{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+  {% endfor %}
+
+  <div class="row mt-2">
+    <!-- Sidebar with Employee Profile Details -->
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="row gx-4 mb-2">
+            <div class="col-auto my-auto">
+              <div class="h-100">
+                <h5 class="mb-1">
+                  {% if employee.rank %}{{ employee.rank }} {% endif %}{{ employee.last_name }}, {{ employee.first_name }}{% if employee.middle_name %} {{ employee.middle_name }}{% endif %}{% if employee.ext_name %} {{ employee.ext_name }}{% endif %}
+                </h5>
+                <p class="mb-0 font-weight-normal text-sm">
+                  {% if employee.rank %}<span class="badge rounded-pill bg-secondary">{{ employee.rank }}</span>{% endif %}
+                  {% if employee.bos %}<span class="badge rounded-pill bg-secondary">{{ employee.bos }}</span>{% endif %}
+                  {% if employee.office %}<span class="badge rounded-pill bg-secondary">{{ employee.office }}</span>{% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="card card-plain h-100">
+            <div class="card-body p-3">
+              <ul class="list-group">
+                <li class="list-group-item border-0 ps-0 pt-0 text-sm">
+                  <strong class="text-dark">Employee ID:</strong>&nbsp; {{ employee.employee_id }}
+                </li>
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">Last Name:</strong>&nbsp; {{ employee.last_name }}
+                </li>
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">First Name:</strong>&nbsp; {{ employee.first_name }}
+                </li>
+                {% if employee.middle_name %}
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">Middle Name:</strong>&nbsp; {{ employee.middle_name }}
+                </li>
+                {% endif %}
+                {% if employee.ext_name %}
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">Ext Name:</strong>&nbsp; {{ employee.ext_name }}
+                </li>
+                {% endif %}
+                {% if employee.rank %}
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">Rank:</strong>&nbsp; {{ employee.rank }}
+                </li>
+                {% endif %}
+                {% if employee.bos %}
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">BOS:</strong>&nbsp; {{ employee.bos }}
+                </li>
+                {% endif %}
+                {% if employee.office %}
+                <li class="list-group-item border-0 ps-0 text-sm">
+                  <strong class="text-dark">Office:</strong>&nbsp; {{ employee.office }}
+                </li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header p-2 ps-3">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-sm mb-0 text-capitalize">Total Deductions</p>
+              <h4 class="mb-0">{{ total_count }}</h4>
+            </div>
+            <div class="icon icon-md icon-shape bg-gradient-dark shadow-dark text-center border-radius-lg">
+              <i class="material-symbols-rounded opacity-10">format_list_numbered</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header p-2 ps-3">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-sm mb-0 text-capitalize">Total Amount</p>
+              <h4 class="mb-0">{{ total_amount }}</h4>
+            </div>
+            <div class="icon icon-md icon-shape bg-gradient-dark shadow-dark text-center border-radius-lg">
+              <i class="material-symbols-rounded opacity-10">payments</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <a href="{% url 'employees' %}" class="btn btn-secondary btn-sm">
+          <i class="fas fa-arrow-left"></i> Back to Employees
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Deductions Table Area -->
+    <div class="col-lg-8">
+      <!-- Filter Card -->
+      <div class="card mb-3">
+        <div class="card-body py-2">
+          <form id="filter-form" class="row g-2">
+            <div class="col-sm-4">
+              <label class="form-label text-xs mb-1">Date From</label>
+              <input type="text" id="date_from" name="date_from" class="form-control form-control-sm border border-secondary" placeholder="YYYY-MM-DD" autocomplete="off">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label text-xs mb-1">Date To</label>
+              <input type="text" id="date_to" name="date_to" class="form-control form-control-sm border border-secondary" placeholder="YYYY-MM-DD" autocomplete="off">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label text-xs mb-1">Deduction Type</label>
+              <select id="deduction_type" name="deduction_type" class="form-select form-select-sm border border-secondary select2" style="width:100%">
+                <option value="">All Types</option>
+                {% for dt in deduction_types %}
+                  <option value="{{ dt.pk }}">{{ dt.deduction_type }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 d-flex gap-2 mt-1">
+              <button type="button" id="apply-filter" class="btn btn-primary btn-sm px-4"><i class="fas fa-filter"></i> Apply</button>
+              <button type="button" id="clear-filter" class="btn btn-secondary btn-sm px-4">Clear</button>
+              <button type="button" id="btn-print" class="btn btn-dark btn-sm px-4"><i class="fas fa-print"></i> Print</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card card-{{ options.theme_color|default:'primary' }} card-outline mb-4">
+        <div class="card-body">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0" id="tbl_data"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div class="modal fade" id="modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl" role="document">
+      <div class="modal-content"></div>
+    </div>
+  </div>
+
+
+
+  {% include "includes/footer.html" %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  $(document).ready(function () {
+    $('[name="message[]"]').each(function () {
+      Toast.fire({
+        icon: $(this).data('tags'),
+        title: $(this).val(),
+      });
+    });
+
+    $.fn.serializeObject = function () {
+      var obj = {};
+      var arr = this.serializeArray();
+      $.each(arr, function () {
+        if (obj[this.name] !== undefined) {
+          if (!obj[this.name].push) { obj[this.name] = [obj[this.name]]; }
+          obj[this.name].push(this.value || '');
+        } else {
+          obj[this.name] = this.value || '';
+        }
+      });
+      return obj;
+    };
+
+    // Mutable object passed by reference so that ajax.reload() picks up current filter values
+    var filterParams = {};
+
+    AjaxDatatableViewUtils.initialize_table(
+      $('#tbl_data'),
+      "{% url 'view-employee-deductions' employee.pk %}",
+      {
+        processing: true,
+        autoWidth: false,
+        scrollX: true,
+      },
+      filterParams
+    );
+
+    function syncFilterParams() {
+      // Clear all existing keys then copy current form values
+      Object.keys(filterParams).forEach(function (k) { delete filterParams[k]; });
+      Object.assign(filterParams, $('#filter-form').serializeObject());
+    }
+
+    $('#tbl_data').on('init.dt', function () {
+      const container = $(this).closest('.dt-container');
+      container.find('.dt-search').remove();
+      const footer = $('<div class="d-flex justify-content-between align-items-center mt-3"></div>');
+      container.find('.dt-info').appendTo(footer);
+      container.find('.dt-paging').appendTo(footer);
+      $(this).after(footer);
+    });
+
+    // Apply filter only on button click
+    $('#apply-filter').on('click', function () {
+      syncFilterParams();
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+
+    $('#filter-form').on('keypress', function (e) {
+      if (e.which === 13) {
+        e.preventDefault();
+        syncFilterParams();
+        $('#tbl_data').DataTable().ajax.reload();
+      }
+    });
+
+    $('#clear-filter').on('click', function () {
+      $('#filter-form')[0].reset();
+      // Clear mutable params so reload sends no filters
+      Object.keys(filterParams).forEach(function (k) { delete filterParams[k]; });
+      $('#tbl_data').DataTable().ajax.reload();
+    });
+
+    // Open print page in a new tab with current filter parameters
+    $('#btn-print').on('click', function () {
+      syncFilterParams();
+      const params = $('#filter-form').serializeObject();
+      const url = "{% url 'print-employee-deductions' employee.pk %}" + ($.param(params) ? '?' + $.param(params) : '');
+      window.open(url, '_blank');
+    });
+  });
+</script>
+{% endblock %}

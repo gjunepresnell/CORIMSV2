@@ -16,10 +16,7 @@ from bootstrap_modal_forms.generic import (
   BSModalUpdateView,
   BSModalDeleteView
 )
-from django.db.models import Avg
-from grantees.models import *
-from application.models import *
-from tuition.models import *
+from django.db.models import Avg, Sum
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -122,111 +119,11 @@ def settings(request):
 def index(request):
   template = 'pages/index.html'
 
-  #Dashboard Statistics
-  new_count = GranteeProfile.objects.filter(grantee_status__grantee_status__icontains="New Grantee").count()
-  continuing_count = GranteeProfile.objects.filter(grantee_status__grantee_status__icontains="Continuing Grantee").count()
-  active_grantees = new_count + continuing_count
-
-  pending_app = Application.objects.filter(status__app_status__icontains="Pending").count()
-  doc_pending_review = Application.objects.filter(status__app_status__icontains="Incomplete Requirements").count()
-  total_grantees = GranteeProfile.objects.count()
-
-  #Dashboard Summary
-  current_year = datetime.datetime.now().year
-  current_sy = f"{current_year}-{current_year + 1}"
-  prev_sy = f"{current_year - 1}-{current_year}"
-
-  prev_sy_grantees = Application.objects.filter(schoolyr_approved=prev_sy).count()
-  present_sy_continuing_grantees = Application.objects.filter(schoolyr_approved=current_sy).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Continuing Grantee")).count()
-
-  retention_rate = round(prev_sy_grantees / present_sy_continuing_grantees * 100) if present_sy_continuing_grantees > 0 else 0
-
-  college_graduates = Application.objects.filter( profile__grantee_status__grantee_status__iexact="Graduated",
-    educ_level__educ_level__iexact="College").count()
-  expected_college_grads = Application.objects.filter(educ_level__educ_level__icontains = "College").filter(educyr_level__in=['4', '5']).count()
-
-  graduation_rate = round(college_graduates / expected_college_grads * 100) if expected_college_grads > 0 else 0
-
-  terminated_grantees_current_year = Application.objects.filter(schoolyr_approved=current_sy, profile__grantee_status__grantee_status__icontains="Disconnected/Terminated").count()
-  total_grantees_current_year = Application.objects.filter( schoolyr_approved=current_sy).count()
-
-  termination_rate = round(terminated_grantees_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
-
-  complete_docs_current_year = Application.objects.filter(
-    schoolyr_approved=current_sy, status__app_status__icontains="Complete").values('profile').distinct().count()
-
-  doc_compliance_rate = round(complete_docs_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
-
-  ave_gwa_current_year = round(Application.objects.filter(schoolyr_approved=current_sy).aggregate(avg_gwa=Avg('gwa'))['avg_gwa'] or 0
-  )
-
-  grantees_complete_requirements_current_year = Application.objects.filter(schoolyr_approved=current_sy, status__app_status__icontains="Complete").values('profile').distinct().count()
-
-  percent_delivered_educbenefit_grants = round(grantees_complete_requirements_current_year / total_grantees_current_year * 100) if total_grantees_current_year > 0 else 0
-
-  # For Bar Graph
-  programs = []
-  active_count = []
-  graduated_count = []
-  terminated_count = []
-  prog_count = []
-
-  #For doughnut Program
-  app_programs = Application.objects.distinct('program')
-  for app in app_programs:
-    count_new = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="New Grantee")).count()
-    count_cont = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Continuing Grantee")).count()
-    active_total = count_new + count_cont
-
-    graduated_total = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Graduated")).count()
-    terminated_total = Application.objects.filter(program=app.program).filter(profile__grantee_status=GranteeStatus.objects.get(grantee_status="Disconnected/Terminated")).count()
-
-    prog_total = Application.objects.filter(program=app.program).count()
-
-    programs.append(str(app.program)) 
-    active_count.append(active_total)
-    graduated_count.append(graduated_total)
-    terminated_count.append(terminated_total)
-    prog_count.append(prog_total)
-
-  #For Doughnut educational level
-  educlvl_count = []
-  educ_lvl = []
-
-  app_educ_lvl = Application.objects.distinct('educ_level')
-  for edu in app_educ_lvl:
-    educlvl_total = Application.objects.filter(educ_level=edu.educ_level).count()
-
-    educ_lvl.append(str(edu.educ_level))
-    educlvl_count.append(educlvl_total)
 
   context = {
     'segment' : 'Home',
     'options': get_settings(),
-    'total_grantees': total_grantees,
-    # 'total_grantees': total_grantees_current_year,
-    'active_grantees': active_grantees,
-    'pending_app': pending_app,
-    'programs': programs,
-    'active_count': active_count,
-    'graduated_count': graduated_count,
-    'terminated_count': terminated_count,
-    'prog_count': prog_count,
-    'educ_lvl': educ_lvl,
-    'educlvl_count': educlvl_count,
-    'retention_rate': retention_rate,
-    'graduation_rate': graduation_rate,
-    'termination_rate': termination_rate,
-    'doc_compliance_rate': doc_compliance_rate,
-    'ave_gwa_current_year': ave_gwa_current_year,
-    'percent_delivered_educbenefit_grants': percent_delivered_educbenefit_grants,
-    # 'college_graduates': college_graduates,
-    # 'expected_college_grads': expected_college_grads,
-    # 'prev_sy_grantees': prev_sy_grantees,
-    # 'present_sy_continuing_grantees': present_sy_continuing_grantees,
-    # 'current_sy': current_sy,
-    # 'prev_sy': prev_sy,
-    'doc_pending_review': doc_pending_review,
+
   }
   return render(request, template, context)
 
@@ -700,664 +597,6 @@ class RoleDeleteView(BSModalDeleteView):
     return ctx
   
 
-    # Program Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def programs_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Program',
-    'uri' : 'programs',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class ProgramAjaxDatatableView(AjaxDatatableView):
-  model = Program
-  title = 'Programs'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'program_name', 'visible': True, },
-    {'name': 'program_description', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class ProgramCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = ProgramModelForm
-  success_message = 'Program was successfully created.'
-  success_url = reverse_lazy('programs')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(ProgramCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Programs'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class ProgramUpdateView(BSModalUpdateView):
-  model = Program
-  template_name = 'layouts/form-data.html'
-  form_class = ProgramModelForm
-  success_message = 'Program was successfully updated.'
-  success_url = reverse_lazy('programs')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(ProgramUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Programs'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class ProgramDeleteView(BSModalDeleteView):
-  model = Program
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Program was successfully deleted.'
-  success_url = reverse_lazy('programs')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(ProgramDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Programs'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.program_name 
-    return ctx
-  
-
-    # Military Status Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def military_status_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Military Status',
-    'uri' : 'military_status',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class MilStatusAjaxDatatableView(AjaxDatatableView):
-  model = MilStatus
-  title = 'Military Status'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'mil_status', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class MilStatusCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = MilStatusModelForm
-  success_message = 'Military Status was successfully created.'
-  success_url = reverse_lazy('military_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(MilStatusCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Military Status'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class MilStatusUpdateView(BSModalUpdateView):
-  model = MilStatus
-  template_name = 'layouts/form-data.html'
-  form_class = MilStatusModelForm
-  success_message = 'Military Status was successfully updated.'
-  success_url = reverse_lazy('military_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(MilStatusUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Military Status'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class MilStatusDeleteView(BSModalDeleteView):
-  model = MilStatus
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Military Status was successfully deleted.'
-  success_url = reverse_lazy('military_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(MilStatusDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Military Status'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.mil_status 
-    return ctx
-  
-
-# AFPCAA Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def afpcaa_class_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'AFPCAA Classification',
-    'uri' : 'afpcaa_class',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class AFPCAAClassificationAjaxDatatableView(AjaxDatatableView):
-  model = AFPCAAClassification
-  title = 'AFPCAA Classification'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'afpcaa_classification', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class AFPCAAClassificationCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = AFPCAAClassificationModelForm
-  success_message = 'AFPCAA Classification Status was successfully created.'
-  success_url = reverse_lazy('afpcaa_class')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AFPCAAClassificationCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'AFPCAA Classification'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class AFPCAAClassificationUpdateView(BSModalUpdateView):
-  model = AFPCAAClassification
-  template_name = 'layouts/form-data.html'
-  form_class = AFPCAAClassificationModelForm
-  success_message = 'AFPCAA Classification was successfully updated.'
-  success_url = reverse_lazy('afpcaa_class')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AFPCAAClassificationUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'AFPCAA Classification'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-
-  
-class AFPCAAClassificationDeleteView(BSModalDeleteView):
-  model = AFPCAAClassification
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'AFPCAA Classification was successfully deleted.'
-  success_url = reverse_lazy('afpcaa_class')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AFPCAAClassificationDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'AFPCAA Classification'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.afpcaa_classification 
-    return ctx
-  
-
-
-# Educational Level Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def educ_level_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Educational Level',
-    'uri' : 'educ_level',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class EducLevelAjaxDatatableView(AjaxDatatableView):
-  model = EducLevel
-  title = 'Educational Level'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'educ_level', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class EducLevelCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = EducLevelModelForm
-  success_message = 'Educational Level Status was successfully created.'
-  success_url = reverse_lazy('educ_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducLevelCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Level'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class EducLevelUpdateView(BSModalUpdateView):
-  model = EducLevel
-  template_name = 'layouts/form-data.html'
-  form_class = EducLevelModelForm
-  success_message = 'Educational Level was successfully updated.'
-  success_url = reverse_lazy('educ_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducLevelUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Level'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class EducLevelDeleteView(BSModalDeleteView):
-  model = EducLevel
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Educational Level was successfully deleted.'
-  success_url = reverse_lazy('educ_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducLevelDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Level'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.educ_level 
-    return ctx
-  
-
-  
-# Educational Grade Level Management
-@login_required(login_url='login')
-# @allowed_users(allowed_roles=['Super Administrator'])
-def educ_grade_level_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Educational Grade Level',
-    'uri' : 'educ_grade_level',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class EducGradeLevelAjaxDatatableView(AjaxDatatableView):
-  model = EducGradeLevel
-  title = 'Educational Grade Level'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'educ_level', 'visible': True, },
-    {'name': 'educ_grade_level', 'visible': True, },
-    {'name': 'semester', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class EducGradeLevelCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = EducGradeLevelModelForm
-  success_message = 'Educational Grade Level Status was successfully created.'
-  success_url = reverse_lazy('educ_grade_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducGradeLevelCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Grade Level'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class EducGradeLevelUpdateView(BSModalUpdateView):
-  model = EducGradeLevel
-  template_name = 'layouts/form-data.html'
-  form_class = EducGradeLevelModelForm
-  success_message = 'Educational Level was successfully updated.'
-  success_url = reverse_lazy('educ_grade_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducGradeLevelUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Level'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class EducGradeLevelDeleteView(BSModalDeleteView):
-  model = EducGradeLevel
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Educational Level was successfully deleted.'
-  success_url = reverse_lazy('educ_grade_level')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(EducGradeLevelDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Educational Grade Level'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.educ_level 
-    return ctx
-
-# Application Status Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def app_status_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Educational Level',
-    'uri' : 'app_status',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class AppStatusAjaxDatatableView(AjaxDatatableView):
-  model = AppStatus
-  title = 'Application Status'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'app_status', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class AppStatusCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = AppStatusModelForm
-  success_message = 'Application Status was successfully created.'
-  success_url = reverse_lazy('app_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AppStatusCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Application Status'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class AppStatusUpdateView(BSModalUpdateView):
-  model = AppStatus
-  template_name = 'layouts/form-data.html'
-  form_class = AppStatusModelForm
-  success_message = 'Application Status was successfully updated.'
-  success_url = reverse_lazy('app_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AppStatusUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Application Status'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class AppStatusDeleteView(BSModalDeleteView):
-  model = AppStatus
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Application Status was successfully deleted.'
-  success_url = reverse_lazy('app_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(AppStatusDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Application Status'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.app_status 
-    return ctx
-  
-
-# Application Status Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def grantee_status_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Grantee Status',
-    'uri' : 'grantee_status',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class GranteeStatusAjaxDatatableView(AjaxDatatableView):
-  model = GranteeStatus
-  title = 'Grantee Status'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'grantee_status', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class GranteeStatusCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = GranteeStatusModelForm
-  success_message = 'Grantee Status was successfully created.'
-  success_url = reverse_lazy('grantee_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(GranteeStatusCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Grantee Status'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class GranteeStatusUpdateView(BSModalUpdateView):
-  model = GranteeStatus
-  template_name = 'layouts/form-data.html'
-  form_class = GranteeStatusModelForm
-  success_message = 'Grantee Status was successfully updated.'
-  success_url = reverse_lazy('grantee_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(GranteeStatusUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Grantee Status'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class GranteeStatusDeleteView(BSModalDeleteView):
-  model = GranteeStatus
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Grantee Status was successfully deleted.'
-  success_url = reverse_lazy('grantee_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(GranteeStatusDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Grantee Status'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.grantee_status 
-    return ctx
-  
-
-  
-# TS Status Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def ts_status_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'Tuition & Stipend Status',
-    'uri' : 'ts_status',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class TSStatusAjaxDatatableView(AjaxDatatableView):
-  model = TSStatus
-  title = 'Tuition & Stipend Status'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'ts_status', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class TSStatusCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = TSStatusModelForm
-  success_message = 'Tuition & Stipend Status was successfully created.'
-  success_url = reverse_lazy('ts_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(TSStatusCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuition & Stipend Status'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class TSStatusUpdateView(BSModalUpdateView):
-  model = TSStatus
-  template_name = 'layouts/form-data.html'
-  form_class = TSStatusModelForm
-  success_message = 'Tuition & Stipend Status was successfully updated.'
-  success_url = reverse_lazy('ts_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(TSStatusUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuition & Stipend Status'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class TSStatusDeleteView(BSModalDeleteView):
-  model = TSStatus
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'Tuition & Stipend Status was successfully deleted.'
-  success_url = reverse_lazy('ts_status')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(TSStatusDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'Tuition & Stipend Status'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.ts_status 
-    return ctx
-  
-
-
-
-  
-# School List Management
-@login_required(login_url='login')
-@allowed_users(allowed_roles=['Super Administrator'])
-def school_list_view(request):
-  template = 'layouts/table.html'
-  context = {
-    'segment' : 'School List',
-    'uri' : 'school_list',
-    'options': get_settings(),
-  }
-  return render(request, template, context)
-
-class SchoolListAjaxDatatableView(AjaxDatatableView):
-  model = SchoolList
-  title = 'School List'
-  
-  initial_order = [["id", "asc"], ]
-  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
-  search_values_separator = '+'
-
-  column_defs = [
-    {'name': 'id', 'visible': False, 'orderable': True},
-    {'name': 'school_list', 'visible': True, },
-    {'name': 'school_address', 'visible': True, },
-    {'name': 'school_category', 'visible': True, },
-    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
-  ]
-  
-  def customize_row(self, row, obj):
-    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
-    return
-  
-class SchoolListCreateView(BSModalCreateView):
-  template_name = 'layouts/form-data.html'
-  form_class = SchoolListModelForm
-  success_message = 'List of School was successfully created.'
-  success_url = reverse_lazy('school_list')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(SchoolListCreateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'School List'
-    ctx['mode'] = 'Create'
-    ctx['options'] = get_settings()
-    return ctx
-
-class SchoolListUpdateView(BSModalUpdateView):
-  model = SchoolList
-  template_name = 'layouts/form-data.html'
-  form_class = SchoolListModelForm
-  success_message = 'List of School was successfully updated.'
-  success_url = reverse_lazy('school_list')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(SchoolListUpdateView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'List of School'
-    ctx['mode'] = 'Update'
-    ctx['options'] = get_settings()
-    return ctx
-  
-class SchoolListDeleteView(BSModalDeleteView):
-  model = SchoolList
-  template_name = 'layouts/form-data-delete.html'
-  success_message = 'List of School was successfully deleted.'
-  success_url = reverse_lazy('school_list')
-  
-  def get_context_data(self, **kwargs):
-    ctx = super(SchoolListDeleteView, self).get_context_data(**kwargs)
-    ctx['segment'] = 'List of School Status'
-    ctx['mode'] = 'Delete'
-    ctx['options'] = get_settings()
-    ctx['object_name'] = self.object.school_list 
-    return ctx
   
 
 @login_required(login_url='login')
@@ -1423,3 +662,393 @@ class ProfileUpdateView(BSModalUpdateView):
     'mode': 'Change Password',
     # 'options': get_settings(),
   }
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def employees_view(request):
+  template = 'layouts/table-modal-lg.html'
+  context = {
+    'segment' : 'Employees',
+    'uri' : 'employees',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class EmployeeAjaxDatatableView(AjaxDatatableView):
+  model = Employee
+  title = 'Employees'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'employee_id', 'visible': True, },
+    {'name': 'first_name', 'visible': True, },
+    {'name': 'last_name', 'visible': True, },
+    {'name': 'rank', 'visible': True, },
+    {'name': 'office', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['tools'] = (
+      '<div class="btn-group">'
+      '<a href="/employees/%s/" class="btn btn-sm btn-success mb-0"><i class="fas fa-eye"></i> View</a>'
+      '<button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button>'
+      '<button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button>'
+      '</div>'
+    ) % (row['pk'], row['pk'], row['pk'])
+    return row
+
+class EmployeeCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = EmployeeModelForm
+  success_message = 'Employee was successfully created.'
+  success_url = reverse_lazy('employees')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EmployeeCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Employee'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+  
+
+class EmployeeUpdateView(BSModalUpdateView):
+  model = Employee
+  template_name = 'layouts/form-data.html'
+  form_class = EmployeeModelForm
+  success_message = 'Employee was successfully updated.'
+  success_url = reverse_lazy('employees')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EmployeeUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Employee'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+
+class EmployeeDeleteView(BSModalDeleteView):
+  model = Employee
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Employee was successfully deleted.'
+  success_url = reverse_lazy('employees')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(EmployeeDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Employee'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f"{self.object.first_name} {self.object.last_name}"
+    return ctx
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def employee_view(request, pk):
+  from django.shortcuts import get_object_or_404
+  template = 'pages/employees/view.html'
+  employee = get_object_or_404(Employee, pk=pk)
+  deductions = Deduction.objects.filter(employee=employee)
+  total_count = deductions.count()
+  total_amount = deductions.aggregate(total=Sum('amount'))['total'] or 0
+  deduction_types = DeductionType.objects.all().order_by('deduction_type')
+  context = {
+    'segment': employee.employee_id,
+    'employee': employee,
+    'total_count': total_count,
+    'total_amount': total_amount,
+    'deduction_types': deduction_types,
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class EmployeeDeductionAjaxDatatableView(AjaxDatatableView):
+  model = Deduction
+  title = 'Deductions'
+
+  initial_order = [['id', 'asc'], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'deduction_type', 'visible': True, },
+    {'name': 'amount', 'visible': True, },
+    {'name': 'date', 'visible': True, },
+    {'name': 'month', 'visible': True, },
+    {'name': 'year', 'visible': True, },
+    {'name': 'receipt_number', 'visible': True, },
+  ]
+
+  def get_initial_queryset(self, request=None):
+    pk = self.kwargs.get('pk')
+    qs = Deduction.objects.filter(employee_id=pk)
+    date_from = self.request.POST.get('date_from')
+    date_to = self.request.POST.get('date_to')
+    deduction_type = self.request.POST.get('deduction_type')
+    if date_from:
+      qs = qs.filter(date__gte=date_from)
+    if date_to:
+      qs = qs.filter(date__lte=date_to)
+    if deduction_type:
+      qs = qs.filter(deduction_type_id=deduction_type)
+    return qs
+
+  def customize_row(self, row, obj):
+    return row
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def employee_deductions_print_view(request, pk):
+  from django.shortcuts import get_object_or_404
+  employee = get_object_or_404(Employee, pk=pk)
+  qs = Deduction.objects.filter(employee=employee).select_related('deduction_type')
+  date_from = request.GET.get('date_from')
+  date_to = request.GET.get('date_to')
+  deduction_type = request.GET.get('deduction_type')
+  if date_from:
+    qs = qs.filter(date__gte=date_from)
+  if date_to:
+    qs = qs.filter(date__lte=date_to)
+  if deduction_type:
+    qs = qs.filter(deduction_type_id=deduction_type)
+  deduction_type_label = ''
+  if deduction_type:
+    dt_obj = DeductionType.objects.filter(pk=deduction_type).first()
+    if dt_obj:
+      deduction_type_label = dt_obj.deduction_type
+  context = {
+    'employee': employee,
+    'deductions': qs,
+    'date_from': date_from or '',
+    'date_to': date_to or '',
+    'deduction_type_label': deduction_type_label or 'All Types',
+    'total_amount': qs.aggregate(total=Sum('amount'))['total'] or 0,
+  }
+  return render(request, 'pages/employees/print.html', context)
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def deductions_view(request):
+  template = 'layouts/table-modal-lg.html'
+  context = {
+    'segment' : 'Deductions',
+    'uri' : 'deductions',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class DeductionAjaxDatatableView(AjaxDatatableView):
+  model = Deduction
+  title = 'Deductions'
+  
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'employee', 'foreign_field': 'employee__employee_id', 'visible': True, },
+    {'name': 'full_name', 'title': 'Full Name', 'placeholder': True, 'searchable': False, 'orderable': False, 'visible': True, },
+    {'name': 'deduction_type', 'visible': True, },
+    {'name': 'amount', 'visible': True, },
+    {'name': 'date', 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+  
+  def customize_row(self, row, obj):
+    row['employee'] = obj.employee.employee_id
+    row['full_name'] = f"{obj.employee.last_name}, {obj.employee.first_name}" + (f" {obj.employee.middle_name}" if obj.employee.middle_name else "")
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+    return row
+  
+class DeductionCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = DeductionModelForm
+  success_message = 'Deduction was successfully created.'
+  success_url = reverse_lazy('deductions')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DeductionCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Deduction'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class DeductionUpdateView(BSModalUpdateView):
+  model = Deduction
+  template_name = 'layouts/form-data.html'
+  form_class = DeductionModelForm
+  success_message = 'Deduction was successfully updated.'
+  success_url = reverse_lazy('deductions')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DeductionUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Deduction'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+  
+class DeductionDeleteView(BSModalDeleteView):
+  model = Deduction
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Deduction was successfully deleted.'
+  success_url = reverse_lazy('deductions')
+  
+  def get_context_data(self, **kwargs):
+    ctx = super(DeductionDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Deduction'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = f"{self.object.deduction_type} - {self.object.amount}"
+    return ctx
+
+
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def upload_excel_view(request):
+  import openpyxl
+  from datetime import datetime as dt
+
+  template = 'pages/upload_excel.html'
+  context = {
+    'segment': 'Upload Excel',
+    'options': get_settings(),
+    'errors': [],
+    'success_count': 0,
+  }
+
+  if request.method == 'POST' and request.FILES.get('excel_file'):
+    excel_file = request.FILES['excel_file']
+
+    if not excel_file.name.endswith(('.xlsx', '.xls')):
+      messages.error(request, 'Please upload a valid Excel file (.xlsx or .xls).')
+      return render(request, template, context)
+
+    try:
+      wb = openpyxl.load_workbook(excel_file)
+      ws = wb.active
+    except Exception as e:
+      messages.error(request, f'Could not read Excel file: {e}')
+      return render(request, template, context)
+
+    errors = []
+    success_count = 0
+
+    for row_num, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+      if not any(row):
+        continue
+
+      try:
+        full_name         = str(row[0]).strip() if row[0] is not None else ''
+        rank_abbr         = str(row[1]).strip() if row[1] is not None else ''
+        employee_id       = str(row[2]).strip() if row[2] is not None else ''
+        deduction_type_name = str(row[3]).strip() if row[3] is not None else ''
+        amount            = row[4]
+        date_val          = row[5]
+        month_val         = str(row[6]).strip() if row[6] is not None else ''
+        year_val          = str(row[7]).strip() if row[7] is not None else ''
+        receipt_number    = str(row[8]).strip() if row[8] is not None else ''
+
+        # Validate required fields
+        if not employee_id:
+          errors.append(f'Row {row_num}: Employee ID is required.')
+          continue
+        if not full_name:
+          errors.append(f'Row {row_num}: Full Name is required.')
+          continue
+        if not deduction_type_name:
+          errors.append(f'Row {row_num}: Deduction Type is required.')
+          continue
+        if amount is None:
+          errors.append(f'Row {row_num}: Amount is required.')
+          continue
+        if date_val is None:
+          errors.append(f'Row {row_num}: Date is required.')
+          continue
+
+        # Parse Full Name: "Last Name, First Name, Middle Name, Ext Name"
+        name_parts = [p.strip() for p in full_name.split(',')]
+        last_name   = name_parts[0] if len(name_parts) > 0 else ''
+        first_name  = name_parts[1] if len(name_parts) > 1 else ''
+        middle_name = name_parts[2] if len(name_parts) > 2 else ''
+        ext_name    = name_parts[3] if len(name_parts) > 3 else ''
+
+        # Lookup Rank
+        rank_obj = None
+        if rank_abbr:
+          rank_obj = Rank.objects.filter(rank__iexact=rank_abbr).first()
+          if not rank_obj:
+            errors.append(f'Row {row_num}: Rank "{rank_abbr}" not found; employee saved without rank.')
+
+        # Get or create Employee
+        employee, _ = Employee.objects.update_or_create(
+          employee_id=employee_id,
+          defaults={
+            'first_name': first_name,
+            'last_name': last_name,
+            'middle_name': middle_name or None,
+            'ext_name': ext_name or None,
+            'rank': rank_obj,
+            'updated_by': request.user,
+          }
+        )
+
+        # Lookup DeductionType
+        try:
+          deduction_type_obj = DeductionType.objects.get(deduction_type__iexact=deduction_type_name)
+        except DeductionType.DoesNotExist:
+          errors.append(f'Row {row_num}: Deduction Type "{deduction_type_name}" not found. Row skipped.')
+          continue
+
+        # Parse date
+        if isinstance(date_val, dt):
+          date_obj = date_val.date()
+        elif hasattr(date_val, 'year'):
+          date_obj = date_val
+        elif isinstance(date_val, str):
+          parsed = None
+          for fmt in ('%Y-%m-%d', '%m/%d/%Y', '%d/%m/%Y'):
+            try:
+              parsed = dt.strptime(date_val, fmt).date()
+              break
+            except ValueError:
+              pass
+          if parsed is None:
+            errors.append(f'Row {row_num}: Invalid date "{date_val}". Use YYYY-MM-DD or MM/DD/YYYY.')
+            continue
+          date_obj = parsed
+        else:
+          errors.append(f'Row {row_num}: Invalid date value.')
+          continue
+
+        # Create or update Deduction (unique by employee + month + year)
+        Deduction.objects.update_or_create(
+          employee=employee,
+          month=month_val,
+          year=year_val,
+          defaults={
+            'deduction_type': deduction_type_obj,
+            'amount': amount,
+            'date': date_obj,
+            'receipt_number': receipt_number or None,
+            'updated_by': request.user,
+          }
+        )
+        success_count += 1
+
+      except Exception as e:
+        errors.append(f'Row {row_num}: Unexpected error - {e}')
+
+    context['errors'] = errors
+    context['success_count'] = success_count
+    if success_count:
+      messages.success(request, f'{success_count} record(s) successfully imported.')
+    if errors:
+      messages.warning(request, f'{len(errors)} row(s) had issues. See details below.')
+
+  return render(request, template, context)
+

@@ -61,16 +61,9 @@ INSTALLED_APPS = [
     "ajax_datatable",
     'active_link',
     "bootstrap_modal_forms",
-    "finance",
-    "grantees",
     "ph_geography",
-    "application",
-    "tuition",
-    "stipend",
-    "detailed_reports",
-    "reports",
-    'easyaudit',
     'captcha',
+    'easyaudit',
 ]
 
 

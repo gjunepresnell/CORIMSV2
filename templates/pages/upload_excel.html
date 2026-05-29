@@ -1,0 +1,115 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-2">
+  <div class="row">
+    <div class="ms-3">
+      <h3 class="mb-0 h4 font-weight-bolder">Upload Excel
+        <small class="font-weight-normal h5 ms-1">Import Employees &amp; Deductions</small>
+      </h3>
+    </div>
+
+    <div class="content">
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="danger">
+        {% else %}
+          <input type="hidden" name="message[]" value="{{ message }}" data-tags="{{ message.tags }}">
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row mt-3">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Upload Excel File</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-bold">Excel File <span class="text-danger">*</span></label>
+              <input type="file" name="excel_file" class="form-control form-control-sm" accept=".xlsx,.xls" required>
+            </div>
+            <button type="submit" class="btn btn-dark btn-sm">
+              <i class="material-symbols-rounded opacity-5 me-1" style="font-size:1rem;vertical-align:middle;">upload_file</i>
+              Import
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Required Excel Format</h6>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0" style="font-size:.8rem;">
+              <thead class="table-dark">
+                <tr>
+                  <th>Col</th>
+                  <th>Column Name</th>
+                  <th>Required</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>A</td><td>Full Name</td><td class="text-center text-danger">Yes</td><td>Format: <code>Last Name, First Name, Middle Name, Ext Name</code> (comma-separated; Middle Name and Ext Name optional)</td></tr>
+                <tr><td>B</td><td>Rank</td><td class="text-center">No</td><td>Rank abbreviation (e.g. <code>COL</code>, <code>MAJ</code>)</td></tr>
+                <tr><td>C</td><td>Employee ID</td><td class="text-center text-danger">Yes</td><td>Unique identifier</td></tr>
+                <tr><td>D</td><td>Deduction Type</td><td class="text-center text-danger">Yes</td><td>Must match existing type (e.g. <code>Philhealth</code>)</td></tr>
+                <tr><td>E</td><td>Amount</td><td class="text-center text-danger">Yes</td><td>Numeric value</td></tr>
+                <tr><td>F</td><td>Date</td><td class="text-center text-danger">Yes</td><td><code>YYYY-MM-DD</code> or <code>MM/DD/YYYY</code></td></tr>
+                <tr><td>G</td><td>Month</td><td class="text-center">No</td><td>e.g. <code>1</code> to <code>12</code></td></tr>
+                <tr><td>H</td><td>Year</td><td class="text-center">No</td><td>e.g. <code>2025</code></td></tr>
+                <tr><td>I</td><td>Receipt Number</td><td class="text-center">No</td><td>Optional</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-muted px-3 pt-2 mb-2">
+            Row 1 must be a header row and will be skipped. Existing employees (matched by Employee ID) will be updated; new ones will be created.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if success_count or errors %}
+  <div class="row mt-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Import Results</h6>
+        </div>
+        <div class="card-body">
+          {% if success_count %}
+          <div class="alert alert-success py-2">
+            <i class="material-symbols-rounded me-1" style="font-size:1rem;vertical-align:middle;">check_circle</i>
+            <strong>{{ success_count }}</strong> record(s) imported successfully.
+          </div>
+          {% endif %}
+          {% if errors %}
+          <div class="alert alert-warning py-2 mb-2">
+            <i class="material-symbols-rounded me-1" style="font-size:1rem;vertical-align:middle;">warning</i>
+            <strong>{{ errors|length }}</strong> issue(s) encountered:
+          </div>
+          <ul class="list-group list-group-flush" style="font-size:.85rem;">
+            {% for err in errors %}
+            <li class="list-group-item text-danger py-1">{{ err }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock content %}

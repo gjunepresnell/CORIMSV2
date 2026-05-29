@@ -181,130 +181,54 @@ class Option(CommonInfo):
     verbose_name_plural = "Options"
     ordering = ('created_at', )
 
-class Program(CommonInfo):
-
-  program_name = models.CharField(verbose_name='Program', max_length=100, null=False, blank=False, )
-  program_description = models.CharField(verbose_name='Description', max_length=255, null=False, blank=False, )  
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_program', )
+class DeductionType(CommonInfo):
+  deduction_type = models.CharField('Deduction Type', max_length=255, unique=True, null=False, blank=False, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_deductiontype', )
   
   def __str__(self):
-    return self.program_name
+    return self.deduction_type
   
   class Meta:
-    verbose_name = "Program"
-    verbose_name_plural = "Programs"
+    verbose_name = "Deduction Type"
+    verbose_name_plural = "Deduction Types"
     ordering = ('created_at', )
 
-
-class MilStatus(CommonInfo):
-
-  mil_status = models.CharField(verbose_name='Military Status', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_mil_status', )
+class Employee(CommonInfo):
+  employee_id = models.CharField('Employee ID', max_length=20, unique=True, null=False, blank=False, )
+  first_name = models.CharField('First Name', max_length=100, null=False, blank=False, )
+  last_name = models.CharField('Last Name', max_length=100, null=False, blank=False, )
+  middle_name = models.CharField('Middle Name', max_length=100, null=True, blank=True, )
+  ext_name = models.CharField('Extension Name', max_length=100, null=True, blank=True, )
+  rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='employee_rank', on_delete=models.RESTRICT, )
+  bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='employee_bos', on_delete=models.RESTRICT, )
+  office = models.ForeignKey(Office, verbose_name='Office', default=None, null=True, blank=True, related_name='employee_office', on_delete=models.RESTRICT, ) 
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_employee', )
   
   def __str__(self):
-    return self.mil_status
+    return self.employee_id
   
   class Meta:
-    verbose_name = "MilStatus"
-    verbose_name_plural = "MilStatus"
+    verbose_name = "Employee"
+    verbose_name_plural = "Employees"
     ordering = ('created_at', )
 
-class AFPCAAClassification(CommonInfo):
-
-  afpcaa_classification = models.CharField(verbose_name='AFPCAA Classification', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_afpcaa_classification', )
+class Deduction(CommonInfo):
+  employee = models.ForeignKey(Employee, verbose_name='Employee', null=False, blank=False, related_name='deduction_employee', on_delete=models.CASCADE, )
+  deduction_type = models.ForeignKey(DeductionType, verbose_name='Deduction Type', null=False, blank=False, related_name='deduction_deductiontype', on_delete=models.RESTRICT, )
+  amount = models.DecimalField('Amount', max_digits=12, decimal_places=2, null=False, blank=False, )
+  receipt_number = models.CharField('Receipt Number', max_length=255, null=True, blank=True, )
+  date = models.DateField('Date', null=False, blank=False,)
+  month = models.CharField(verbose_name='Month', null=True, blank=True,)
+  year = models.CharField(verbose_name='Year', null=True, blank=True,)
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_deduction', )
   
-  def __str__(self):
-    return self.afpcaa_classification
-  
-  class Meta:
-    verbose_name = "AFPCAA Classification"
-    verbose_name_plural = "AFPCAA Classifications"
-    ordering = ('created_at', )
-
-class EducLevel(CommonInfo):
-
-  educ_level = models.CharField(verbose_name='Educational Level', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_educ_level', )
-  
-  def __str__(self):
-    return self.educ_level
-  
-  class Meta:
-    verbose_name = "Educational Level"
-    verbose_name_plural = "Educational Levels"
-    ordering = ('created_at', )
-
-class AppStatus(CommonInfo):
-
-  app_status = models.CharField(verbose_name='Application Status', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_app_status', )
-  
-  def __str__(self):
-    return self.app_status
-  
-  class Meta:
-    verbose_name = "Application Status"
-    verbose_name_plural = "Application Status"
-    ordering = ('created_at', )
-
-class GranteeStatus(CommonInfo):
-
-  grantee_status = models.CharField(verbose_name='Grantee Status', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_grantee_status', )
-  
-  def __str__(self):
-    return self.grantee_status
-  
-  class Meta:
-    verbose_name = "Grantee Status"
-    verbose_name_plural = "Grantee Status"
-    ordering = ('created_at', )
-
-class TSStatus(CommonInfo):
-
-  ts_status = models.CharField(verbose_name='Grantee Status', max_length=100, null=False, blank=False, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_ts_status', )
-  
-  def __str__(self):
-    return self.ts_status
-  
-  class Meta:
-    verbose_name = "Tuition/Stipend Status"
-    verbose_name_plural = "Tuition/Stipend Status"
-    ordering = ('created_at', )
-
-
-class SchoolList(CommonInfo):
-  SCHOOL_CATERGORY = (
-      ('Public', 'Public'),
-      ('Private', 'Private'),
-    )
-  school_list = models.CharField(verbose_name='School List', max_length=100, null=False, blank=False, )
-  school_address = models.CharField(verbose_name='School Address', max_length=100, null=False, blank=False, )
-  school_category = models.CharField('School Category', max_length=255, null=False, blank=False, choices=SCHOOL_CATERGORY, )
-  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_school_list', )
 
   def __str__(self):
-    return self.school_list
-
+    return f"{self.employee.employee_id} - {self.deduction_type.deduction_type}"
+  
   class Meta:
-    verbose_name = "School List"
-    verbose_name_plural = "School List"
+    verbose_name = "Deduction"
+    verbose_name_plural = "Deductions"
     ordering = ('created_at', )
 
-
-class EducGradeLevel(CommonInfo):
-    educ_level = models.ForeignKey(EducLevel, verbose_name='Educational Level', default=None, null=True, blank=True, related_name='educ_grade_level', on_delete=models.RESTRICT, )
-    educ_grade_level = models.CharField(verbose_name='Educational Grade Level', max_length=50, null=False, blank=False, )
-    semester = models.CharField(verbose_name='Semester', max_length=50, null=True, blank=True, )
-    updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_educ_grade_level', )
     
-    def __str__(self):
-        return self.educ_grade_level
-    
-    class Meta:
-      verbose_name = "Educational Grade Level"
-      verbose_name_plural = "Educational Grade Levels"
-      ordering = ('created_at', )
-      unique_together = ('educ_level', 'educ_grade_level', 'semester', )

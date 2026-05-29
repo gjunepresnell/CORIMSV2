@@ -13,3 +13,4 @@ django-ajax-datatable==4.5.0
 django-ph-geography==1.0.0
 openpyxl
 xhtml2pdf
+django-simple-captcha==0.6.3

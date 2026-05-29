@@ -17,14 +17,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     # path("", include("admin_material.urls")),
     path('', include('home.urls')),
-    path('', include('finance.urls')),
-    path('', include('grantees.urls')),
-    path('', include('application.urls')),
-    path('', include('tuition.urls')),
-    path('', include('detailed_reports.urls')),
-    path('', include('stipend.urls')),
-    path('', include('reports.urls')),
-    path('', include('audit_logs.urls')),
     path('captcha/', include('captcha.urls')),  
 ]
 

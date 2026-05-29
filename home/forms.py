@@ -152,75 +152,6 @@ class RoleModelForm(BSModalModelForm):
     fields = ['role']
 
 
-class ProgramModelForm(BSModalModelForm):
-  
-  program_name = forms.CharField(label='Program', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  program_description = forms.CharField(label='Description', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = Program
-    fields = ['program_name', 'program_description']
-
-class MilStatusModelForm(BSModalModelForm):
-  mil_status = forms.CharField(label='Military Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = MilStatus
-    fields = ['mil_status']
-
-class AFPCAAClassificationModelForm(BSModalModelForm):
-  afpcaa_classification = forms.CharField(label='AFPCAA Classification', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = AFPCAAClassification
-    fields = ['afpcaa_classification']
-
-class EducLevelModelForm(BSModalModelForm):
-  educ_level = forms.CharField(label='Educational Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = EducLevel
-    fields = ['educ_level']
-
-class EducGradeLevelModelForm(BSModalModelForm):
-  educ_level = forms.ModelChoiceField(queryset=EducLevel.objects.all(), label="Educational Level", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
-  educ_grade_level = forms.CharField(label='Educational Grade Level', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  semester = forms.CharField(label='Semester', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}))
-  
-  class Meta:
-    model = EducGradeLevel
-    fields = ['educ_level', 'educ_grade_level', 'semester']
-
-class AppStatusModelForm(BSModalModelForm):
-  app_status = forms.CharField(label='Application Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = AppStatus
-    fields = ['app_status']
-
-class GranteeStatusModelForm(BSModalModelForm):
-  grantee_status = forms.CharField(label='Grantee Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = GranteeStatus
-    fields = ['grantee_status']
-
-class TSStatusModelForm(BSModalModelForm):
-  ts_status = forms.CharField(label='Tuition/Stipend Status', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  class Meta:
-    model = TSStatus
-    fields = ['ts_status']
-
-
-
-
-class SchoolListModelForm(BSModalModelForm):
-  SCHOOL_CATEGORY = (
-    ('', '-- S E L E C T --'),
-    ('Public', 'Public'),
-    ('Private', 'Private'),
-  )
-  school_list = forms.CharField(label='School Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  school_address = forms.CharField(label='School Address', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius',}), required=True)
-  school_category = forms.ChoiceField(choices = SCHOOL_CATEGORY, label="School Category", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
-  class Meta:
-    model = SchoolList
-    fields = ['school_list', 'school_address', 'school_category']
-
 class CreateProfileForm(forms.ModelForm):
   middle_name = forms.CharField(label='Middle Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
   ext_name = forms.CharField(label='Extension Name', max_length=100, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm',}), required=False)
@@ -312,3 +243,37 @@ class ProfileForm(forms.ModelForm):
   class Meta:
     model = Profile
     fields = ['middle_name', 'ext_name', 'afpsn', 'rank', 'bos', 'picture', 'office', 'role', ]
+
+class DeductionTypeForm(forms.ModelForm):
+  deduction_type = forms.CharField(label='Deduction Type', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+
+  class Meta:
+    model = DeductionType
+    fields = ['deduction_type', ]
+
+class EmployeeModelForm(BSModalModelForm):
+  employee_id = forms.CharField(label='Employee ID', max_length=20, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  first_name = forms.CharField(label='First Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  last_name = forms.CharField(label='Last Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  middle_name = forms.CharField(label='Middle Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  ext_name = forms.CharField(label='Extension Name', max_length=150, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="Branch of Service", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  office = forms.ModelChoiceField(queryset=Office.objects.all(), label="Office", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+
+  class Meta:
+    model = Employee
+    fields = ['employee_id', 'first_name', 'last_name', 'middle_name', 'ext_name', 'rank', 'bos', 'office', ]
+              
+class DeductionModelForm(BSModalModelForm):
+  employee = forms.ModelChoiceField(queryset=Employee.objects.all(), label="Employee", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  deduction_type = forms.ModelChoiceField(queryset=DeductionType.objects.all(), label="Deduction Type", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  amount = forms.DecimalField(label='Amount', max_digits=10, decimal_places=2, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  receipt_number = forms.CharField(label='Receipt Number', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+  date = forms.DateField(label='Date', widget=forms.DateInput(attrs={'class': 'form-control form-control-sm border border-radius-md', 'type': 'date',}), required=True)
+  month = forms.ChoiceField(choices=[(i, i) for i in range(1, 13)], label="Month", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  year = forms.ChoiceField(choices=[(i, i) for i in range(1990, 2031)], label="Year", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True) 
+
+  class Meta:
+    model = Deduction
+    fields = ['employee', 'deduction_type', 'amount', 'receipt_number', 'date', 'month', 'year']
