@@ -761,9 +761,35 @@ def employee_view(request, pk):
     'total_count': total_count,
     'total_amount': total_amount,
     'deduction_types': deduction_types,
+    'year_choices': list(range(1990, datetime.date.today().year + 2)),
     'options': get_settings(),
   }
   return render(request, template, context)
+
+
+_MONTH_NAMES = {
+  str(i): n for i, n in enumerate(
+    ['January','February','March','April','May','June',
+     'July','August','September','October','November','December'], 1)
+}
+
+def _month_year_range_q(month_from, year_from, month_to, year_to):
+  """Return a Q object filtering records whose (year, month) falls in the given range.
+  Handles month stored as a numeric string ('8') OR a full name ('August')."""
+  from django.db.models import Q
+  mf, yf = int(month_from), int(year_from)
+  mt, yt = int(month_to), int(year_to)
+  q = Q()
+  for y in range(yf, yt + 1):
+    m_start = mf if y == yf else 1
+    m_end   = mt if y == yt else 12
+    month_values = []
+    for m in range(m_start, m_end + 1):
+      month_values.append(str(m))           # numeric: '8'
+      month_values.append(_MONTH_NAMES[str(m)])  # name: 'August'
+    q |= Q(year=str(y), month__in=month_values)
+  return q
+
 
 class EmployeeDeductionAjaxDatatableView(AjaxDatatableView):
   model = Deduction
@@ -787,12 +813,18 @@ class EmployeeDeductionAjaxDatatableView(AjaxDatatableView):
     pk = self.kwargs.get('pk')
     qs = Deduction.objects.filter(employee_id=pk)
     date_from = self.request.POST.get('date_from')
-    date_to = self.request.POST.get('date_to')
+    date_to   = self.request.POST.get('date_to')
     deduction_type = self.request.POST.get('deduction_type')
-    if date_from:
-      qs = qs.filter(date__gte=date_from)
-    if date_to:
-      qs = qs.filter(date__lte=date_to)
+    if date_from and date_to:
+      df  = datetime.date.fromisoformat(date_from)
+      dt_ = datetime.date.fromisoformat(date_to)
+      qs = qs.filter(_month_year_range_q(str(df.month), str(df.year), str(dt_.month), str(dt_.year)))
+    elif date_from:
+      df = datetime.date.fromisoformat(date_from)
+      qs = qs.filter(_month_year_range_q(str(df.month), str(df.year), '12', str(datetime.date.today().year + 1)))
+    elif date_to:
+      dt_ = datetime.date.fromisoformat(date_to)
+      qs = qs.filter(_month_year_range_q('1', '1990', str(dt_.month), str(dt_.year)))
     if deduction_type:
       qs = qs.filter(deduction_type_id=deduction_type)
     return qs
@@ -807,12 +839,18 @@ def employee_deductions_print_view(request, pk):
   employee = get_object_or_404(Employee, pk=pk)
   qs = Deduction.objects.filter(employee=employee).select_related('deduction_type')
   date_from = request.GET.get('date_from')
-  date_to = request.GET.get('date_to')
+  date_to   = request.GET.get('date_to')
   deduction_type = request.GET.get('deduction_type')
-  if date_from:
-    qs = qs.filter(date__gte=date_from)
-  if date_to:
-    qs = qs.filter(date__lte=date_to)
+  if date_from and date_to:
+    df  = datetime.date.fromisoformat(date_from)
+    dt_ = datetime.date.fromisoformat(date_to)
+    qs = qs.filter(_month_year_range_q(str(df.month), str(df.year), str(dt_.month), str(dt_.year)))
+  elif date_from:
+    df = datetime.date.fromisoformat(date_from)
+    qs = qs.filter(_month_year_range_q(str(df.month), str(df.year), '12', str(datetime.date.today().year + 1)))
+  elif date_to:
+    dt_ = datetime.date.fromisoformat(date_to)
+    qs = qs.filter(_month_year_range_q('1', '1990', str(dt_.month), str(dt_.year)))
   if deduction_type:
     qs = qs.filter(deduction_type_id=deduction_type)
   deduction_type_label = ''
@@ -820,11 +858,13 @@ def employee_deductions_print_view(request, pk):
     dt_obj = DeductionType.objects.filter(pk=deduction_type).first()
     if dt_obj:
       deduction_type_label = dt_obj.deduction_type
+  _df_label = datetime.date.fromisoformat(date_from).strftime('%B %Y') if date_from else 'All'
+  _dt_label = datetime.date.fromisoformat(date_to).strftime('%B %Y') if date_to else 'All'
   context = {
     'employee': employee,
     'deductions': qs,
-    'date_from': date_from or '',
-    'date_to': date_to or '',
+    'date_from_label': _df_label,
+    'date_to_label': _dt_label,
     'deduction_type_label': deduction_type_label or 'All Types',
     'total_amount': qs.aggregate(total=Sum('amount'))['total'] or 0,
   }
