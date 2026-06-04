@@ -837,7 +837,7 @@ class EmployeeDeductionAjaxDatatableView(AjaxDatatableView):
 def employee_deductions_print_view(request, pk):
   from django.shortcuts import get_object_or_404
   employee = get_object_or_404(Employee, pk=pk)
-  qs = Deduction.objects.filter(employee=employee).select_related('deduction_type')
+  qs = Deduction.objects.filter(employee=employee).select_related('deduction_type').order_by('year', 'date')
   date_from = request.GET.get('date_from')
   date_to   = request.GET.get('date_to')
   deduction_type = request.GET.get('deduction_type')
@@ -860,6 +860,8 @@ def employee_deductions_print_view(request, pk):
       deduction_type_label = dt_obj.deduction_type
   _df_label = datetime.date.fromisoformat(date_from).strftime('%B %Y') if date_from else 'All'
   _dt_label = datetime.date.fromisoformat(date_to).strftime('%B %Y') if date_to else 'All'
+  prepared_by = Signatory.objects.select_related('rank', 'bos').filter(signatory_name='Prepared by', is_active=True).first()
+  certified_by = Signatory.objects.select_related('rank', 'bos').filter(signatory_name='Certified by', is_active=True).first()
   context = {
     'employee': employee,
     'deductions': qs,
@@ -867,6 +869,8 @@ def employee_deductions_print_view(request, pk):
     'date_to_label': _dt_label,
     'deduction_type_label': deduction_type_label or 'All Types',
     'total_amount': qs.aggregate(total=Sum('amount'))['total'] or 0,
+    'prepared_by': prepared_by,
+    'certified_by': certified_by,
   }
   return render(request, 'pages/employees/print.html', context)
 
@@ -1065,18 +1069,16 @@ def upload_excel_view(request):
           errors.append(f'Row {row_num}: Invalid date value.')
           continue
 
-        # Create or update Deduction (unique by employee + month + year)
-        Deduction.objects.update_or_create(
+        # Create Deduction (allow multiple entries per employee + month + year)
+        Deduction.objects.create(
           employee=employee,
           month=month_val,
           year=year_val,
-          defaults={
-            'deduction_type': deduction_type_obj,
-            'amount': amount,
-            'date': date_obj,
-            'receipt_number': receipt_number or None,
-            'updated_by': request.user,
-          }
+          deduction_type=deduction_type_obj,
+          amount=amount,
+          date=date_obj,
+          receipt_number=receipt_number or None,
+          updated_by=request.user,
         )
         success_count += 1
 
@@ -1092,3 +1094,75 @@ def upload_excel_view(request):
 
   return render(request, template, context)
 
+@login_required(login_url='login')
+@allowed_users(allowed_roles=['Super Administrator'])
+def signatories_view(request):
+  template = 'layouts/table.html'
+  context = {
+    'segment' : 'Signatories',
+    'uri' : 'signatories',
+    'options': get_settings(),
+  }
+  return render(request, template, context)
+
+class SignatoryAjaxDatatableView(AjaxDatatableView): 
+  model = Signatory
+  title = 'Signatories'
+  initial_order = [["id", "asc"], ]
+  length_menu = [[10, 20, 50, 100, -1], [10, 20, 50, 100, 'all']]
+  search_values_separator = '+'
+  column_defs = [
+    {'name': 'id', 'visible': False, 'orderable': True},
+    {'name': 'name', 'visible': True, },
+    {'name': 'position', 'visible': True, },
+    {'name': 'rank', 'visible': True, },
+    {'name': 'afpos', 'visible': True, },
+    {'name': 'bos', 'visible': True, },
+    {'name': 'signatory_name', 'title': 'Signatory Name', 'placeholder': True, 'searchable': False, 'orderable': False, 'visible': True, },
+    {'name': 'tools', 'title': 'Tools', 'placeholder': True, 'searchable': False, 'orderable': False, 'className': 'text-center', },
+  ]
+
+  def customize_row(self, row, obj):
+    row['signatory_name'] = obj.signatory_name
+    row['tools'] = '<div class="btn-group"><button type="button" class="update-data btn btn-sm btn-outline-primary mb-0" data-form-url="update/%s/"><i class="fas fa-pencil-alt"></i> Edit</button><button type="button" class="delete-data btn btn-sm btn-danger mb-0" data-form-url="delete/%s/"><i class="fas fa-trash"></i> Delete</button></div>' % (row['pk'], row['pk'])
+
+class SignatoryCreateView(BSModalCreateView):
+  template_name = 'layouts/form-data.html'
+  form_class = SignatoryModelForm
+  success_message = 'Signatory was successfully created.'
+  success_url = reverse_lazy('signatories')
+
+  def get_context_data(self, **kwargs):
+    ctx = super(SignatoryCreateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Signatory'
+    ctx['mode'] = 'Create'
+    ctx['options'] = get_settings()
+    return ctx
+
+class SignatoryUpdateView(BSModalUpdateView):
+  model = Signatory
+  template_name = 'layouts/form-data.html'
+  form_class = SignatoryModelForm
+  success_message = 'Signatory was successfully updated.'
+  success_url = reverse_lazy('signatories')
+
+  def get_context_data(self, **kwargs):
+    ctx = super(SignatoryUpdateView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Signatory'
+    ctx['mode'] = 'Update'
+    ctx['options'] = get_settings()
+    return ctx
+
+class SignatoryDeleteView(BSModalDeleteView):
+  model = Signatory
+  template_name = 'layouts/form-data-delete.html'
+  success_message = 'Signatory was successfully deleted.'
+  success_url = reverse_lazy('signatories')
+
+  def get_context_data(self, **kwargs):
+    ctx = super(SignatoryDeleteView, self).get_context_data(**kwargs)
+    ctx['segment'] = 'Signatory'
+    ctx['mode'] = 'Delete'
+    ctx['options'] = get_settings()
+    ctx['object_name'] = self.object.name
+    return ctx

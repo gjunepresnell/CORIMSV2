@@ -277,3 +277,24 @@ class DeductionModelForm(BSModalModelForm):
   class Meta:
     model = Deduction
     fields = ['employee', 'deduction_type', 'amount', 'receipt_number', 'date', 'month', 'year']
+
+class SignatoryModelForm(BSModalModelForm):
+  signatory_name = (
+    ('', '-- S E L E C T --'),
+    ('Prepared by', 'Prepared by'),
+    ('Certified by', 'Certified by'),
+    ('Approved by', 'Approved by'),
+  )
+
+  name = forms.CharField(label='Name', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  position = forms.CharField(label='Position', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=True)
+  rank = forms.ModelChoiceField(queryset=Rank.objects.all(), label="Rank", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  bos = forms.ModelChoiceField(queryset=BOS.objects.all(), label="Branch of Service", widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=False)
+  afpos = forms.CharField(label='AFPOS', max_length=255, widget=forms.TextInput(attrs={'class': 'form-control form-control-sm border border-radius-md',}), required=False)
+
+  signatory_name = forms.ChoiceField(label='Signatory Name', choices=signatory_name, widget=forms.Select(attrs={'class':'form-control form-control-sm border border-radius-md select2', 'style': 'width:100%;', }), required=True)
+  
+  is_active = forms.BooleanField(label='is Active', widget=forms.CheckboxInput(attrs={'class': ' ms-auto',}), required=True, initial=True)
+  class Meta:
+    model = Signatory
+    fields = ['name', 'position', 'rank', 'afpos', 'bos', 'signatory_name', 'is_active']
