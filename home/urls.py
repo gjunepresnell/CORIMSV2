@@ -70,6 +70,12 @@ urlpatterns = [
 
     path('upload-excel/', login_required(views.upload_excel_view), name="upload-excel"),
 
+    path('signatories/', login_required(views.signatories_view), name="signatories"),
+    path('signatories/all/', login_required(views.SignatoryAjaxDatatableView.as_view()), name="view-signatories"),
+    path('signatories/create/', login_required(views.SignatoryCreateView.as_view()), name="create-signatory"),
+    path('signatories/update/<int:pk>/', login_required(views.SignatoryUpdateView.as_view()), name="update-signatory"),
+    path('signatories/delete/<int:pk>/', login_required(views.SignatoryDeleteView.as_view()), name="delete-signatory"),
+
 ]
 
 

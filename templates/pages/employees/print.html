@@ -31,7 +31,6 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      border-bottom: 2px solid #003087;
       padding-bottom: 10px;
       margin-bottom: 10px;
     }
@@ -49,7 +48,7 @@
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: .5px;
-      color: #003087;
+      color: #0a0a0a;
     }
     .report-header .titles .sub-title {
       font-size: 11px;
@@ -75,7 +74,7 @@
     }
     .info-block td.label {
       font-weight: bold;
-      color: #003087;
+      color: #080808;
       width: 13%;
       white-space: nowrap;
     }
@@ -91,27 +90,39 @@
       margin-bottom: 14px;
     }
     .data-table thead tr {
-      background: #003087;
-      color: #fff;
+      background: none;
+      color: #222;
     }
     .data-table thead th {
       padding: 6px 8px;
       text-align: left;
       font-size: 11px;
       font-weight: bold;
+      border: 1px solid #000;
     }
     .data-table tbody tr:nth-child(odd) {
-      background: #f5f8ff;
+      background: none;
     }
     .data-table tbody td {
       padding: 5px 8px;
-      border-bottom: 1px solid #ddd;
+      border: 1px solid #000;
       font-size: 11px;
+    }
+    .data-table tbody tr.year-group-row {
+      background: none !important;
+    }
+    .data-table tbody tr.year-group-row td {
+      font-weight: bold;
+      font-size: 11px;
+      color: #222;
+      padding: 5px 8px;
+      letter-spacing: 1px;
+      border: 1px solid #000;
     }
     .data-table tfoot td {
       padding: 6px 8px;
       font-weight: bold;
-      border-top: 2px solid #003087;
+      border: 1px solid #000;
       font-size: 11px;
     }
 
@@ -151,12 +162,12 @@
       font-weight: bold;
     }
     .btn-print-now {
-      background: #003087;
       color: #fff;
+      background-color: #007bff;
     }
     .btn-close-tab {
-      background: #6c757d;
       color: #fff;
+      background-color: #007bff;
     }
 
     /* ── Print media ────────────────────────────────────── */
@@ -182,90 +193,105 @@
 
   <!-- Header -->
   <div class="report-header">
-    <div class="titles">
-      <div class="main-title">Certificate of Remittance</div>
-      <div class="sub-title">Employee Deductions Report</div>
+    <div class="titles" style="font-size: 12px; font-family: Arial;">
+        <div  style="font-weight: bold; letter-spacing: 2px;">H E A D Q U A R T E R S</div>
+        <div>12TH FINANCE SERVICE UNIT, AFPFC</div>
+        <div>MEDICAL CENTER, AFP</div>
+        <div>V. LUNA, QUEZON CITY</div>
     </div>
-    <div class="print-date">
-      Date Printed:<br>
-      <strong id="js-date"></strong>
-    </div>
+
   </div>
 
-  <!-- Employee Info -->
   <table class="info-block">
     <tr>
-      <td class="label">Employee ID</td>
-      <td class="value">{{ employee.employee_id }}</td>
-      <td class="label">Rank</td>
-      <td class="value">{% if employee.rank %}{{ employee.rank }}{% else %}—{% endif %}</td>
+      <td style="padding: 14px 6px 2px; width: 50%;">12FSU</td>
+      <td style="padding: 14px 6px 2px; text-align: right; width: 50%;">DATE: {% now "d F Y" %}</td>
     </tr>
     <tr>
-      <td class="label">Last Name</td>
-      <td class="value">{{ employee.last_name }}</td>
-      <td class="label">First Name</td>
-      <td class="value">{{ employee.first_name }}{% if employee.middle_name %} {{ employee.middle_name }}{% endif %}{% if employee.ext_name %} {{ employee.ext_name }}{% endif %}</td>
+      <td colspan="4" style="padding: 2px 6px 14px; text-align: center; font-weight: bold; font-size: 13px; letter-spacing: 2px;">
+        C E R T I F I C A T I O N
+      </td>
     </tr>
     <tr>
-      <td class="label">Office</td>
-      <td class="value">{% if employee.office %}{{ employee.office }}{% else %}—{% endif %}</td>
-      <td class="label">BOS</td>
-      <td class="value">{% if employee.bos %}{{ employee.bos }}{% else %}—{% endif %}</td>
+      <td colspan="4" style="padding: 10px 6px 14px; text-align: justify; line-height: 1.7; text-indent: 40px;">
+        THIS IS TO CERTIFY that per records of this unit, <strong>{{ employee.last_name }}, {{ employee.first_name }}{% if employee.middle_name %} {{ employee.middle_name }}{% endif %}</strong>
+        has been deducted of <strong> {{ deduction_type_label|capfirst }}</strong> from his/her pay and
+        allowances remitted payment as follows:
+      </td>
     </tr>
-    <tr>
-      <td class="label">Date From</td>
-      <td class="value">{% if date_from %}{{ date_from }}{% else %}All{% endif %}</td>
-      <td class="label">Date To</td>
-      <td class="value">{% if date_to %}{{ date_to }}{% else %}All{% endif %}</td>
-    </tr>
-    <tr>
-      <td class="label">Ded. Type</td>
-      <td class="value" colspan="3">{{ deduction_type_label }}</td>
-    </tr>
+  
   </table>
 
   <!-- Deductions Table -->
+  {% load custom_filters %}
   <table class="data-table">
     <thead>
       <tr>
-        <th>#</th>
-        <th>Deduction Type</th>
-        <th>Amount</th>
-        <th>Date</th>
-        <th>Month</th>
-        <th>Year</th>
-        <th>Receipt No.</th>
+        <th>PERIOD COVERED</th>
+        <th>OR NUMBER</th>
+        <th>DATE REMITTED</th>
+        <th>AMOUNT</th>
       </tr>
     </thead>
     <tbody>
-      {% for d in deductions %}
-      <tr>
-        <td>{{ forloop.counter }}</td>
-        <td>{{ d.deduction_type }}</td>
-        <td>{{ d.amount }}</td>
-        <td>{{ d.date }}</td>
-        <td>{{ d.month }}</td>
-        <td>{{ d.year }}</td>
-        <td>{% if d.receipt_number %}{{ d.receipt_number }}{% else %}—{% endif %}</td>
+      {% regroup deductions by year as year_groups %}
+      {% for yg in year_groups %}
+      <tr class="year-group-ro" style="text-align:center;font-weight:bold;">
+        <td colspan="4">{{ yg.grouper }}</td>
       </tr>
+      {% for d in yg.list %}
+      <tr>
+        <td>{{ d.month|month_name|upper }}</td>
+        <td>{% if d.receipt_number %}{{ d.receipt_number }}{% else %}—{% endif %}</td>
+        <td>{{ d.date|date:"d M Y"|upper }}</td>
+        <td>{{ d.amount }}</td>
+      </tr>
+      {% endfor %}
       {% empty %}
       <tr>
-        <td colspan="7" style="text-align:center;color:#888;padding:12px;">No records found.</td>
+        <td colspan="4" style="text-align:center;color:#888;padding:12px;">No records found.</td>
       </tr>
       {% endfor %}
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="2" style="text-align:right;">Total Amount:</td>
-        <td colspan="5">{{ total_amount }}</td>
+        <td colspan="3" style="text-align:right;">TOTAL AMOUNT:</td>
+        <td>{{ total_amount }}</td>
       </tr>
     </tfoot>
   </table>
 
   <!-- Signature Block -->
-  <div class="report-footer">
-    <div class="sig-block">
-      <div class="sig-line">Prepared By / Authorized Signatory</div>
+  <div class="report-footer" style="justify-content: space-between; margin-top: 40px;">
+    <div class="sig-block" style="text-align: center; width: 200px;">
+      <div style="min-height: 40px; text-align: left;"> Prepared by<br><br></div>
+      <div style="border-top: 1px solid #333; padding-top: 4px; font-size: 10px; text-align: center;">
+       
+        {% if prepared_by %}
+          <strong>{{ prepared_by.name }}</strong><br>{{ prepared_by.position }}
+        {% else %}
+          <strong>______________________________</strong><br>Prepared by
+        {% endif %}
+      </div>
+    </div>
+    <div class="sig-block" style="text-align: center; width: 200px;">
+      <div style="min-height: 40px; text-align: left;"> Certified by<br><br></div>
+      <div style="border-top: 1px solid #333; padding-top: 4px; font-size: 10px; text-align: center;">
+        {% if certified_by %}
+          <div style="display: inline-block;">
+            <strong>{{ certified_by.name }}</strong>
+            {% if certified_by.rank or certified_by.afpos or certified_by.bos %}
+            <br>
+            <span style="display: flex; justify-content: space-between; width: 100%;">
+              <span>{% if certified_by.rank %}{{ certified_by.rank.rank }}{% endif %}</span>
+              <span>({% if certified_by.afpos %}{{ certified_by.afpos }}{% endif %})</span>
+              <span>{% if certified_by.bos %}{{ certified_by.bos.bos }}{% endif %}</span>
+            </span>
+            {% endif %}
+          </div>
+          <br>{{ certified_by.position }}
+        {% endif %}
+      </div>
     </div>
   </div>
 

@@ -148,20 +148,7 @@ class Profile(CommonInfo):
     ordering = ('created_at', )
 
 class Option(CommonInfo):
-  sy_month = (
-    ('January', 'January'),
-    ('February', 'February'),
-    ('March', 'March'),
-    ('April', 'April'),
-    ('May', 'May'),
-    ('June', 'June'),
-    ('July', 'July'),
-    ('August', 'August'),
-    ('September', 'September'),
-    ('October', 'October'),
-    ('November', 'November'),
-    ('December', 'December'),
-  )
+
   app_name = models.CharField('Application Name', max_length=255, default='App Name', null=False, blank=False, )
   app_brand = models.CharField('Application Brand', max_length=100, default='App Brand', null=False, blank=False, )
   app_description = models.TextField('Application Description', default=None, null=True, blank=True, )
@@ -170,8 +157,6 @@ class Option(CommonInfo):
   theme_color = models.CharField('Theme Color', max_length=100, default='navy', null=False, blank=False, )
   upload_max_size = models.IntegerField('Upload Max Size', default=0, null=False, blank=False, )
   updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_option', )
-  start_month = models.CharField(verbose_name='Start Month', null=True, blank=True, choices=sy_month, )
-  end_month = models.CharField(verbose_name='End Month', null=True, blank=True, choices=sy_month, )
   
   def __str__(self):
     return self.app_brand
@@ -231,4 +216,26 @@ class Deduction(CommonInfo):
     verbose_name_plural = "Deductions"
     ordering = ('created_at', )
 
-    
+class Signatory(CommonInfo):
+  signatory_name = (
+    ('Prepared by', 'Prepared by'),
+    ('Certified by', 'Certified Correct by'),
+    ('Approved by', 'Approved by'),
+    )
+
+  name = models.CharField('Name', max_length=255, null=False, blank=False, )
+  position = models.CharField('Position', max_length=255, null=False, blank=False, )
+  is_active = models.BooleanField('Is Active', default=True, null=False, blank=False, )
+  signatory_name = models.CharField('Signatory Name', max_length=255, null=False, blank=False, choices=signatory_name, )  
+  rank = models.ForeignKey(Rank, verbose_name='Rank', default=None, null=True, blank=True, related_name='signatory_rank', on_delete=models.RESTRICT, )
+  bos = models.ForeignKey(BOS, verbose_name='BOS', default=None, null=True, blank=True, related_name='signatory_bos', on_delete=models.RESTRICT, )
+  afpos = models.CharField('AFPOS', max_length=255, null=True, blank=True, )
+  updated_by = models.ForeignKey(User, verbose_name='Updated By', null=True, blank=True, default=None, on_delete=models.SET_NULL, related_name='updatedby_user_signatory', )
+
+  def __str__(self):
+    return self.name
+  
+  class Meta:
+    verbose_name = "Signatory"
+    verbose_name_plural = "Signatories"
+    ordering = ('created_at', )
